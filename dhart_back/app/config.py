@@ -1,12 +1,15 @@
 import os
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv(override=True)
 
 
 class Config:
     SECRET_KEY = os.getenv('FLASK_API_KEY', 'dev-key')
-    SQLALCHEMY_DATABASE_URI = os.getenv('DATABASE_URL', 'sqlite:///dhart_admin.db')
+    _database_url = os.getenv('DATABASE_URL', 'sqlite:///dhart_admin.db')
+    if _database_url.startswith('postgres://'):
+        _database_url = _database_url.replace('postgres://', 'postgresql://', 1)
+    SQLALCHEMY_DATABASE_URI = _database_url
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     FLASK_API_KEY = os.getenv('FLASK_API_KEY', 'dev-key')
     WOOCOMMERCE_URL = os.getenv('WOOCOMMERCE_URL', '')

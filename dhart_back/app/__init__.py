@@ -17,6 +17,9 @@ def create_app(config_class=Config):
     from .api import register_blueprints
     register_blueprints(app)
 
+    # Import all models so SQLAlchemy knows about them
+    from .models import store, store_inventory, store_sale, shipment, expense, income  # noqa: F401
+
     # Create tables
     with app.app_context():
         db.create_all()
