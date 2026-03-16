@@ -1,0 +1,97 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { fetchWooCommerce, buildWooCommerceUrl } from '@/src/lib/woocommerce';
+import { WooCommerceOrder, WooCommerceCreateOrderPayload } from '@/src/types/woocommerce';
+import { validateInteger } from '@/src/lib/security/validation';
+
+/**
+ * POST /api/orders
+ * Create a new order in WooCommerce
+ */
+export async function POST(request: NextRequest) {
+  try {
+    const body: WooCommerceCreateOrderPayload = await request.json();
+
+    // Basic validation
+    if (!body.billing || !body.shipping || !body.line_items?.length) {
+      return NextResponse.json(
+        { error: 'Missing required fields: billing, shipping, line_items' },
+        { status: 400 }
+      );
+    }
+
+    if (!body.billing.email || !body.billing.first_name || !body.billing.last_name) {
+      return NextResponse.json(
+        { error: 'Billing must include first_name, last_name, and email' },
+        { status: 400 }
+      );
+    }
+
+    // Build the WooCommerce URL for POST (no query params except auth)
+    const url = buildWooCommerceUrl('orders');
+
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('WooCommerce order creation failed:', errorText);
+      return NextResponse.json(
+        { error: 'Failed to create order', details: errorText },
+        { status: response.status }
+      );
+    }
+
+    const order: WooCommerceOrder = await response.json();
+    return NextResponse.json(order, { status: 201 });
+  } catch (error) {
+    console.error('Error creating order:', error);
+    return NextResponse.json(
+      {
+        error: 'Failed to create order',
+        message: error instanceof Error ? error.message : 'Unknown error',
+      },
+      { status: 500 }
+    );
+  }
+}
+
+/**
+ * GET /api/orders?customer=123&page=1&per_page=10
+ * List orders for a customer
+ */
+export async function GET(request: NextRequest) {
+  try {
+    const searchParams = request.nextUrl.searchParams;
+
+    const customerId = validateInteger(searchParams.get('customer'), 0, 0);
+    if (!customerId) {
+      return NextResponse.json(
+        { error: 'Customer ID is required' },
+        { status: 400 }
+      );
+    }
+
+    const params: Record<string, string | number | boolean> = {
+      customer: customerId,
+      page: validateInteger(searchParams.get('page'), 1, 1, 100),
+      per_page: validateInteger(searchParams.get('per_page'), 10, 1, 50),
+      orderby: 'date',
+      order: 'desc',
+    };
+
+    const orders = await fetchWooCommerce<WooCommerceOrder[]>('orders', params);
+    return NextResponse.json(orders);
+  } catch (error) {
+    console.error('Error fetching orders:', error);
+    return NextResponse.json(
+      {
+        error: 'Failed to fetch orders',
+        message: error instanceof Error ? error.message : 'Unknown error',
+      },
+      { status: 500 }
+    );
+  }
+}
