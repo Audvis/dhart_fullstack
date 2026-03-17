@@ -62,23 +62,6 @@ export default function ProductDetailLoader() {
                             </div>
                         </div>
 
-                        {/* Size Selector Skeleton */}
-                        <div className="space-y-3">
-                            <div className="h-5 bg-gradient-to-r from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-800 rounded w-20 relative overflow-hidden">
-                                <div className="absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/20 dark:via-white/10 to-transparent" />
-                            </div>
-                            <div className="grid grid-cols-6 gap-2">
-                                {[1, 2, 3, 4, 5, 6].map((i) => (
-                                    <div
-                                        key={i}
-                                        className="h-12 bg-gradient-to-r from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-800 rounded-lg relative overflow-hidden"
-                                    >
-                                        <div className="absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/20 dark:via-white/10 to-transparent" />
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-
                         {/* Quantity Selector Skeleton */}
                         <div className="space-y-3">
                             <div className="h-5 bg-gradient-to-r from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-800 rounded w-24 relative overflow-hidden">

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { getProductByIdService } from "@/src/modules/shop/services/products_services";
+import { getProductByIdService, getProductsServices } from "@/src/modules/shop/services/products_services";
 import { sanitizeHTML, sanitizeShortDescription } from "@/src/lib/security/sanitize";
 import { Button, buttonVariants, Badge } from "@/src/shared/ui/atoms";
 import { Breadcrumbs, EmptyState } from "@/src/shared/ui/molecules";
@@ -16,7 +16,6 @@ interface ProductDetailPageProps {
 }
 
 export default function ProductoDetalle({ params }: ProductDetailPageProps) {
-  const [selectedSize, setSelectedSize] = useState("M");
   const [quantity, setQuantity] = useState(1);
   const [selectedImage, setSelectedImage] = useState(0);
 
@@ -26,7 +25,16 @@ export default function ProductoDetalle({ params }: ProductDetailPageProps) {
     queryFn: () => getProductByIdService(params.id),
   });
 
-  const sizes = ["XS", "S", "M", "L", "XL", "XXL"];
+  // Fetch related products from the same category
+  const { data: relatedProducts } = useQuery({
+    queryKey: ['relatedProducts', product?.categories?.[0]?.id, params.id],
+    queryFn: () => getProductsServices({
+      category: product!.categories[0].id,
+      per_page: 5,
+    }),
+    enabled: !!product?.categories?.[0]?.id,
+    select: (products) => products.filter(p => p.id !== product!.id).slice(0, 4),
+  });
 
   // Loading state
   if (isLoading) {
@@ -185,28 +193,6 @@ export default function ProductoDetalle({ params }: ProductDetailPageProps) {
               />
             )}
 
-            {/* Size Selector */}
-            <div>
-              <div className="flex justify-between items-center mb-3">
-                <label className="text-sm font-bold text-gray-900 dark:text-gray-100">Talla</label>
-                <button className="text-sm text-primary hover:underline">Guía de tallas</button>
-              </div>
-              <div className="grid grid-cols-6 gap-2">
-                {sizes.map((size) => (
-                  <button
-                    key={size}
-                    onClick={() => setSelectedSize(size)}
-                    className={`py-3 px-4 rounded-lg border-2 font-semibold transition-all ${selectedSize === size
-                        ? 'border-primary bg-primary text-black'
-                        : 'border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500'
-                      }`}
-                  >
-                    {size}
-                  </button>
-                ))}
-              </div>
-            </div>
-
             {/* Quantity Selector */}
             <div>
               <label className="text-sm font-bold text-gray-900 dark:text-gray-100 mb-3 block">Cantidad</label>
@@ -285,24 +271,26 @@ export default function ProductoDetalle({ params }: ProductDetailPageProps) {
         )}
 
         {/* Related Products */}
-        <div className="mt-16">
-          <h2 className="text-3xl font-black mb-8">También te puede gustar</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[1, 2, 3, 4].map((item) => (
-              <div key={item} className="group cursor-pointer">
-                <div className="aspect-square overflow-hidden rounded-xl bg-gray-100 dark:bg-gray-800 mb-4">
-                  <img
-                    src={`https://lh3.googleusercontent.com/aida-public/AB6AXuB4giH_NUUyBi755VI09tVf6g-jOXX3dEaoOIQAFXcC4IqisjMf9jNCsjSvMkdRSklAloysvxcYUF3cO7sW9bHRf81i_RI5yyolh6FuPsIk_ZkFlOeZQdZvq20e1VJGv84wSF4Mw-JAroCXmF2KXOCBD6QFhEJAEDICY1htnGZH39o-9v0jNuJd0Ux-bTZGxqj9ROQIPjevCkCrHKh3WX7CzJ1sn2sikk1U6_8QUL-aFllPU2yNNL_6J0KGtdDb7Tmqoro6YK82U1Y`}
-                    alt="Producto relacionado"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                </div>
-                <h3 className="font-bold text-base mb-2 group-hover:text-primary transition-colors">Producto {item}</h3>
-                <p className="text-primary font-bold">$29.99</p>
-              </div>
-            ))}
+        {relatedProducts && relatedProducts.length > 0 && (
+          <div className="mt-16">
+            <h2 className="text-3xl font-black mb-8">También te puede gustar</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {relatedProducts.map((relProduct) => (
+                <Link key={relProduct.id} href={`/product/${relProduct.id}`} className="group cursor-pointer">
+                  <div className="aspect-square overflow-hidden rounded-xl bg-gray-100 dark:bg-gray-800 mb-4">
+                    <img
+                      src={relProduct.images?.[0]?.src || 'https://via.placeholder.com/600'}
+                      alt={relProduct.images?.[0]?.alt || relProduct.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
+                  <h3 className="font-bold text-base mb-2 group-hover:text-primary transition-colors">{relProduct.name}</h3>
+                  <p className="text-primary font-bold">${relProduct.price}</p>
+                </Link>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );
