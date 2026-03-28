@@ -40,6 +40,18 @@ export const getProductsServices = async (
   return data;
 }
 
+export const getRandomProducts = async (): Promise<WooCommerceProduct[]> => {
+  const response = await fetch('/api/products/random', {
+    cache: 'no-store',
+  });
+
+  if (!response.ok) {
+    throw new Error(`Error al obtener productos aleatorios: ${response.status}`);
+  }
+
+  return response.json();
+};
+
 export const getProductByIdService = async (
   productId: string
 ): Promise<WooCommerceProduct> => {
