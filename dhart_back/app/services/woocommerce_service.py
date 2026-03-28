@@ -34,3 +34,23 @@ class WooCommerceService:
         )
         response.raise_for_status()
         return response.json()
+
+    def create_order(self, data: dict) -> dict:
+        response = requests.post(
+            f"{self.base_url}/orders",
+            json=data,
+            auth=self.auth,
+            timeout=15,
+        )
+        response.raise_for_status()
+        return response.json()
+
+    def create_coupon(self, data: dict) -> dict:
+        response = requests.post(
+            f"{self.base_url}/coupons",
+            json=data,
+            auth=self.auth,
+            timeout=15,
+        )
+        response.raise_for_status()
+        return response.json()

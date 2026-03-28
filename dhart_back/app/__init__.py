@@ -19,6 +19,10 @@ def create_app(config_class=Config):
 
     # Import all models so SQLAlchemy knows about them
     from .models import store, store_inventory, store_sale, shipment, expense, income  # noqa: F401
+    from .models import user_wallet, point_transaction, credit_transaction  # noqa: F401
+    from .models import game, game_session  # noqa: F401
+    from .models import reading_type, reading_session  # noqa: F401
+    from .models import credit_purchase, point_redemption  # noqa: F401
 
     # Create tables
     with app.app_context():

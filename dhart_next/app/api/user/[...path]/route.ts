@@ -1,0 +1,108 @@
+import { NextRequest, NextResponse } from 'next/server';
+
+const FLASK_API_URL = process.env.FLASK_API_URL || 'http://localhost:5000';
+const FLASK_API_KEY = process.env.FLASK_API_KEY || '';
+const WORDPRESS_URL = process.env.NEXT_PUBLIC_WORDPRESS_URL || '';
+
+/**
+ * Extrae wp_user_id del Bearer token validando contra WordPress.
+ */
+async function getUserIdFromToken(request: NextRequest): Promise<{ userId: number } | { error: string; status: number }> {
+  const authHeader = request.headers.get('authorization');
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return { error: 'Authentication required', status: 401 };
+  }
+
+  const token = authHeader.replace('Bearer ', '');
+  let username: string;
+  let password: string;
+
+  try {
+    const decoded = atob(token);
+    const separatorIndex = decoded.indexOf(':');
+    if (separatorIndex === -1) return { error: 'Invalid token format', status: 401 };
+    username = decoded.substring(0, separatorIndex);
+    password = decoded.substring(separatorIndex + 1);
+  } catch {
+    return { error: 'Invalid token', status: 401 };
+  }
+
+  try {
+    const wpResponse = await fetch(`${WORDPRESS_URL}/wp-json/custom/v1/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password }),
+    });
+
+    if (!wpResponse.ok) return { error: 'Invalid credentials', status: 401 };
+
+    const user = await wpResponse.json();
+    return { userId: user.id || user.ID };
+  } catch {
+    return { error: 'Authentication service unavailable', status: 503 };
+  }
+}
+
+/**
+ * Proxy generico a Flask con X-API-Key y X-WP-User-Id.
+ */
+async function proxyToFlask(
+  request: NextRequest,
+  params: { path: string[] },
+  method: string,
+) {
+  const auth = await getUserIdFromToken(request);
+  if ('error' in auth) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
+  const path = params.path.join('/');
+  const searchParams = request.nextUrl.searchParams.toString();
+  const url = `${FLASK_API_URL}/api/${path}${searchParams ? `?${searchParams}` : ''}`;
+
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    'X-API-Key': FLASK_API_KEY,
+    'X-WP-User-Id': String(auth.userId),
+  };
+
+  const fetchOptions: RequestInit = {
+    method,
+    headers,
+    cache: 'no-store',
+  };
+
+  if (['POST', 'PUT', 'PATCH'].includes(method)) {
+    try {
+      const body = await request.text();
+      if (body) fetchOptions.body = body;
+    } catch {
+      // No body
+    }
+  }
+
+  try {
+    const response = await fetch(url, fetchOptions);
+    const data = await response.json();
+    if (!response.ok) return NextResponse.json(data, { status: response.status });
+    return NextResponse.json(data);
+  } catch (error) {
+    return NextResponse.json({ error: 'Failed to fetch data from backend' }, { status: 500 });
+  }
+}
+
+export async function GET(request: NextRequest, { params }: { params: { path: string[] } }) {
+  return proxyToFlask(request, params, 'GET');
+}
+
+export async function POST(request: NextRequest, { params }: { params: { path: string[] } }) {
+  return proxyToFlask(request, params, 'POST');
+}
+
+export async function PUT(request: NextRequest, { params }: { params: { path: string[] } }) {
+  return proxyToFlask(request, params, 'PUT');
+}
+
+export async function DELETE(request: NextRequest, { params }: { params: { path: string[] } }) {
+  return proxyToFlask(request, params, 'DELETE');
+}
