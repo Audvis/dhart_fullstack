@@ -18,6 +18,9 @@ export default function TopNavBar() {
     if (!active && href === "/shop" && (pathname.startsWith("/product") || pathname.startsWith("/cart"))) {
       active = true;
     }
+    if (!active && href === "/entertainment" && (pathname.startsWith("/games") || pathname.startsWith("/readings"))) {
+      active = true;
+    }
     return active;
   };
 
@@ -64,6 +67,12 @@ export default function TopNavBar() {
               href="/blog"
             >
               Blog
+            </Link>
+            <Link
+              className={`inline-flex items-center h-10 px-3 text-sm font-medium leading-none rounded-md transition-colors ring-1 ring-transparent hover:ring-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${isActive("/entertainment") ? "text-primary" : "text-gray-700 dark:text-gray-300 hover:text-primary"} hover:bg-gray-100 dark:hover:bg-gray-800`}
+              href="/entertainment"
+            >
+              Entretenimiento
             </Link>
             <Link
               className={`inline-flex items-center h-10 px-3 text-sm font-medium leading-none rounded-md transition-colors ring-1 ring-transparent hover:ring-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${isActive("/contact") ? "text-primary" : "text-gray-700 dark:text-gray-300 hover:text-primary"} hover:bg-gray-100 dark:hover:bg-gray-800`}
@@ -160,6 +169,13 @@ export default function TopNavBar() {
                 href="/blog"
               >
                 Blog
+              </Link>
+              <Link
+                onClick={closeMobileMenu}
+                className={`flex items-center h-12 px-4 text-lg font-medium rounded-lg transition-colors ${isActive("/entertainment") ? "text-primary bg-primary/10" : "text-gray-700 dark:text-gray-300 hover:text-primary hover:bg-gray-100 dark:hover:bg-gray-800"}`}
+                href="/entertainment"
+              >
+                Entretenimiento
               </Link>
               <Link
                 onClick={closeMobileMenu}
