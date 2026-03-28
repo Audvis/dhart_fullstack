@@ -111,6 +111,14 @@ export const useShop = () => {
     setSortOrder(order);
   };
 
+  const handleClearFilters = () => {
+    setSearchQuery('');
+    setCategoriesFilter([]);
+    setPriceRange([0, 1000]);
+    setSortBy('date');
+    setSortOrder('desc');
+  };
+
   return {
     products,
     categories,
@@ -127,5 +135,6 @@ export const useShop = () => {
     handleSearchChange,
     handlePriceRangeChange,
     handleSortChange,
+    handleClearFilters,
   };
 }

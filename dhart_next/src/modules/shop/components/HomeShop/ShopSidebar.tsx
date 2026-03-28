@@ -1,26 +1,39 @@
 "use client";
-import { useState, useEffect } from 'react';
-import { Button } from '@/src/shared/ui/atoms';
+import { useState, useEffect, useRef } from 'react';
 
 interface ShopCategoryProps {
   categories: { id: number; name: string }[];
+  categoriesFilter: number[];
   handleCategoryChange: (id: number) => void;
   handleSearchChange: (query: string) => void;
   handlePriceRangeChange: (range: [number, number]) => void;
   searchQuery: string;
   priceRange: [number, number];
-  onApply?: () => void;
+  onClearFilters: () => void;
 }
 
 export default function ShopSidebar({
   categories,
+  categoriesFilter,
   handleCategoryChange,
   handleSearchChange,
   handlePriceRangeChange,
   searchQuery,
   priceRange,
-  onApply,
+  onClearFilters,
 }: ShopCategoryProps) {
+  const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setCategoryDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
   // Price range slider state
   const rangeMin = 0;
   const rangeMax = 1000;
@@ -41,7 +54,7 @@ export default function ShopSidebar({
 
   const leftPercent = ((minPrice - rangeMin) / (rangeMax - rangeMin)) * 100;
   const rightPercent = 100 - ((maxPrice - rangeMin) / (rangeMax - rangeMin)) * 100;
-  const leftBoundPercent = ((maxPrice - rangeMin) / (rangeMax - rangeMin)) * 100;
+  const midPercent = (leftPercent + (100 - rightPercent)) / 2;
 
   const handleMinChange = (value: number) => {
     const clamped = Math.min(value, maxPrice - step);
@@ -53,11 +66,15 @@ export default function ShopSidebar({
     setMaxPrice(clamped);
   };
 
-  const handleApplyFilters = () => {
-    handlePriceRangeChange([minPrice, maxPrice]);
+  const handleSearch = () => {
     handleSearchChange(searchInput);
-    onApply?.();
   };
+
+  const handlePriceCommit = () => {
+    handlePriceRangeChange([minPrice, maxPrice]);
+  };
+
+  const hasActiveFilters = searchQuery !== '' || categoriesFilter.length > 0 || priceRange[0] > 0 || priceRange[1] < 1000;
   return (
     <aside className="lg:col-span-1 lg:sticky lg:top-24 h-max">
       <div className="space-y-8 bg-white dark:bg-background-dark p-6 rounded-xl border border-gray-200 dark:border-gray-800">
@@ -65,42 +82,112 @@ export default function ShopSidebar({
         <h2 className="text-2xl font-bold leading-tight tracking-[-0.015em]">Filtros</h2>
 
         {/* Search Bar */}
-        <div>
-          <label className="flex flex-col min-w-40 h-12 w-full">
-            <div className="flex w-full flex-1 items-stretch rounded-lg h-full">
-              <div className="text-gray-500 dark:text-gray-400 flex bg-gray-100 dark:bg-gray-800 items-center justify-center pl-4 rounded-l-lg">
-                <span className="material-symbols-outlined">search</span>
-              </div>
-              <input
-                className="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-gray-900 dark:text-gray-100 focus:outline-0 focus:ring-2 focus:ring-primary/50 border-none bg-gray-100 dark:bg-gray-800 h-full placeholder:text-gray-500 dark:placeholder:text-gray-400 px-4 rounded-l-none pl-2 text-base font-normal leading-normal"
-                placeholder="Buscar productos..."
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    handleApplyFilters();
-                  }
-                }}
-              />
-            </div>
-          </label>
+        <div className="flex items-stretch h-12 w-full rounded-lg overflow-hidden">
+          <div className="text-gray-500 dark:text-gray-400 flex bg-gray-100 dark:bg-gray-800 items-center justify-center pl-4">
+            <span className="material-symbols-outlined">search</span>
+          </div>
+          <input
+            className="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden text-gray-900 dark:text-gray-100 focus:outline-0 focus:ring-0 border-none bg-gray-100 dark:bg-gray-800 h-full placeholder:text-gray-500 dark:placeholder:text-gray-400 px-3 text-base font-normal leading-normal"
+            placeholder="Buscar productos..."
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                handleSearch();
+              }
+            }}
+          />
+          <button
+            type="button"
+            onClick={handleSearch}
+            className="px-4 bg-primary text-background-dark text-sm font-bold hover:bg-primary/90 transition-colors whitespace-nowrap"
+          >
+            Buscar
+          </button>
         </div>
 
-        {/* Category Filter */}
+        {/* Category Filter - Multi Select */}
         <div className="space-y-4">
           <h3 className="text-lg font-bold leading-tight tracking-[-0.015em]">Categorías</h3>
-          <div className="space-y-3">
-            {categories.map((category, index) => (
-              <label key={category.id ?? index} className="flex items-center space-x-3 cursor-pointer">
-                <input
-                  className="form-checkbox h-5 w-5 rounded border-gray-300 dark:border-gray-600 text-primary focus:ring-primary/50 bg-gray-100 dark:bg-gray-800"
-                  type="checkbox"
-                  value={category.id}
-                  onChange={() => handleCategoryChange(category.id)}
-                />
-                <span className="text-base">{category.name}</span>
-              </label>
-            ))}
+
+          {/* Selected chips */}
+          {categoriesFilter.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {categoriesFilter.map((id) => {
+                const cat = categories.find((c) => c.id === id);
+                if (!cat) return null;
+                return (
+                  <span
+                    key={id}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-primary/15 text-primary"
+                  >
+                    {cat.name}
+                    <button
+                      type="button"
+                      onClick={() => handleCategoryChange(id)}
+                      className="hover:text-primary/70 transition-colors"
+                      aria-label={`Quitar ${cat.name}`}
+                    >
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </span>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Dropdown */}
+          <div className="relative" ref={dropdownRef}>
+            <button
+              type="button"
+              onClick={() => setCategoryDropdownOpen(!categoryDropdownOpen)}
+              className="flex w-full items-center justify-between rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:border-primary/50 transition-colors"
+            >
+              <span>
+                {categoriesFilter.length === 0
+                  ? 'Seleccionar categorías'
+                  : `${categoriesFilter.length} seleccionada${categoriesFilter.length > 1 ? 's' : ''}`}
+              </span>
+              <svg
+                className={`w-4 h-4 transition-transform ${categoryDropdownOpen ? 'rotate-180' : ''}`}
+                fill="none" stroke="currentColor" viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            {categoryDropdownOpen && (
+              <div className="absolute z-10 mt-1 w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg max-h-48 overflow-y-auto">
+                {categories.map((category, index) => {
+                  const isSelected = categoriesFilter.includes(category.id);
+                  return (
+                    <button
+                      key={category.id ?? index}
+                      type="button"
+                      onClick={() => handleCategoryChange(category.id)}
+                      className={`flex w-full items-center gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-gray-100 dark:hover:bg-gray-700 ${
+                        isSelected ? 'text-primary font-medium' : 'text-gray-700 dark:text-gray-300'
+                      }`}
+                    >
+                      <span className={`flex h-4 w-4 items-center justify-center rounded border ${
+                        isSelected
+                          ? 'border-primary bg-primary text-white'
+                          : 'border-gray-300 dark:border-gray-600'
+                      }`}>
+                        {isSelected && (
+                          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                          </svg>
+                        )}
+                      </span>
+                      {category.name}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
 
@@ -126,7 +213,7 @@ export default function ShopSidebar({
               style={{ left: `calc(${100 - rightPercent}% - 8px)`, top: '10px', pointerEvents: 'none' }}
             />
 
-            {/* Invisible sliders overlayed to control the handles with separated hit areas */}
+            {/* Min slider - left half up to midpoint */}
             <input
               type="range"
               min={rangeMin}
@@ -134,10 +221,13 @@ export default function ShopSidebar({
               step={step}
               value={minPrice}
               onChange={(e) => handleMinChange(Number(e.target.value))}
-              className="absolute h-10 opacity-0 cursor-pointer"
-              style={{ left: 0, right: 0, top: 0, zIndex: 3, clipPath: `polygon(0% 0, ${leftBoundPercent}% 0, ${leftBoundPercent}% 100%, 0% 100%)` }}
+              onMouseUp={handlePriceCommit}
+              onTouchEnd={handlePriceCommit}
+              className="absolute w-full h-10 opacity-0 cursor-pointer"
+              style={{ top: 0, zIndex: 4, clipPath: `polygon(0% 0%, ${midPercent}% 0%, ${midPercent}% 100%, 0% 100%)` }}
               aria-label="Precio mínimo"
             />
+            {/* Max slider - right half from midpoint */}
             <input
               type="range"
               min={rangeMin}
@@ -145,8 +235,10 @@ export default function ShopSidebar({
               step={step}
               value={maxPrice}
               onChange={(e) => handleMaxChange(Number(e.target.value))}
-              className="absolute h-10 opacity-0 cursor-pointer"
-              style={{ left: 0, right: 0, top: 0, zIndex: 4, clipPath: `polygon(${leftBoundPercent}% 0, 100% 0, 100% 100%, ${leftBoundPercent}% 100%)` }}
+              onMouseUp={handlePriceCommit}
+              onTouchEnd={handlePriceCommit}
+              className="absolute w-full h-10 opacity-0 cursor-pointer"
+              style={{ top: 0, zIndex: 4, clipPath: `polygon(${midPercent}% 0%, 100% 0%, 100% 100%, ${midPercent}% 100%)` }}
               aria-label="Precio máximo"
             />
           </div>
@@ -156,10 +248,20 @@ export default function ShopSidebar({
           </div>
         </div>
 
-        {/* Apply Button */}
-        <Button onClick={handleApplyFilters} fullWidth>
-          Aplicar Filtros
-        </Button>
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={() => {
+              onClearFilters();
+              setSearchInput('');
+              setMinPrice(0);
+              setMaxPrice(1000);
+            }}
+            className="w-full text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-primary transition-colors"
+          >
+            Limpiar filtros
+          </button>
+        )}
       </div>
     </aside>
   );
