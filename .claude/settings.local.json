@@ -8,7 +8,10 @@
       "Bash(git check-ignore:*)",
       "Bash(echo:*)",
       "Bash(nslookup:*)",
-      "Bash(find C:/Users/USER/Documents/dasarrollo_software/dhart_fullstack/dhart_back -name .env* -o -name *.env)"
+      "Bash(find C:/Users/USER/Documents/dasarrollo_software/dhart_fullstack/dhart_back -name .env* -o -name *.env)",
+      "Bash(grep -E \"\\\\.\\(ts|js\\)$\")",
+      "Bash(pip install:*)",
+      "Bash(python seed_data.py)"
     ]
   }
 }
