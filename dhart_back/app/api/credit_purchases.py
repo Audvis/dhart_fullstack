@@ -1,5 +1,7 @@
 import hmac
 import hashlib
+import base64
+import os
 from flask import Blueprint, jsonify, request, current_app
 from .auth import require_api_key, require_user
 from ..extensions import db
@@ -86,6 +88,21 @@ def create_purchase(wp_user_id):
 @credit_purchases_bp.route('/webhook', methods=['POST'])
 def woocommerce_webhook():
     """Webhook de WooCommerce cuando una orden se completa."""
+    # Verificar firma HMAC-SHA256 del webhook de WooCommerce
+    webhook_secret = os.getenv('WOOCOMMERCE_WEBHOOK_SECRET', '')
+    if not webhook_secret:
+        current_app.logger.error('WOOCOMMERCE_WEBHOOK_SECRET not configured')
+        return jsonify({'error': 'Webhook not configured'}), 500
+
+    signature = request.headers.get('X-WC-Webhook-Signature', '')
+    body = request.get_data()
+    expected = base64.b64encode(
+        hmac.new(webhook_secret.encode('utf-8'), body, hashlib.sha256).digest()
+    ).decode('utf-8')
+
+    if not hmac.compare_digest(signature, expected):
+        return jsonify({'error': 'Invalid signature'}), 401
+
     # Verificar que el webhook tiene datos validos
     data = request.get_json(silent=True)
     if not data:
@@ -97,13 +114,21 @@ def woocommerce_webhook():
     if status != 'completed':
         return jsonify({'message': 'Ignored: order not completed'}), 200
 
-    # Buscar compra pendiente
+    # Buscar compra pendiente (idempotency: solo procesar si esta pendiente)
     purchase = CreditPurchase.query.filter_by(
         woo_order_id=order_id, status='pending'
     ).first()
 
     if not purchase:
+        # Ya fue procesada o no existe - idempotente
         return jsonify({'message': 'No pending purchase found'}), 200
+
+    # Verificar idempotencia: si ya esta completada, no procesar de nuevo
+    existing_completed = CreditPurchase.query.filter_by(
+        woo_order_id=order_id, status='completed'
+    ).first()
+    if existing_completed:
+        return jsonify({'message': 'Already processed'}), 200
 
     # Acreditar creditos
     purchase.status = 'completed'

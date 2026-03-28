@@ -45,8 +45,33 @@ def create_shipment():
     if not items_data:
         return jsonify({'error': 'At least one item is required'}), 400
 
+    # Validar items
+    for item_data in items_data:
+        if item_data.get('product_name') and len(str(item_data['product_name'])) > 255:
+            return jsonify({'error': 'product_name must be 255 characters or less'}), 400
+        if item_data.get('product_sku') and len(str(item_data['product_sku'])) > 255:
+            return jsonify({'error': 'product_sku must be 255 characters or less'}), 400
+        qty = item_data.get('quantity_sent', 0)
+        try:
+            qty = int(qty)
+        except (ValueError, TypeError):
+            return jsonify({'error': 'quantity_sent must be a number'}), 400
+        price = item_data.get('product_price', 0)
+        try:
+            price = float(price)
+        except (ValueError, TypeError):
+            return jsonify({'error': 'product_price must be a number'}), 400
+        if price < 0:
+            return jsonify({'error': 'product_price must not be negative'}), 400
+
     shipment_date_str = data.get('shipment_date')
-    shipment_d = date.fromisoformat(shipment_date_str) if shipment_date_str else date.today()
+    if shipment_date_str:
+        try:
+            shipment_d = date.fromisoformat(shipment_date_str)
+        except ValueError:
+            return jsonify({'error': 'Invalid shipment_date format. Use YYYY-MM-DD'}), 400
+    else:
+        shipment_d = date.today()
 
     shipment = Shipment(
         store_id=store_id,
@@ -176,18 +201,39 @@ def update_inventory(item_id):
     item = StoreInventory.query.get_or_404(item_id)
     data = request.get_json()
 
+    # Validar longitud de campos de texto
+    for field in ('product_name', 'product_sku'):
+        if field in data and data[field] and len(str(data[field])) > 255:
+            return jsonify({'error': f'{field} must be 255 characters or less'}), 400
+
+    # Validar campos numericos
+    for field in ('product_price', 'quantity_sent', 'quantity_remaining'):
+        if field in data:
+            try:
+                val = float(data[field])
+            except (ValueError, TypeError):
+                return jsonify({'error': f'{field} must be a number'}), 400
+            if val < 0:
+                return jsonify({'error': f'{field} must not be negative'}), 400
+
     if 'product_name' in data:
         item.product_name = data['product_name']
     if 'product_sku' in data:
         item.product_sku = data['product_sku']
     if 'product_price' in data:
-        item.product_price = data['product_price']
+        item.product_price = float(data['product_price'])
     if 'quantity_sent' in data:
-        item.quantity_sent = data['quantity_sent']
+        item.quantity_sent = int(data['quantity_sent'])
     if 'quantity_remaining' in data:
-        item.quantity_remaining = data['quantity_remaining']
+        item.quantity_remaining = int(data['quantity_remaining'])
     if 'shipment_date' in data:
-        item.shipment_date = date.fromisoformat(data['shipment_date']) if data['shipment_date'] else None
+        if data['shipment_date']:
+            try:
+                item.shipment_date = date.fromisoformat(data['shipment_date'])
+            except ValueError:
+                return jsonify({'error': 'Invalid shipment_date format. Use YYYY-MM-DD'}), 400
+        else:
+            item.shipment_date = None
     if 'notes' in data:
         item.notes = data['notes']
 

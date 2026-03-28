@@ -9,6 +9,16 @@ from .auth import require_api_key
 sales_bp = Blueprint('sales', __name__)
 
 
+def _parse_date(value, default=None):
+    """Parsea una fecha ISO, retorna default si value es None."""
+    if not value:
+        return default if default is not None else date.today()
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        return None
+
+
 @sales_bp.route('', methods=['GET'])
 @require_api_key
 def get_sales():
@@ -21,9 +31,15 @@ def get_sales():
     if store_id:
         query = query.filter_by(store_id=store_id)
     if date_from:
-        query = query.filter(StoreSale.sale_date >= date.fromisoformat(date_from))
+        try:
+            query = query.filter(StoreSale.sale_date >= date.fromisoformat(date_from))
+        except ValueError:
+            return jsonify({'error': 'Invalid date_from format. Use YYYY-MM-DD'}), 400
     if date_to:
-        query = query.filter(StoreSale.sale_date <= date.fromisoformat(date_to))
+        try:
+            query = query.filter(StoreSale.sale_date <= date.fromisoformat(date_to))
+        except ValueError:
+            return jsonify({'error': 'Invalid date_to format. Use YYYY-MM-DD'}), 400
 
     sales = query.order_by(StoreSale.sale_date.desc()).all()
     return jsonify([s.to_dict() for s in sales])
@@ -43,9 +59,31 @@ def create_sale():
     if not data or not data.get('store_id') or not data.get('product_name'):
         return jsonify({'error': 'store_id and product_name are required'}), 400
 
+    # Validar longitud de campos de texto
+    for field in ('product_name', 'customer_name', 'payment_method'):
+        if data.get(field) and len(str(data[field])) > 255:
+            return jsonify({'error': f'{field} must be 255 characters or less'}), 400
+
     quantity = data.get('quantity', 1)
     unit_price = data.get('unit_price', 0)
     total_price = data.get('total_price', quantity * unit_price)
+
+    # Validar que campos numericos sean positivos
+    try:
+        quantity = int(quantity)
+        unit_price = float(unit_price)
+        total_price = float(total_price)
+    except (ValueError, TypeError):
+        return jsonify({'error': 'quantity, unit_price and total_price must be numbers'}), 400
+    if quantity <= 0:
+        return jsonify({'error': 'quantity must be a positive number'}), 400
+    if unit_price < 0 or total_price < 0:
+        return jsonify({'error': 'unit_price and total_price must not be negative'}), 400
+
+    # Validar fecha
+    sale_date = _parse_date(data.get('sale_date'))
+    if data.get('sale_date') and sale_date is None:
+        return jsonify({'error': 'Invalid sale_date format. Use YYYY-MM-DD'}), 400
 
     # Decrement inventory if inventory_id provided
     inventory_id = data.get('inventory_id')
@@ -66,7 +104,7 @@ def create_sale():
         total_price=total_price,
         payment_method=data.get('payment_method', 'cash'),
         customer_name=data.get('customer_name'),
-        sale_date=date.fromisoformat(data['sale_date']) if data.get('sale_date') else date.today(),
+        sale_date=sale_date,
         notes=data.get('notes'),
     )
     db.session.add(sale)
@@ -93,20 +131,43 @@ def update_sale(sale_id):
     sale = StoreSale.query.get_or_404(sale_id)
     data = request.get_json()
 
+    # Validar longitud de campos de texto
+    for field in ('product_name', 'customer_name', 'payment_method'):
+        if field in data and data[field] and len(str(data[field])) > 255:
+            return jsonify({'error': f'{field} must be 255 characters or less'}), 400
+
+    # Validar campos numericos
+    for field in ('quantity', 'unit_price', 'total_price'):
+        if field in data:
+            try:
+                val = float(data[field])
+            except (ValueError, TypeError):
+                return jsonify({'error': f'{field} must be a number'}), 400
+            if field == 'quantity' and val <= 0:
+                return jsonify({'error': 'quantity must be a positive number'}), 400
+            if field in ('unit_price', 'total_price') and val < 0:
+                return jsonify({'error': f'{field} must not be negative'}), 400
+
     if 'product_name' in data:
         sale.product_name = data['product_name']
     if 'quantity' in data:
-        sale.quantity = data['quantity']
+        sale.quantity = int(data['quantity'])
     if 'unit_price' in data:
-        sale.unit_price = data['unit_price']
+        sale.unit_price = float(data['unit_price'])
     if 'total_price' in data:
-        sale.total_price = data['total_price']
+        sale.total_price = float(data['total_price'])
     if 'payment_method' in data:
         sale.payment_method = data['payment_method']
     if 'customer_name' in data:
         sale.customer_name = data['customer_name']
     if 'sale_date' in data:
-        sale.sale_date = date.fromisoformat(data['sale_date']) if data['sale_date'] else None
+        if data['sale_date']:
+            parsed = _parse_date(data['sale_date'])
+            if parsed is None:
+                return jsonify({'error': 'Invalid sale_date format. Use YYYY-MM-DD'}), 400
+            sale.sale_date = parsed
+        else:
+            sale.sale_date = None
     if 'notes' in data:
         sale.notes = data['notes']
 

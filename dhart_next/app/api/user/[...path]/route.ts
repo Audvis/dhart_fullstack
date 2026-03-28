@@ -4,6 +4,12 @@ const FLASK_API_URL = process.env.FLASK_API_URL || 'http://localhost:5000';
 const FLASK_API_KEY = process.env.FLASK_API_KEY || '';
 const WORDPRESS_URL = process.env.NEXT_PUBLIC_WORDPRESS_URL || '';
 
+function validatePath(segments: string[]): boolean {
+  return segments.every(s => /^[a-zA-Z0-9_-]+$/.test(s));
+}
+
+const MAX_BODY_SIZE = 1 * 1024 * 1024; // 1MB
+
 /**
  * Extrae wp_user_id del Bearer token validando contra WordPress.
  */
@@ -51,6 +57,18 @@ async function proxyToFlask(
   params: { path: string[] },
   method: string,
 ) {
+  if (!validatePath(params.path)) {
+    return NextResponse.json({ error: 'Invalid path' }, { status: 400 });
+  }
+
+  // Body size check for POST/PUT/PATCH
+  if (['POST', 'PUT', 'PATCH'].includes(method)) {
+    const contentLength = parseInt(request.headers.get('content-length') || '0', 10);
+    if (contentLength > MAX_BODY_SIZE) {
+      return NextResponse.json({ error: 'Request body too large' }, { status: 413 });
+    }
+  }
+
   const auth = await getUserIdFromToken(request);
   if ('error' in auth) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });

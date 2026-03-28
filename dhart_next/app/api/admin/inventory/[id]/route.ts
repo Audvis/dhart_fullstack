@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 const FLASK_API_URL = process.env.FLASK_API_URL || 'http://localhost:5000';
 const FLASK_API_KEY = process.env.FLASK_API_KEY || '';
+const MAX_BODY_SIZE = 1 * 1024 * 1024; // 1MB
 
 async function proxyToFlask(endpoint: string, options: RequestInit = {}) {
   const url = `${FLASK_API_URL}/api/${endpoint}`;
@@ -21,6 +22,10 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
 }
 
 export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
+  const contentLength = parseInt(request.headers.get('content-length') || '0', 10);
+  if (contentLength > MAX_BODY_SIZE) {
+    return NextResponse.json({ error: 'Request body too large' }, { status: 413 });
+  }
   try {
     const body = await request.json();
     return proxyToFlask(`inventory/${params.id}`, { method: 'PUT', body: JSON.stringify(body) });

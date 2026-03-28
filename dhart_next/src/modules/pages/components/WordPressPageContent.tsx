@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { WordPressPage } from "@/src/types/wordpress";
-import { sanitizeGutenbergHTML } from "@/src/lib/security/sanitize";
+import { sanitizeGutenbergHTML, stripHTMLTags } from "@/src/lib/security/sanitize";
 
 interface WordPressPageContentProps {
   page: WordPressPage;
@@ -15,15 +15,14 @@ export default function WordPressPageContent({ page }: WordPressPageContentProps
   const imageUrl = page._embedded?.["wp:featuredmedia"]?.[0]?.source_url;
   const imageAlt =
     page._embedded?.["wp:featuredmedia"]?.[0]?.alt_text ||
-    page.title.rendered.replace(/<[^>]*>/g, "");
+    stripHTMLTags(page.title.rendered);
 
   return (
     <>
       {/* Title */}
-      <h1
-        className="text-4xl sm:text-5xl font-black tracking-tight mb-8"
-        dangerouslySetInnerHTML={{ __html: page.title.rendered }}
-      />
+      <h1 className="text-4xl sm:text-5xl font-black tracking-tight mb-8">
+        {stripHTMLTags(page.title.rendered)}
+      </h1>
 
       {/* Featured Image */}
       {imageUrl && !imgError && (

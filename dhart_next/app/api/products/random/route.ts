@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { buildWooCommerceUrl } from '@/src/lib/woocommerce';
+import { buildWooCommerceUrl, getWooCommerceAuthHeaders } from '@/src/lib/woocommerce';
 import { WooCommerceProduct } from '@/src/types/woocommerce';
 
 /**
@@ -14,7 +14,7 @@ export async function GET() {
       status: 'publish',
     });
     const countRes = await fetch(countUrl, {
-      headers: { 'Content-Type': 'application/json' },
+      headers: getWooCommerceAuthHeaders(),
       next: { revalidate: 300 },
     });
 
@@ -33,7 +33,7 @@ export async function GET() {
       status: 'publish',
     });
     const productsRes = await fetch(productsUrl, {
-      headers: { 'Content-Type': 'application/json' },
+      headers: getWooCommerceAuthHeaders(),
       cache: 'no-store',
     });
 

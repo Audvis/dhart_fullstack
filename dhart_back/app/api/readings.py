@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, request, current_app
 from .auth import require_api_key, require_user
 from ..extensions import db
 from ..models.reading_type import ReadingType
@@ -69,6 +69,10 @@ def create_reading(wp_user_id):
                 'credits_needed': reading_type.credits_cost,
             }), 402
 
+    # Verificacion explicita: debe haberse usado trial gratis o deducido creditos
+    if not was_free_trial and credits_consumed <= 0:
+        return jsonify({'error': 'No se pudo procesar el pago para la lectura'}), 402
+
     # Crear sesion
     session = ReadingSession(
         wp_user_id=wp_user_id,
@@ -100,7 +104,8 @@ def create_reading(wp_user_id):
             )
             db.session.commit()
 
-        return jsonify({'error': f'Error en lectura AI: {str(e)}'}), 500
+        current_app.logger.error(f'Error en lectura AI: {str(e)}')
+        return jsonify({'error': 'Error interno al procesar la lectura. Intente de nuevo mas tarde.'}), 500
 
     db.session.commit()
 

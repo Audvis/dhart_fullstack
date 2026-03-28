@@ -12,7 +12,11 @@
       "Bash(grep -E \"\\\\.\\(ts|js\\)$\")",
       "Bash(pip install:*)",
       "Bash(python seed_data.py)",
-      "Bash(find /c/Users/USER/Documents/dasarrollo_software/dhart_fullstack/dhart_next/app/shop -type f -name *.tsx -o -name *.ts -o -name *.jsx -o -name *.js)"
+      "Bash(find /c/Users/USER/Documents/dasarrollo_software/dhart_fullstack/dhart_next/app/shop -type f -name *.tsx -o -name *.ts -o -name *.jsx -o -name *.js)",
+      "Bash(xargs grep:*)",
+      "Bash(ls \"C:\\\\Users\\\\USER\\\\Documents\\\\dasarrollo_software\\\\dhart_fullstack\\\\dhart_next/.env\"*)",
+      "Bash(ls \"C:\\\\Users\\\\USER\\\\Documents\\\\dasarrollo_software\\\\dhart_fullstack\\\\dhart_next/.env.example\"*)",
+      "Bash(ls \"C:\\\\Users\\\\USER\\\\Documents\\\\dasarrollo_software\\\\dhart_fullstack\\\\dhart_back/.env\"*)"
     ]
   }
 }

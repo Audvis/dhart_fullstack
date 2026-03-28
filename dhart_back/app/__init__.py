@@ -1,7 +1,21 @@
+import os
 from flask import Flask
 from flask_cors import CORS
 from .config import Config
 from .extensions import db, migrate
+
+
+def _validate_cors_origins(origins):
+    """Filtra origenes CORS: en produccion solo permite HTTPS (excepto localhost para dev)."""
+    env = os.getenv('FLASK_ENV', 'production')
+    if env == 'development':
+        return origins
+    validated = []
+    for origin in origins:
+        origin = origin.strip()
+        if origin.startswith('https://') or 'localhost' in origin or '127.0.0.1' in origin:
+            validated.append(origin)
+    return validated if validated else ['https://localhost']
 
 
 def create_app(config_class=Config):
@@ -9,7 +23,8 @@ def create_app(config_class=Config):
     app.config.from_object(config_class)
 
     # Extensions
-    CORS(app, origins=app.config.get('CORS_ORIGINS', ['http://localhost:3000']))
+    raw_origins = app.config.get('CORS_ORIGINS', ['http://localhost:3000'])
+    CORS(app, origins=_validate_cors_origins(raw_origins))
     db.init_app(app)
     migrate.init_app(app, db)
 

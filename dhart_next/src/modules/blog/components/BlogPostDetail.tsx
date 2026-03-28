@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { WordPressPost } from "@/src/types/wordpress";
-import { sanitizeGutenbergHTML } from "@/src/lib/security/sanitize";
+import { sanitizeGutenbergHTML, stripHTMLTags } from "@/src/lib/security/sanitize";
 import { Badge } from "@/src/shared/ui/atoms";
 import {
   getFeaturedImageUrl,
@@ -46,10 +46,9 @@ export default function BlogPostDetail({ post }: BlogPostDetailProps) {
       )}
 
       {/* Title */}
-      <h1
-        className="text-4xl sm:text-5xl font-black tracking-tight mb-6"
-        dangerouslySetInnerHTML={{ __html: post.title.rendered }}
-      />
+      <h1 className="text-4xl sm:text-5xl font-black tracking-tight mb-6">
+        {stripHTMLTags(post.title.rendered)}
+      </h1>
 
       {/* Meta */}
       <div className="flex flex-wrap items-center gap-4 mb-8 text-sm text-gray-600 dark:text-gray-400">

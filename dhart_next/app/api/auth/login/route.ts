@@ -24,10 +24,9 @@ export async function POST(request: NextRequest) {
     });
 
     if (!response.ok) {
-      const errorData = await response.json().catch(() => ({ message: 'Authentication failed' }));
       return NextResponse.json(
-        { error: errorData.message || 'Invalid credentials' },
-        { status: response.status }
+        { error: 'Invalid credentials' },
+        { status: 401 }
       );
     }
 

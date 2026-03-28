@@ -22,9 +22,15 @@ def get_expenses():
     if store_id:
         query = query.filter_by(store_id=store_id)
     if date_from:
-        query = query.filter(Expense.expense_date >= date.fromisoformat(date_from))
+        try:
+            query = query.filter(Expense.expense_date >= date.fromisoformat(date_from))
+        except ValueError:
+            return jsonify({'error': 'Invalid date_from format. Use YYYY-MM-DD'}), 400
     if date_to:
-        query = query.filter(Expense.expense_date <= date.fromisoformat(date_to))
+        try:
+            query = query.filter(Expense.expense_date <= date.fromisoformat(date_to))
+        except ValueError:
+            return jsonify({'error': 'Invalid date_to format. Use YYYY-MM-DD'}), 400
 
     expenses = query.order_by(Expense.expense_date.desc()).all()
     return jsonify([e.to_dict() for e in expenses])
@@ -44,11 +50,19 @@ def create_expense():
     if not data or not data.get('category') or not data.get('description') or data.get('amount') is None:
         return jsonify({'error': 'category, description and amount are required'}), 400
 
+    # Validar fecha
+    expense_date = date.today()
+    if data.get('expense_date'):
+        try:
+            expense_date = date.fromisoformat(data['expense_date'])
+        except ValueError:
+            return jsonify({'error': 'Invalid expense_date format. Use YYYY-MM-DD'}), 400
+
     expense = Expense(
         category=data['category'],
         description=data['description'],
         amount=data['amount'],
-        expense_date=date.fromisoformat(data['expense_date']) if data.get('expense_date') else date.today(),
+        expense_date=expense_date,
         store_id=data.get('store_id'),
         receipt_url=data.get('receipt_url'),
         notes=data.get('notes'),
@@ -71,7 +85,13 @@ def update_expense(expense_id):
     if 'amount' in data:
         expense.amount = data['amount']
     if 'expense_date' in data:
-        expense.expense_date = date.fromisoformat(data['expense_date']) if data['expense_date'] else None
+        if data['expense_date']:
+            try:
+                expense.expense_date = date.fromisoformat(data['expense_date'])
+            except ValueError:
+                return jsonify({'error': 'Invalid expense_date format. Use YYYY-MM-DD'}), 400
+        else:
+            expense.expense_date = None
     if 'store_id' in data:
         expense.store_id = data['store_id']
     if 'receipt_url' in data:

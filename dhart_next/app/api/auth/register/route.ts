@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { buildWooCommerceUrl } from '@/src/lib/woocommerce';
+import { buildWooCommerceUrl, getWooCommerceAuthHeaders } from '@/src/lib/woocommerce';
 
 /**
  * POST /api/auth/register
@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
 
     const response = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getWooCommerceAuthHeaders(),
       body: JSON.stringify({
         username,
         email,
@@ -33,9 +33,8 @@ export async function POST(request: NextRequest) {
     });
 
     if (!response.ok) {
-      const errorData = await response.json().catch(() => ({ message: 'Registration failed' }));
       return NextResponse.json(
-        { error: errorData.message || 'Failed to create account' },
+        { error: 'Failed to create account' },
         { status: response.status }
       );
     }
@@ -45,10 +44,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Error creating customer:', error);
     return NextResponse.json(
-      {
-        error: 'Failed to create account',
-        message: error instanceof Error ? error.message : 'Unknown error',
-      },
+      { error: 'Failed to create account' },
       { status: 500 }
     );
   }

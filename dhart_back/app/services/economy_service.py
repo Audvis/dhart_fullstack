@@ -26,6 +26,8 @@ class EconomyService:
     @staticmethod
     def add_points(wp_user_id, amount, transaction_type, description,
                    reference_type=None, reference_id=None):
+        if not isinstance(amount, (int, float)) or amount <= 0:
+            raise ValueError('amount must be a positive number')
         wallet = EconomyService.get_or_create_wallet(wp_user_id)
         wallet.points_balance += amount
         transaction = PointTransaction(
@@ -44,6 +46,8 @@ class EconomyService:
     @staticmethod
     def deduct_points(wp_user_id, amount, transaction_type, description,
                       reference_type=None, reference_id=None):
+        if not isinstance(amount, (int, float)) or amount <= 0:
+            raise ValueError('amount must be a positive number')
         wallet = EconomyService.get_or_create_wallet(wp_user_id)
         if wallet.points_balance < amount:
             raise InsufficientBalanceError(
@@ -66,6 +70,8 @@ class EconomyService:
     @staticmethod
     def add_credits(wp_user_id, amount, transaction_type, description,
                     reference_type=None, reference_id=None):
+        if not isinstance(amount, (int, float)) or amount <= 0:
+            raise ValueError('amount must be a positive number')
         wallet = EconomyService.get_or_create_wallet(wp_user_id)
         wallet.credits_balance += amount
         transaction = CreditTransaction(
@@ -84,6 +90,8 @@ class EconomyService:
     @staticmethod
     def deduct_credits(wp_user_id, amount, transaction_type, description,
                        reference_type=None, reference_id=None):
+        if not isinstance(amount, (int, float)) or amount <= 0:
+            raise ValueError('amount must be a positive number')
         wallet = EconomyService.get_or_create_wallet(wp_user_id)
         if wallet.credits_balance < amount:
             raise InsufficientBalanceError(
