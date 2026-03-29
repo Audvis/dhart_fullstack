@@ -96,7 +96,7 @@ export default function OrderConfirmationScreen({ orderId }: OrderConfirmationSc
                 {item.image?.src && (
                   <Image
                     src={item.image.src}
-                    alt={item.name}
+                    alt={item.name ?? ''}
                     width={48}
                     height={48}
                     unoptimized
