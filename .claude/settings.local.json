@@ -40,7 +40,8 @@
       "Bash(for f:*)",
       "Read(//c/Users/USER/Documents/dasarrollo_software/dhart_fullstack/**)",
       "Bash(rm -rf app/models app/services)",
-      "Bash(rm app/api/auth.py app/api/credit_purchases.py app/api/dashboard.py app/api/economy.py app/api/expenses.py app/api/games.py app/api/income.py app/api/inventory.py app/api/readings.py app/api/redemptions.py app/api/sales.py app/api/stores.py app/api/woocommerce.py)"
+      "Bash(rm app/api/auth.py app/api/credit_purchases.py app/api/dashboard.py app/api/economy.py app/api/expenses.py app/api/games.py app/api/income.py app/api/inventory.py app/api/readings.py app/api/redemptions.py app/api/sales.py app/api/stores.py app/api/woocommerce.py)",
+      "Bash(git commit:*)"
     ]
   }
 }
