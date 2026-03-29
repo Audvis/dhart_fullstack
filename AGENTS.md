@@ -11,6 +11,27 @@ Contexto minimo para trabajar en este monorepo con `Claude Code`, `Codex` u otro
 - Backend: `dhart_back/` con `Flask 3`, `SQLAlchemy`, `Flask-Migrate`
 - El frontend consume WooCommerce, WordPress y la API Flask mediante rutas proxy
 
+## Arquitectura backend (modular)
+
+```
+dhart_back/app/
+├── __init__.py          # App factory
+├── config.py            # Configuracion
+├── extensions.py        # db, migrate
+├── modules/             # Modulos funcionales
+│   ├── shared/          # Decorators, errors, pagination
+│   ├── admin/           # Stores, inventory, sales, expenses, income, dashboard, woocommerce
+│   ├── economy/         # Wallet, credits, transactions, purchases, redemptions
+│   ├── games/           # Game definitions, sessions, rewards
+│   └── readings/        # AI readings (Groq/Llama), reading types, sessions
+├── api/                 # Re-exports de blueprints (compatibilidad, se eliminara)
+├── models/              # Re-exports de modelos (compatibilidad, se eliminara)
+└── services/            # Re-exports de servicios (compatibilidad, se eliminara)
+```
+
+Cada modulo sigue la estructura: `__init__.py`, `routes.py`, `models.py`, `services.py`.
+Para imports desde un modulo: `...extensions` (db), `..shared.decorators` (auth), `..{modulo}.services` (entre modulos).
+
 ## Comandos utiles
 
 ### Raiz
@@ -64,7 +85,7 @@ flask db upgrade
 
 Preferir prompts como estos:
 
-- `Revisa dhart_back/app/api/sales.py y corrige el bug al eliminar ventas`
+- `Revisa dhart_back/app/modules/admin/routes.py y corrige el bug al eliminar ventas`
 - `Trabaja solo en dhart_next/src/modules/auth. No toques otros modulos`
 - `Inspecciona primero la causa y luego aplica el cambio`
 - `Explica el cambio en pocas lineas`

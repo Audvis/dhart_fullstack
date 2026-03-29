@@ -27,7 +27,9 @@
       "Bash(python -m json.tool)",
       "Bash(curl -s http://localhost:5000/api/games/ -H 'X-API-Key: dhart-admin-dev-key-2024')",
       "Bash(python -c \":*)",
-      "Bash(npx tsc:*)"
+      "Bash(npx tsc:*)",
+      "Bash(python -c \"from app import create_app; app = create_app\\(\\); print\\(''App created OK''\\)\")",
+      "Bash(python:*)"
     ]
   }
 }
