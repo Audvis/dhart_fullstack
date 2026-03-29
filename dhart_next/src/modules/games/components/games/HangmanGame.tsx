@@ -19,7 +19,7 @@ export default function HangmanGame({ level, onComplete }: HangmanGameProps) {
   const timerRef = useRef<NodeJS.Timeout>();
   const completedRef = useRef(false);
 
-  const wrongGuesses = [...guessedLetters].filter(l => !word.includes(l));
+  const wrongGuesses = Array.from(guessedLetters).filter(l => !word.includes(l));
   const wrongCount = wrongGuesses.length;
   const maxWrong = level.maxWrongGuesses;
   const remaining = Math.max(0, level.timeLimitSeconds - elapsedTime);
@@ -109,7 +109,7 @@ export default function HangmanGame({ level, onComplete }: HangmanGameProps) {
 
   const handleGuess = useCallback((letter: string) => {
     if (gameOver || guessedLetters.has(letter)) return;
-    setGuessedLetters(prev => new Set([...prev, letter]));
+    setGuessedLetters(prev => { const next = new Set(Array.from(prev)); next.add(letter); return next; });
   }, [gameOver, guessedLetters]);
 
   // Keyboard listener
