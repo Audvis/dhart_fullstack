@@ -8,9 +8,11 @@ import { useEconomyStore } from '@/src/modules/economy/store/economyStore';
 import { Game, GameCompletePayload } from '../types/games';
 import MemoryGame from '../components/games/MemoryGame';
 import HangmanGame from '../components/games/HangmanGame';
+import TriviaGame from '../components/games/TriviaGame';
 import GameRewardToast from '../components/GameRewardToast';
 import { MEMORY_LEVELS, MemoryLevel } from '../config/memoryLevels';
 import { HANGMAN_LEVELS, HangmanLevel } from '../config/hangmanLevels';
+import { TRIVIA_LEVELS, TriviaLevel } from '../config/triviaLevels';
 
 interface GamePlayScreenProps {
   slug: string;
@@ -24,7 +26,7 @@ export default function GamePlayScreen({ slug }: GamePlayScreenProps) {
   const completeGame = useCompleteGame();
   const { refreshWallet } = useEconomyStore();
 
-  type GameLevel = MemoryLevel | HangmanLevel;
+  type GameLevel = MemoryLevel | HangmanLevel | TriviaLevel;
 
   const [sessionId, setSessionId] = useState<number | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -34,7 +36,12 @@ export default function GamePlayScreen({ slug }: GamePlayScreenProps) {
 
   const game = games?.find(g => g.slug === slug);
 
-  const gameLevels: GameLevel[] = game?.game_type === 'hangman' ? HANGMAN_LEVELS : MEMORY_LEVELS;
+  const gameLevels: GameLevel[] =
+    game?.game_type === 'hangman'
+      ? HANGMAN_LEVELS
+      : game?.game_type === 'trivia'
+        ? TRIVIA_LEVELS
+        : MEMORY_LEVELS;
 
   // Niveles completados a partir del historial de sesiones
   const completedLevels = useMemo(() => {
@@ -240,7 +247,11 @@ export default function GamePlayScreen({ slug }: GamePlayScreenProps) {
               <span className="text-xs font-medium text-gray-600 dark:text-gray-400 leading-tight">{level.name}</span>
               <span className="text-xs text-primary font-bold">+{level.pointsReward} pts</span>
               <span className="text-[10px] text-gray-400">
-                {'totalPairs' in level ? `${level.totalPairs} pares` : `${(level as HangmanLevel).maxWrongGuesses} intentos`}
+                {'totalPairs' in level
+                  ? `${level.totalPairs} pares`
+                  : 'maxWrongGuesses' in level
+                    ? `${(level as HangmanLevel).maxWrongGuesses} intentos`
+                    : `${(level as TriviaLevel).questionsPerRound} preguntas`}
                 {' · '}{level.timeLimitSeconds}s
               </span>
             </button>
@@ -266,7 +277,7 @@ function GameRenderer({
   onComplete,
 }: {
   game: Game;
-  level: MemoryLevel | HangmanLevel;
+  level: MemoryLevel | HangmanLevel | TriviaLevel;
   onComplete: (data: GameCompletePayload) => void;
 }) {
   switch (game.game_type) {
@@ -287,6 +298,13 @@ function GameRenderer({
       return (
         <HangmanGame
           level={level as HangmanLevel}
+          onComplete={onComplete}
+        />
+      );
+    case 'trivia':
+      return (
+        <TriviaGame
+          level={level as TriviaLevel}
           onComplete={onComplete}
         />
       );
