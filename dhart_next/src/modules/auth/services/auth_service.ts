@@ -8,7 +8,7 @@ import logger from '@/src/lib/logger';
 
 /**
  * Login via JWT endpoint.
- * El backend retorna { accessToken, user } y setea un httpOnly cookie con el refresh token.
+ * El backend setea los tokens en cookies HttpOnly y retorna el usuario autenticado.
  */
 export async function login(credentials: LoginCredentials): Promise<AuthResponse> {
   try {
@@ -28,7 +28,7 @@ export async function login(credentials: LoginCredentials): Promise<AuthResponse
     }
 
     const data = await response.json();
-    return { token: data.accessToken, user: data.user };
+    return { user: data.user };
   } catch (error) {
     logger.error('Login error:', error);
     throw error instanceof Error ? error : new Error('Login failed');
@@ -69,15 +69,13 @@ export async function register(credentials: RegisterCredentials): Promise<AuthRe
 }
 
 /**
- * Obtener informacion del usuario actual verificando el access token
+ * Obtener informacion del usuario actual usando las cookies HttpOnly
  */
-export async function getCurrentUser(token: string): Promise<User> {
+export async function getCurrentUser(): Promise<User> {
   try {
     const response = await fetch('/api/auth/me', {
       method: 'GET',
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+      credentials: 'include',
     });
 
     if (!response.ok) {
@@ -95,7 +93,6 @@ export async function getCurrentUser(token: string): Promise<User> {
  * Update user profile via WooCommerce API
  */
 export async function updateUserProfile(
-  token: string,
   userId: number,
   data: Partial<User>,
 ): Promise<User> {
@@ -132,15 +129,13 @@ export async function updateUserProfile(
 }
 
 /**
- * Verificar si el access token sigue siendo valido
+ * Verificar si la sesion actual sigue siendo valida
  */
-export async function verifyToken(token: string): Promise<boolean> {
+export async function verifyToken(): Promise<boolean> {
   try {
     const response = await fetch('/api/auth/me', {
       method: 'GET',
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+      credentials: 'include',
     });
 
     return response.ok;
@@ -150,9 +145,9 @@ export async function verifyToken(token: string): Promise<boolean> {
 }
 
 /**
- * Refrescar el access token usando el httpOnly refresh cookie
+ * Refrescar la sesion usando el refresh token almacenado en cookie HttpOnly
  */
-export async function refreshAccessToken(): Promise<{ token: string; user: User }> {
+export async function refreshAccessToken(): Promise<{ user: User }> {
   const response = await fetch('/api/auth/refresh', {
     method: 'POST',
     credentials: 'include',
@@ -163,7 +158,7 @@ export async function refreshAccessToken(): Promise<{ token: string; user: User 
     throw err;
   }
   const data = await response.json();
-  return { token: data.accessToken, user: data.user };
+  return { user: data.user };
 }
 
 /**

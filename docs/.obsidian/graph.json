@@ -60,62 +60,62 @@
       "query": "path:03_Backend/Modulos/Economy",
       "color": {
         "a": 1,
-        "rgb": 1096065
+        "rgb": 12678910
       }
     },
     {
       "query": "path:03_Backend/Modulos/Games",
       "color": {
         "a": 1,
-        "rgb": 366185
+        "rgb": 11621119
       }
     },
     {
       "query": "path:03_Backend/Modulos/Readings",
       "color": {
         "a": 1,
-        "rgb": 8703014
+        "rgb": 6031535
       }
     },
     {
       "query": "path:03_Backend/Modulos/Admin",
       "color": {
         "a": 1,
-        "rgb": 6660877
+        "rgb": 10648319
       }
     },
     {
       "query": "path:03_Backend/Modulos/Shared",
       "color": {
         "a": 1,
-        "rgb": 1357990
+        "rgb": 8858615
       }
     },
     {
       "query": "path:03_Backend",
       "color": {
         "a": 1,
-        "rgb": 6543781
+        "rgb": 7475688
       }
     },
     {
       "query": "path:01_Arquitectura",
       "color": {
         "a": 1,
-        "rgb": 16096779
+        "rgb": 2609962
       }
     }
   ],
-  "collapse-display": false,
+  "collapse-display": true,
   "showArrow": true,
   "textFadeMultiplier": -1,
   "nodeSizeMultiplier": 1.2,
   "lineSizeMultiplier": 1,
-  "collapse-forces": false,
+  "collapse-forces": true,
   "centerStrength": 0.5,
   "repelStrength": 10,
   "linkStrength": 1,
   "linkDistance": 250,
-  "scale": 0.36288736930121085,
+  "scale": 0.3628873693012104,
   "close": false
 }

@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server';
+import { ACCESS_COOKIE_NAME, REFRESH_COOKIE_NAME } from '@/src/lib/auth';
 import { signAccessToken, signRefreshToken } from '@/src/lib/jwt';
 import { rateLimit } from '@/src/lib/rate-limit';
 
@@ -63,9 +64,16 @@ export async function POST(request: NextRequest) {
       signRefreshToken(tokenPayload),
     ]);
 
-    // Retornar access token en body y refresh token como httpOnly cookie
-    const response = NextResponse.json({ accessToken, user });
-    response.cookies.set('dhart_refresh_token', refreshToken, {
+    // Almacenar ambos tokens en cookies HttpOnly para que no queden expuestos a JavaScript
+    const response = NextResponse.json({ user });
+    response.cookies.set(ACCESS_COOKIE_NAME, accessToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      path: '/',
+      maxAge: parseInt(process.env.JWT_ACCESS_TTL || '900', 10),
+    });
+    response.cookies.set(REFRESH_COOKIE_NAME, refreshToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',

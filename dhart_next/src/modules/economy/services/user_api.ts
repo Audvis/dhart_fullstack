@@ -1,17 +1,14 @@
-import { useAuthStore } from '@/src/modules/auth/store/authStore';
-
 async function doFetch<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const url = `/api/user/${endpoint}`;
-  const token = useAuthStore.getState().token;
 
   const response = await fetch(url, {
     ...options,
     headers: {
       'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options.headers,
     },
     cache: 'no-store',
+    credentials: 'include',
   });
 
   if (!response.ok) {
@@ -30,9 +27,11 @@ export async function fetchUserApi<T>(endpoint: string, options: RequestInit = {
     if (msg.includes('401') || msg.includes('Authentication required') || msg.includes('expired')) {
       // Intentar refresh y reintentar
       try {
+        const { useAuthStore } = await import('@/src/modules/auth/store/authStore');
         await useAuthStore.getState().refreshToken();
         return await doFetch<T>(endpoint, options);
       } catch {
+        const { useAuthStore } = await import('@/src/modules/auth/store/authStore');
         useAuthStore.getState().logout();
         throw new Error('Session expired');
       }

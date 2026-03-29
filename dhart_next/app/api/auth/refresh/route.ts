@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server';
+import { ACCESS_COOKIE_NAME, REFRESH_COOKIE_NAME } from '@/src/lib/auth';
 import { verifyRefreshToken, signAccessToken } from '@/src/lib/jwt';
 
 /**
@@ -7,7 +8,7 @@ import { verifyRefreshToken, signAccessToken } from '@/src/lib/jwt';
  */
 export async function POST(request: NextRequest) {
   try {
-    const refreshToken = request.cookies.get('dhart_refresh_token')?.value;
+    const refreshToken = request.cookies.get(REFRESH_COOKIE_NAME)?.value;
 
     if (!refreshToken) {
       return NextResponse.json({ error: 'No refresh token provided' }, { status: 401 });
@@ -35,7 +36,16 @@ export async function POST(request: NextRequest) {
       roles: payload.roles,
     };
 
-    return NextResponse.json({ accessToken, user });
+    const response = NextResponse.json({ user });
+    response.cookies.set(ACCESS_COOKIE_NAME, accessToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      path: '/',
+      maxAge: parseInt(process.env.JWT_ACCESS_TTL || '900', 10),
+    });
+
+    return response;
   } catch (error) {
     console.error('Refresh token error:', error);
     return NextResponse.json({ error: 'Invalid or expired refresh token' }, { status: 401 });

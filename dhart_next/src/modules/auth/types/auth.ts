@@ -23,7 +23,6 @@ export interface RegisterCredentials {
 }
 
 export interface AuthResponse {
-  token: string;
   user: User;
 }
 
