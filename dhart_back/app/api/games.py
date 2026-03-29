@@ -37,12 +37,15 @@ def start_session(wp_user_id):
     if not game.is_active:
         return jsonify({'error': 'Juego no disponible'}), 400
 
-    # Rate limit: max sesiones activas
-    active_sessions = GameSession.query.filter_by(
+    # Abandonar sesiones viejas que quedaron colgadas
+    stale_sessions = GameSession.query.filter_by(
         wp_user_id=wp_user_id, game_id=game_id, status='in_progress'
-    ).count()
-    if active_sessions >= 3:
-        return jsonify({'error': 'Demasiadas sesiones activas para este juego'}), 429
+    ).all()
+    for s in stale_sessions:
+        s.status = 'abandoned'
+        s.completed_at = datetime.now(timezone.utc)
+    if stale_sessions:
+        db.session.flush()
 
     session = GameSession(
         wp_user_id=wp_user_id,
