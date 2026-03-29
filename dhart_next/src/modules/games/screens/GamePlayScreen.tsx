@@ -7,8 +7,10 @@ import { useGames, useStartGame, useCompleteGame, useGameHistory } from '../hook
 import { useEconomyStore } from '@/src/modules/economy/store/economyStore';
 import { Game, GameCompletePayload } from '../types/games';
 import MemoryGame from '../components/games/MemoryGame';
+import HangmanGame from '../components/games/HangmanGame';
 import GameRewardToast from '../components/GameRewardToast';
 import { MEMORY_LEVELS, MemoryLevel } from '../config/memoryLevels';
+import { HANGMAN_LEVELS, HangmanLevel } from '../config/hangmanLevels';
 
 interface GamePlayScreenProps {
   slug: string;
@@ -22,12 +24,17 @@ export default function GamePlayScreen({ slug }: GamePlayScreenProps) {
   const completeGame = useCompleteGame();
   const { refreshWallet } = useEconomyStore();
 
+  type GameLevel = MemoryLevel | HangmanLevel;
+
   const [sessionId, setSessionId] = useState<number | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
-  const [selectedLevel, setSelectedLevel] = useState<MemoryLevel | null>(null);
+  const [lastResult, setLastResult] = useState<'win' | 'lose' | null>(null);
+  const [selectedLevel, setSelectedLevel] = useState<GameLevel | null>(null);
 
   const game = games?.find(g => g.slug === slug);
+
+  const gameLevels: GameLevel[] = game?.game_type === 'hangman' ? HANGMAN_LEVELS : MEMORY_LEVELS;
 
   // Niveles completados a partir del historial de sesiones
   const completedLevels = useMemo(() => {
@@ -80,6 +87,7 @@ export default function GamePlayScreen({ slug }: GamePlayScreenProps) {
       const response = await completeGame.mutateAsync({ sessionId, data: enrichedData });
       setIsPlaying(false);
       setIsCompleted(true);
+      setLastResult(data.result);
       refreshWallet();
 
       if (data.result === 'win') {
@@ -136,37 +144,39 @@ export default function GamePlayScreen({ slug }: GamePlayScreenProps) {
             +{selectedLevel.pointsReward} puntos al ganar
           </span>
         </div>
-        <MemoryGame
-          config={{
-            ...game.config,
-            grid_size: selectedLevel.gridSize,
-            max_possible_score: selectedLevel.maxScore,
-          }}
-          totalPairsOverride={selectedLevel.totalPairs}
-          timeLimitSeconds={selectedLevel.timeLimitSeconds}
-          onComplete={handleComplete}
-        />
+        <GameRenderer game={game} level={selectedLevel} onComplete={handleComplete} />
       </div>
     );
   }
 
   // Pantalla post-juego
   if (isCompleted && selectedLevel) {
-    const nextLevel = MEMORY_LEVELS.find(l => l.level === selectedLevel.level + 1);
+    const won = lastResult === 'win';
+    const nextLevel = won ? gameLevels.find(l => l.level === selectedLevel.level + 1) : null;
+
     return (
       <div className="max-w-4xl mx-auto px-4 py-12">
         <div className="flex flex-col items-center gap-6 text-center">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-            Nivel {selectedLevel.level} completado
+          <h2 className={`text-2xl font-bold ${won ? 'text-primary' : 'text-red-500'}`}>
+            {won ? `Nivel ${selectedLevel.level} completado` : 'No lograste pasar el nivel'}
           </h2>
           <div className="flex gap-3">
-            {nextLevel && !completedLevels.has(nextLevel.level) && (
+            {won && nextLevel && !completedLevels.has(nextLevel.level) && (
               <button
                 onClick={() => handleStart(nextLevel)}
                 disabled={startGame.isPending}
                 className="px-6 py-3 rounded-xl bg-primary text-black font-bold hover:bg-primary/90 transition-colors disabled:opacity-50"
               >
                 Siguiente nivel
+              </button>
+            )}
+            {!won && (
+              <button
+                onClick={() => handleStart(selectedLevel)}
+                disabled={startGame.isPending}
+                className="px-6 py-3 rounded-xl bg-primary text-black font-bold hover:bg-primary/90 transition-colors disabled:opacity-50"
+              >
+                Intentar de nuevo
               </button>
             )}
             <button
@@ -188,12 +198,12 @@ export default function GamePlayScreen({ slug }: GamePlayScreenProps) {
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">{game.name}</h1>
         <p className="mt-2 text-gray-500 dark:text-gray-400">{game.description}</p>
         <p className="mt-1 text-sm text-gray-400 dark:text-gray-500">
-          {completedLevels.size} de {MEMORY_LEVELS.length} niveles completados
+          {completedLevels.size} de {gameLevels.length} niveles completados
         </p>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-        {MEMORY_LEVELS.map((level) => {
+        {gameLevels.map((level) => {
           const isCompleted = completedLevels.has(level.level);
           const isLocked = level.level > 1 && !completedLevels.has(level.level - 1) && !isCompleted;
 
@@ -229,7 +239,10 @@ export default function GamePlayScreen({ slug }: GamePlayScreenProps) {
               <span className="text-2xl font-black text-gray-900 dark:text-white">{level.level}</span>
               <span className="text-xs font-medium text-gray-600 dark:text-gray-400 leading-tight">{level.name}</span>
               <span className="text-xs text-primary font-bold">+{level.pointsReward} pts</span>
-              <span className="text-[10px] text-gray-400">{level.totalPairs} pares · {level.timeLimitSeconds}s</span>
+              <span className="text-[10px] text-gray-400">
+                {'totalPairs' in level ? `${level.totalPairs} pares` : `${(level as HangmanLevel).maxWrongGuesses} intentos`}
+                {' · '}{level.timeLimitSeconds}s
+              </span>
             </button>
           );
         })}
@@ -245,4 +258,43 @@ export default function GamePlayScreen({ slug }: GamePlayScreenProps) {
       </div>
     </div>
   );
+}
+
+function GameRenderer({
+  game,
+  level,
+  onComplete,
+}: {
+  game: Game;
+  level: MemoryLevel | HangmanLevel;
+  onComplete: (data: GameCompletePayload) => void;
+}) {
+  switch (game.game_type) {
+    case 'memory':
+      return (
+        <MemoryGame
+          config={{
+            ...game.config,
+            grid_size: (level as MemoryLevel).gridSize,
+            max_possible_score: (level as MemoryLevel).maxScore,
+          }}
+          totalPairsOverride={(level as MemoryLevel).totalPairs}
+          timeLimitSeconds={level.timeLimitSeconds}
+          onComplete={onComplete}
+        />
+      );
+    case 'hangman':
+      return (
+        <HangmanGame
+          level={level as HangmanLevel}
+          onComplete={onComplete}
+        />
+      );
+    default:
+      return (
+        <div className="text-center py-12 text-gray-500">
+          Tipo de juego &quot;{game.game_type}&quot; no disponible aun.
+        </div>
+      );
+  }
 }
