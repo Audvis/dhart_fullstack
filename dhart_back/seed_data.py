@@ -22,6 +22,20 @@ GAMES = [
         'points_reward': 50,
         'credits_reward': 1,
     },
+    {
+        'slug': 'trivia-espiritual',
+        'name': 'Trivia Espiritual & Tech',
+        'description': 'Pon a prueba tu conocimiento sobre espiritualidad, conciencia y tecnologia. Responde correctamente para subir de nivel.',
+        'game_type': 'trivia',
+        'config': {
+            'min_time_seconds': 5,
+            'max_possible_score': 1200,
+            'bonus_score_threshold': 900,
+            'bonus_multiplier': 1.5,
+        },
+        'points_reward': 50,
+        'credits_reward': 0,
+    },
 ]
 
 READING_TYPES = [
