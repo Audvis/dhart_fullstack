@@ -79,8 +79,7 @@ const nextConfig = {
               "frame-ancestors 'self'",
               "base-uri 'self'",
               "form-action 'self'",
-              "upgrade-insecure-requests",
-              "block-all-mixed-content",
+              ...(process.env.NODE_ENV === 'production' ? ["upgrade-insecure-requests", "block-all-mixed-content"] : []),
             ].join('; ')
           },
         ],
