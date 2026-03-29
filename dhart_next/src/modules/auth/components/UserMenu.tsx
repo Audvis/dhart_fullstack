@@ -33,7 +33,7 @@ export default function UserMenu() {
     router.push('/');
   };
 
-  if (!user) return null;
+  if (!user?.username) return null;
 
   return (
     <div className="relative" ref={menuRef}>

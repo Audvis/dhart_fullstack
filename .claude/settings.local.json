@@ -21,7 +21,9 @@
       "Bash(git pull:*)",
       "Bash(git stash:*)",
       "Bash(npm install:*)",
-      "Bash(npx next:*)"
+      "Bash(npx next:*)",
+      "Bash(curl -s http://localhost:5000/api/games -H \"X-API-Key: dhart-admin-dev-key-2024\")",
+      "Bash(curl -s http://localhost:5000/api/games/ -H \"X-API-Key: dhart-admin-dev-key-2024\")"
     ]
   }
 }

@@ -117,7 +117,16 @@ async function proxyToFlask(
   }
 
   try {
-    const response = await fetch(url, fetchOptions);
+    let response = await fetch(url, { ...fetchOptions, redirect: 'manual' });
+
+    // Si Flask redirige (trailing slash), seguir manualmente con headers
+    if (response.status >= 300 && response.status < 400) {
+      const location = response.headers.get('location');
+      if (location) {
+        response = await fetch(location, fetchOptions);
+      }
+    }
+
     const data = await response.json();
     if (!response.ok) return NextResponse.json(data, { status: response.status });
     return NextResponse.json(data);

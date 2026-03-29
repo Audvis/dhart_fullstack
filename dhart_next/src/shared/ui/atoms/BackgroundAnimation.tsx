@@ -22,7 +22,6 @@ const BackgroundAnimation = () => {
                         : "opacity-20 from-primary/20 via-background-light to-background-light"
                 }`}
             />
-            <div className="absolute top-0 left-0 w-full h-full bg-[url('/noise.png')] opacity-[0.03] mix-blend-overlay" />
         </div>
     );
 };
