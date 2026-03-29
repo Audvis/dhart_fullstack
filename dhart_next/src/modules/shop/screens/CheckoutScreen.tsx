@@ -1,9 +1,7 @@
-"use client";
+'use client';
 import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { toast } from 'sonner';
-import { buttonVariants } from '@/src/shared/ui/atoms';
 import { Breadcrumbs } from '@/src/shared/ui/molecules';
 import { EmptyState } from '@/src/shared/ui/molecules';
 import { Card, Spinner } from '@/src/shared/ui/atoms';
@@ -42,11 +40,7 @@ export default function CheckoutScreen() {
   // Pre-fill from user profile
   useEffect(() => {
     if (isAuthenticated && user) {
-      prefillFromUser(
-        user.firstName || '',
-        user.lastName || '',
-        user.email || ''
-      );
+      prefillFromUser(user.firstName || '', user.lastName || '', user.email || '');
     }
   }, [isAuthenticated, user, prefillFromUser]);
 
@@ -73,7 +67,7 @@ export default function CheckoutScreen() {
       const payload = buildOrderPayload(
         formData,
         items,
-        isAuthenticated && user ? user.id : undefined
+        isAuthenticated && user ? user.id : undefined,
       );
       const order = await createOrderService(payload);
       clearCart();
@@ -103,11 +97,13 @@ export default function CheckoutScreen() {
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <Breadcrumbs items={[
-        { label: 'Home', href: '/' },
-        { label: 'Carrito', href: '/shop/cart' },
-        { label: 'Checkout' },
-      ]} />
+      <Breadcrumbs
+        items={[
+          { label: 'Home', href: '/' },
+          { label: 'Carrito', href: '/shop/cart' },
+          { label: 'Checkout' },
+        ]}
+      />
 
       <h1 className="text-4xl font-black mb-8">Checkout</h1>
 
@@ -169,20 +165,13 @@ export default function CheckoutScreen() {
 
           {/* Notes */}
           <Card>
-            <CheckoutNotes
-              value={formData.customerNote}
-              onChange={setCustomerNote}
-            />
+            <CheckoutNotes value={formData.customerNote} onChange={setCustomerNote} />
           </Card>
         </div>
 
         {/* Order summary sidebar */}
         <div className="lg:col-span-1">
-          <CheckoutOrderSummary
-            items={items}
-            isSubmitting={isSubmitting}
-            onSubmit={handleSubmit}
-          />
+          <CheckoutOrderSummary items={items} isSubmitting={isSubmitting} onSubmit={handleSubmit} />
         </div>
       </div>
     </div>

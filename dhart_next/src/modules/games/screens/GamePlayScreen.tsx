@@ -5,14 +5,14 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { useGames, useStartGame, useCompleteGame, useGameHistory } from '../hooks/useGames';
 import { useEconomyStore } from '@/src/modules/economy/store/economyStore';
-import { Game, GameCompletePayload } from '../types/games';
+import { type Game, type GameCompletePayload } from '../types/games';
 import MemoryGame from '../components/games/MemoryGame';
 import HangmanGame from '../components/games/HangmanGame';
 import TriviaGame from '../components/games/TriviaGame';
 import GameRewardToast from '../components/GameRewardToast';
-import { MEMORY_LEVELS, MemoryLevel } from '../config/memoryLevels';
-import { HANGMAN_LEVELS, HangmanLevel } from '../config/hangmanLevels';
-import { TRIVIA_LEVELS, TriviaLevel } from '../config/triviaLevels';
+import { MEMORY_LEVELS, type MemoryLevel } from '../config/memoryLevels';
+import { HANGMAN_LEVELS, type HangmanLevel } from '../config/hangmanLevels';
+import { TRIVIA_LEVELS, type TriviaLevel } from '../config/triviaLevels';
 
 interface GamePlayScreenProps {
   slug: string;
@@ -34,7 +34,7 @@ export default function GamePlayScreen({ slug }: GamePlayScreenProps) {
   const [lastResult, setLastResult] = useState<'win' | 'lose' | null>(null);
   const [selectedLevel, setSelectedLevel] = useState<GameLevel | null>(null);
 
-  const game = games?.find(g => g.slug === slug);
+  const game = games?.find((g) => g.slug === slug);
 
   const gameLevels: GameLevel[] =
     game?.game_type === 'hangman'
@@ -46,7 +46,9 @@ export default function GamePlayScreen({ slug }: GamePlayScreenProps) {
   // Niveles completados a partir del historial de sesiones
   const completedLevels = useMemo(() => {
     const sessions = (history as any)?.sessions || history?.transactions || [];
-    if (!sessions.length || !game) return new Set<number>();
+    if (!sessions.length || !game) {
+      return new Set<number>();
+    }
     const completed = new Set<number>();
     for (const session of sessions) {
       if (
@@ -62,7 +64,9 @@ export default function GamePlayScreen({ slug }: GamePlayScreenProps) {
   }, [history, game]);
 
   const handleStart = async (level: GameLevel) => {
-    if (!game) return;
+    if (!game) {
+      return;
+    }
     if (completedLevels.has(level.level)) {
       toast.error('Ya completaste este nivel');
       return;
@@ -80,7 +84,9 @@ export default function GamePlayScreen({ slug }: GamePlayScreenProps) {
   };
 
   const handleComplete = async (data: GameCompletePayload) => {
-    if (!sessionId || !selectedLevel) return;
+    if (!sessionId || !selectedLevel) {
+      return;
+    }
     try {
       const enrichedData = {
         ...data,
@@ -103,7 +109,7 @@ export default function GamePlayScreen({ slug }: GamePlayScreenProps) {
             points={response.session.points_earned}
             credits={response.session.credits_earned}
             score={data.score}
-          />
+          />,
         );
       }
     } catch (error) {
@@ -159,7 +165,7 @@ export default function GamePlayScreen({ slug }: GamePlayScreenProps) {
   // Pantalla post-juego
   if (isCompleted && selectedLevel) {
     const won = lastResult === 'win';
-    const nextLevel = won ? gameLevels.find(l => l.level === selectedLevel.level + 1) : null;
+    const nextLevel = won ? gameLevels.find((l) => l.level === selectedLevel.level + 1) : null;
 
     return (
       <div className="max-w-4xl mx-auto px-4 py-12">
@@ -221,30 +227,49 @@ export default function GamePlayScreen({ slug }: GamePlayScreenProps) {
               disabled={isCompleted || isLocked || startGame.isPending}
               className={`
                 relative flex flex-col items-center gap-2 p-5 rounded-2xl border transition-all duration-200 text-center
-                ${isCompleted
-                  ? 'border-primary/30 bg-primary/5 opacity-60 cursor-not-allowed'
-                  : isLocked
-                    ? 'border-gray-200 dark:border-gray-800 opacity-40 cursor-not-allowed'
-                    : 'border-gray-200 dark:border-gray-800 hover:border-primary/50 hover:shadow-glow-sm cursor-pointer'
+                ${
+                  isCompleted
+                    ? 'border-primary/30 bg-primary/5 opacity-60 cursor-not-allowed'
+                    : isLocked
+                      ? 'border-gray-200 dark:border-gray-800 opacity-40 cursor-not-allowed'
+                      : 'border-gray-200 dark:border-gray-800 hover:border-primary/50 hover:shadow-glow-sm cursor-pointer'
                 }
               `}
             >
               {isCompleted && (
                 <div className="absolute top-2 right-2">
                   <svg className="w-5 h-5 text-primary" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                    <path
+                      fillRule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                      clipRule="evenodd"
+                    />
                   </svg>
                 </div>
               )}
               {isLocked && (
                 <div className="absolute top-2 right-2">
-                  <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  <svg
+                    className="w-5 h-5 text-gray-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                    />
                   </svg>
                 </div>
               )}
-              <span className="text-2xl font-black text-gray-900 dark:text-white">{level.level}</span>
-              <span className="text-xs font-medium text-gray-600 dark:text-gray-400 leading-tight">{level.name}</span>
+              <span className="text-2xl font-black text-gray-900 dark:text-white">
+                {level.level}
+              </span>
+              <span className="text-xs font-medium text-gray-600 dark:text-gray-400 leading-tight">
+                {level.name}
+              </span>
               <span className="text-xs text-primary font-bold">+{level.pointsReward} pts</span>
               <span className="text-[10px] text-gray-400">
                 {'totalPairs' in level
@@ -252,7 +277,8 @@ export default function GamePlayScreen({ slug }: GamePlayScreenProps) {
                   : 'maxWrongGuesses' in level
                     ? `${(level as HangmanLevel).maxWrongGuesses} intentos`
                     : `${(level as TriviaLevel).questionsPerRound} preguntas`}
-                {' · '}{level.timeLimitSeconds}s
+                {' · '}
+                {level.timeLimitSeconds}s
               </span>
             </button>
           );
@@ -295,19 +321,9 @@ function GameRenderer({
         />
       );
     case 'hangman':
-      return (
-        <HangmanGame
-          level={level as HangmanLevel}
-          onComplete={onComplete}
-        />
-      );
+      return <HangmanGame level={level as HangmanLevel} onComplete={onComplete} />;
     case 'trivia':
-      return (
-        <TriviaGame
-          level={level as TriviaLevel}
-          onComplete={onComplete}
-        />
-      );
+      return <TriviaGame level={level as TriviaLevel} onComplete={onComplete} />;
     default:
       return (
         <div className="text-center py-12 text-gray-500">

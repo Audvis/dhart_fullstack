@@ -1,6 +1,6 @@
 'use client';
 
-import { ReactNode } from 'react';
+import { type ReactNode } from 'react';
 
 interface Column<T> {
   key: string;
@@ -45,7 +45,9 @@ export default function DataTable<T extends Record<string, any>>({
   }
 
   return (
-    <div className={`rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-background-dark overflow-hidden ${className}`}>
+    <div
+      className={`rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-background-dark overflow-hidden ${className}`}
+    >
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead>
@@ -71,7 +73,10 @@ export default function DataTable<T extends Record<string, any>>({
           <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
             {data.length === 0 ? (
               <tr>
-                <td colSpan={columns.length} className="px-4 py-8 text-center text-gray-500 dark:text-gray-400">
+                <td
+                  colSpan={columns.length}
+                  className="px-4 py-8 text-center text-gray-500 dark:text-gray-400"
+                >
                   {emptyMessage}
                 </td>
               </tr>
@@ -85,7 +90,10 @@ export default function DataTable<T extends Record<string, any>>({
                   onClick={() => onRowClick?.(item)}
                 >
                   {columns.map((col) => (
-                    <td key={col.key} className="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
+                    <td
+                      key={col.key}
+                      className="px-4 py-3 text-sm text-gray-700 dark:text-gray-300"
+                    >
                       {col.render ? col.render(item) : item[col.key]}
                     </td>
                   ))}

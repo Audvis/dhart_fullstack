@@ -1,4 +1,4 @@
-"use client";
+'use client';
 import { useState, useEffect, useCallback } from 'react';
 import { getProductsServices } from '../services/products_services';
 import { getCategoriesServices } from '../services/categories_services';
@@ -51,7 +51,9 @@ export const useShop = () => {
         price: String(product.price),
         imageUrl: Array.isArray(product.images)
           ? (product.images[0]?.src ?? '')
-          : (typeof product.images === 'string' ? product.images : ''),
+          : typeof product.images === 'string'
+            ? product.images
+            : '',
         imageAlt: product.name,
         categoriesIds: Array.isArray(product.categories)
           ? product.categories.map((category: any) => Number(category.id))
@@ -85,7 +87,9 @@ export const useShop = () => {
 
   // Filter products client-side for multiple categories
   const filteredProducts = products.filter((product) => {
-    if (categoriesFilter.length === 0) return true;
+    if (categoriesFilter.length === 0) {
+      return true;
+    }
     return categoriesFilter.some((filterId) => product.categoriesIds.includes(filterId));
   });
 
@@ -93,7 +97,7 @@ export const useShop = () => {
   const handleCategoryChange = (categoryId: number) => {
     const isSelected = categoriesFilter.includes(categoryId);
     const newCategoriesFilter = isSelected
-      ? categoriesFilter.filter(id => id !== categoryId)
+      ? categoriesFilter.filter((id) => id !== categoryId)
       : [...categoriesFilter, categoryId];
     setCategoriesFilter(newCategoriesFilter);
   };
@@ -137,4 +141,4 @@ export const useShop = () => {
     handleSortChange,
     handleClearFilters,
   };
-}
+};

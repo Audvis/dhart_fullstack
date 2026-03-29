@@ -1,21 +1,17 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import { Breadcrumbs } from "@/src/shared/ui/molecules";
-import {
-  getPostBySlugServer,
-  getAllPostSlugs,
-} from "@/src/modules/blog/services/posts_server";
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { Breadcrumbs } from '@/src/shared/ui/molecules';
+import { getPostBySlugServer, getAllPostSlugs } from '@/src/modules/blog/services/posts_server';
 import {
   getFeaturedImageUrl,
   getAuthorName,
   getCategories,
   getTags,
-} from "@/src/modules/blog/utils/post-helpers";
-import { stripHTML } from "@/src/lib/security/sanitize";
-import BlogPostDetail from "@/src/modules/blog/components/BlogPostDetail";
+} from '@/src/modules/blog/utils/post-helpers';
+import { stripHTML } from '@/src/lib/security/sanitize';
+import BlogPostDetail from '@/src/modules/blog/components/BlogPostDetail';
 
-const SITE_URL = "https://dhart1111.com";
+const SITE_URL = 'https://dhart1111.com';
 
 interface BlogPostPageProps {
   params: {
@@ -31,14 +27,12 @@ export async function generateStaticParams() {
   }
 }
 
-export async function generateMetadata({
-  params,
-}: BlogPostPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
   const post = await getPostBySlugServer(params.slug);
 
   if (!post) {
     return {
-      title: "Articulo no encontrado - Dhart 11:11",
+      title: 'Articulo no encontrado - Dhart 11:11',
     };
   }
 
@@ -53,7 +47,7 @@ export async function generateMetadata({
     keywords: [
       ...categories.map((c) => c.name),
       ...getTags(post).map((t) => t.name),
-      "Dhart 11:11",
+      'Dhart 11:11',
     ],
     authors: [{ name: getAuthorName(post) }],
     alternates: {
@@ -63,9 +57,9 @@ export async function generateMetadata({
       title,
       description,
       url: `${SITE_URL}/blog/${post.slug}`,
-      siteName: "Dhart 11:11",
-      type: "article",
-      locale: "es_ES",
+      siteName: 'Dhart 11:11',
+      type: 'article',
+      locale: 'es_ES',
       publishedTime: post.date_gmt,
       modifiedTime: post.modified_gmt,
       authors: [getAuthorName(post)],
@@ -74,15 +68,15 @@ export async function generateMetadata({
         images: [
           {
             url: imageUrl,
-            width: post._embedded?.["wp:featuredmedia"]?.[0]?.media_details?.width,
-            height: post._embedded?.["wp:featuredmedia"]?.[0]?.media_details?.height,
+            width: post._embedded?.['wp:featuredmedia']?.[0]?.media_details?.width,
+            height: post._embedded?.['wp:featuredmedia']?.[0]?.media_details?.height,
             alt: stripHTML(post.title.rendered),
           },
         ],
       }),
     },
     twitter: {
-      card: "summary_large_image",
+      card: 'summary_large_image',
       title,
       description,
       ...(imageUrl && { images: [imageUrl] }),
@@ -105,33 +99,30 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
   // JSON-LD structured data
   const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BlogPosting",
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
     headline: title,
     description,
     image: imageUrl || undefined,
     datePublished: post.date_gmt,
     dateModified: post.modified_gmt,
     author: {
-      "@type": "Person",
+      '@type': 'Person',
       name: authorName,
     },
     publisher: {
-      "@type": "Organization",
-      name: "Dhart 11:11",
+      '@type': 'Organization',
+      name: 'Dhart 11:11',
       url: SITE_URL,
     },
     mainEntityOfPage: {
-      "@type": "WebPage",
-      "@id": `${SITE_URL}/blog/${post.slug}`,
+      '@type': 'WebPage',
+      '@id': `${SITE_URL}/blog/${post.slug}`,
     },
     ...(categories.length > 0 && {
-      articleSection: categories.map((c) => c.name).join(", "),
+      articleSection: categories.map((c) => c.name).join(', '),
     }),
-    keywords: [
-      ...categories.map((c) => c.name),
-      ...getTags(post).map((t) => t.name),
-    ].join(", "),
+    keywords: [...categories.map((c) => c.name), ...getTags(post).map((t) => t.name)].join(', '),
   };
 
   return (
@@ -142,11 +133,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       />
 
       <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <Breadcrumbs items={[
-          { label: 'Home', href: '/' },
-          { label: 'Blog', href: '/blog' },
-          { label: title },
-        ]} />
+        <Breadcrumbs
+          items={[{ label: 'Home', href: '/' }, { label: 'Blog', href: '/blog' }, { label: title }]}
+        />
 
         <BlogPostDetail post={post} />
       </div>

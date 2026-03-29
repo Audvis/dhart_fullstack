@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import Link from "next/link";
-import Image from "next/image";
-import { WordPressPost } from "@/src/types/wordpress";
-import { sanitizeGutenbergHTML, stripHTMLTags } from "@/src/lib/security/sanitize";
-import { Badge } from "@/src/shared/ui/atoms";
+import { useState } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { type WordPressPost } from '@/src/types/wordpress';
+import { sanitizeGutenbergHTML, stripHTMLTags } from '@/src/lib/security/sanitize';
+import { Badge } from '@/src/shared/ui/atoms';
 import {
   getFeaturedImageUrl,
   getFeaturedImageAlt,
@@ -15,7 +15,7 @@ import {
   getTags,
   formatPostDate,
   estimateReadingTime,
-} from "../utils/post-helpers";
+} from '../utils/post-helpers';
 
 interface BlogPostDetailProps {
   post: WordPressPost;
@@ -40,7 +40,9 @@ export default function BlogPostDetail({ post }: BlogPostDetailProps) {
       {categories.length > 0 && (
         <div className="flex flex-wrap gap-2 mb-4">
           {categories.map((cat) => (
-            <Badge key={cat.id} variant="primary">{cat.name}</Badge>
+            <Badge key={cat.id} variant="primary">
+              {cat.name}
+            </Badge>
           ))}
         </div>
       )}
@@ -106,11 +108,11 @@ export default function BlogPostDetail({ post }: BlogPostDetailProps) {
       {tags.length > 0 && (
         <div className="mt-10 pt-6 border-t border-gray-200 dark:border-gray-800">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="material-symbols-outlined text-gray-400 text-xl">
-              sell
-            </span>
+            <span className="material-symbols-outlined text-gray-400 text-xl">sell</span>
             {tags.map((tag) => (
-              <Badge key={tag.id} className="font-medium text-gray-600 dark:text-gray-400">{tag.name}</Badge>
+              <Badge key={tag.id} className="font-medium text-gray-600 dark:text-gray-400">
+                {tag.name}
+              </Badge>
             ))}
           </div>
         </div>

@@ -12,7 +12,7 @@ export default function GamesScreen() {
         <div className="animate-pulse space-y-4">
           <div className="h-8 w-48 bg-gray-200 dark:bg-gray-800 rounded" />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3].map(i => (
+            {[1, 2, 3].map((i) => (
               <div key={i} className="h-48 bg-gray-200 dark:bg-gray-800 rounded-2xl" />
             ))}
           </div>
@@ -39,7 +39,7 @@ export default function GamesScreen() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {games?.map(game => (
+        {games?.map((game) => (
           <GameCard key={game.id} game={game} />
         ))}
       </div>

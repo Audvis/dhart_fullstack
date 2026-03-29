@@ -1,6 +1,7 @@
-"use client";
-import { useCartStore } from "@/src/modules/shop/store/cartStore";
-import Link from "next/link";
+'use client';
+import { useCartStore } from '@/src/modules/shop/store/cartStore';
+import Image from 'next/image';
+import Link from 'next/link';
 
 export default function Carrito() {
   const { items, updateQuantity, removeItem } = useCartStore();
@@ -16,18 +17,29 @@ export default function Carrito() {
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Breadcrumbs */}
         <div className="flex flex-wrap gap-2 py-4 mb-6">
-          <Link className="text-gray-600 dark:text-gray-400 hover:text-primary text-sm font-medium" href="/">Home</Link>
+          <Link
+            className="text-gray-600 dark:text-gray-400 hover:text-primary text-sm font-medium"
+            href="/"
+          >
+            Home
+          </Link>
           <span className="text-gray-600 dark:text-gray-400 text-sm">/</span>
-          <span className="text-gray-900 dark:text-gray-100 text-sm font-medium">Carrito de Compras</span>
+          <span className="text-gray-900 dark:text-gray-100 text-sm font-medium">
+            Carrito de Compras
+          </span>
         </div>
 
         <h1 className="text-4xl font-black mb-8">Carrito de Compras</h1>
 
         {items.length === 0 ? (
           <div className="text-center py-16">
-            <span className="material-symbols-outlined text-gray-400 text-8xl mb-4">shopping_cart</span>
+            <span className="material-symbols-outlined text-gray-400 text-8xl mb-4">
+              shopping_cart
+            </span>
             <h2 className="text-2xl font-bold mb-4">Tu carrito está vacío</h2>
-            <p className="text-gray-600 dark:text-gray-400 mb-8">Agrega algunos productos para comenzar</p>
+            <p className="text-gray-600 dark:text-gray-400 mb-8">
+              Agrega algunos productos para comenzar
+            </p>
             <Link
               href="/shop"
               className="inline-flex items-center justify-center gap-2 rounded-lg h-12 px-8 bg-primary text-black text-base font-bold transition-transform hover:scale-[1.02]"
@@ -46,20 +58,28 @@ export default function Carrito() {
                 >
                   {/* Product Image */}
                   <Link href={`/product/${item.id}`} className="flex-shrink-0">
-                    <img
+                    <Image
                       src={item.imageUrl}
                       alt={item.name}
+                      width={96}
+                      height={96}
+                      unoptimized
                       className="w-24 h-24 object-cover rounded-lg"
                     />
                   </Link>
 
                   {/* Product Info */}
                   <div className="flex-1 min-w-0">
-                    <Link href={`/product/${item.id}`} className="hover:text-primary transition-colors">
+                    <Link
+                      href={`/product/${item.id}`}
+                      className="hover:text-primary transition-colors"
+                    >
                       <h3 className="text-lg font-bold mb-1">{item.name}</h3>
                     </Link>
                     {item.size && (
-                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Talla: {item.size}</p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                        Talla: {item.size}
+                      </p>
                     )}
                     <p className="text-lg font-bold text-primary">${item.price.toFixed(2)}</p>
                   </div>
@@ -89,22 +109,20 @@ export default function Carrito() {
                       </button>
                     </div>
 
-                    <p className="text-lg font-bold">
-                      ${(item.price * item.quantity).toFixed(2)}
-                    </p>
+                    <p className="text-lg font-bold">${(item.price * item.quantity).toFixed(2)}</p>
                   </div>
                 </div>
               ))}
 
               {/* Continue Shopping */}
               <div className="pt-4">
-                <a
+                <Link
                   href="/shop"
                   className="inline-flex items-center gap-2 text-primary hover:underline font-semibold"
                 >
                   <span className="material-symbols-outlined">arrow_back</span>
                   Continuar comprando
-                </a>
+                </Link>
               </div>
             </div>
 

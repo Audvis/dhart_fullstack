@@ -1,7 +1,7 @@
-import { WooCommerceOrder, WooCommerceCreateOrderPayload } from '@/src/types/woocommerce';
+import { type WooCommerceOrder, type WooCommerceCreateOrderPayload } from '@/src/types/woocommerce';
 
 export const createOrderService = async (
-  payload: WooCommerceCreateOrderPayload
+  payload: WooCommerceCreateOrderPayload,
 ): Promise<WooCommerceOrder> => {
   const response = await fetch('/api/orders', {
     method: 'POST',
@@ -17,9 +17,7 @@ export const createOrderService = async (
   return response.json();
 };
 
-export const getOrderByIdService = async (
-  orderId: number
-): Promise<WooCommerceOrder> => {
+export const getOrderByIdService = async (orderId: number): Promise<WooCommerceOrder> => {
   const response = await fetch(`/api/orders/${orderId}`, {
     cache: 'no-store',
   });
@@ -34,7 +32,7 @@ export const getOrderByIdService = async (
 export const getOrdersService = async (
   customerId: number,
   page: number = 1,
-  perPage: number = 10
+  perPage: number = 10,
 ): Promise<WooCommerceOrder[]> => {
   const params = new URLSearchParams({
     customer: String(customerId),

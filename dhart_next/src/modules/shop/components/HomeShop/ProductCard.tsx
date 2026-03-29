@@ -13,7 +13,7 @@ interface ProductCardProps {
 }
 
 export default function ProductCard({ id, name, price, imageUrl, imageAlt }: ProductCardProps) {
-  const { addItem, openCart } = useCartStore();
+  const { addItem } = useCartStore();
   const [isAdding, setIsAdding] = useState(false);
   const [imgError, setImgError] = useState(false);
 
@@ -39,7 +39,10 @@ export default function ProductCard({ id, name, price, imageUrl, imageAlt }: Pro
 
   return (
     <div className="group relative flex flex-col overflow-hidden rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-background-dark shadow-card dark:shadow-card-dark hover:shadow-card-hover dark:hover:shadow-card-dark-hover hover:-translate-y-1 hover:border-primary/30 transition-all duration-300">
-      <a href={`/product/${id}`} className="aspect-square overflow-hidden relative block bg-gray-100 dark:bg-gray-800">
+      <a
+        href={`/product/${id}`}
+        className="aspect-square overflow-hidden relative block bg-gray-100 dark:bg-gray-800"
+      >
         {!imgError ? (
           <Image
             className="object-cover transition-transform duration-300 group-hover:scale-105"
@@ -69,7 +72,9 @@ export default function ProductCard({ id, name, price, imageUrl, imageAlt }: Pro
               isAdding ? 'scale-95 animate-pulse' : ''
             } disabled:opacity-90`}
           >
-            <span className={`material-symbols-outlined mr-2 transition-transform ${isAdding ? 'scale-125' : ''}`}>
+            <span
+              className={`material-symbols-outlined mr-2 transition-transform ${isAdding ? 'scale-125' : ''}`}
+            >
               {isAdding ? 'shopping_cart' : 'add_shopping_cart'}
             </span>
             {isAdding ? '¡Agregado!' : 'Añadir al carrito'}

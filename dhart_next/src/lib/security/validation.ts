@@ -15,20 +15,28 @@ export function validateInteger(
   value: string | null | undefined,
   defaultValue: number,
   min?: number,
-  max?: number
+  max?: number,
 ): number {
-  if (!value) return defaultValue;
+  if (!value) {
+    return defaultValue;
+  }
 
   const parsed = parseInt(value, 10);
 
   // Check if parsing resulted in a valid number
-  if (isNaN(parsed)) return defaultValue;
+  if (isNaN(parsed)) {
+    return defaultValue;
+  }
 
   // Apply min constraint
-  if (min !== undefined && parsed < min) return min;
+  if (min !== undefined && parsed < min) {
+    return min;
+  }
 
   // Apply max constraint
-  if (max !== undefined && parsed > max) return max;
+  if (max !== undefined && parsed > max) {
+    return max;
+  }
 
   return parsed;
 }
@@ -45,20 +53,28 @@ export function validateFloat(
   value: string | null | undefined,
   defaultValue: number,
   min?: number,
-  max?: number
+  max?: number,
 ): number {
-  if (!value) return defaultValue;
+  if (!value) {
+    return defaultValue;
+  }
 
   const parsed = parseFloat(value);
 
   // Check if parsing resulted in a valid number
-  if (isNaN(parsed)) return defaultValue;
+  if (isNaN(parsed)) {
+    return defaultValue;
+  }
 
   // Apply min constraint
-  if (min !== undefined && parsed < min) return min;
+  if (min !== undefined && parsed < min) {
+    return min;
+  }
 
   // Apply max constraint
-  if (max !== undefined && parsed > max) return max;
+  if (max !== undefined && parsed > max) {
+    return max;
+  }
 
   return parsed;
 }
@@ -71,9 +87,11 @@ export function validateFloat(
  */
 export function validateString(
   value: string | null | undefined,
-  maxLength: number = 255
+  maxLength: number = 255,
 ): string | undefined {
-  if (!value) return undefined;
+  if (!value) {
+    return undefined;
+  }
 
   // Trim whitespace and limit length
   const trimmed = value.trim().slice(0, maxLength);
@@ -88,10 +106,13 @@ export function validateString(
  * @returns true if valid email format
  */
 export function validateEmail(email: string): boolean {
-  if (!email) return false;
+  if (!email) {
+    return false;
+  }
 
   // More comprehensive email regex
-  const emailRegex = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
+  const emailRegex =
+    /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
 
   return emailRegex.test(email) && email.length <= 254;
 }
@@ -123,17 +144,29 @@ export function validatePassword(password: string): { isValid: boolean; error?: 
   }
 
   if (!/[^A-Za-z0-9]/.test(password)) {
-    return { isValid: false, error: 'La contraseña debe incluir al menos un carácter especial (!@#$%^&*)' };
+    return {
+      isValid: false,
+      error: 'La contraseña debe incluir al menos un carácter especial (!@#$%^&*)',
+    };
   }
 
   // Check for common weak passwords
   const weakPasswords = [
-    'password123!', 'Password123!', 'Admin123!', 'Welcome123!',
-    'Qwerty123!', '12345678Aa!', 'Passw0rd!', 'ChangeMe123!'
+    'password123!',
+    'Password123!',
+    'Admin123!',
+    'Welcome123!',
+    'Qwerty123!',
+    '12345678Aa!',
+    'Passw0rd!',
+    'ChangeMe123!',
   ];
 
-  if (weakPasswords.some(weak => password.toLowerCase() === weak.toLowerCase())) {
-    return { isValid: false, error: 'Esta contraseña es muy común, por favor elige una más segura' };
+  if (weakPasswords.some((weak) => password.toLowerCase() === weak.toLowerCase())) {
+    return {
+      isValid: false,
+      error: 'Esta contraseña es muy común, por favor elige una más segura',
+    };
   }
 
   return { isValid: true };
@@ -159,7 +192,10 @@ export function validateUsername(username: string): { isValid: boolean; error?: 
 
   // Only allow alphanumeric, underscore, and hyphen
   if (!/^[a-zA-Z0-9_-]+$/.test(username)) {
-    return { isValid: false, error: 'El nombre de usuario solo puede contener letras, números, guiones y guiones bajos' };
+    return {
+      isValid: false,
+      error: 'El nombre de usuario solo puede contener letras, números, guiones y guiones bajos',
+    };
   }
 
   return { isValid: true };
@@ -173,9 +209,11 @@ export function validateUsername(username: string): { isValid: boolean; error?: 
  */
 export function sanitizeSearchQuery(
   query: string | null | undefined,
-  maxLength: number = 100
+  maxLength: number = 100,
 ): string | undefined {
-  if (!query) return undefined;
+  if (!query) {
+    return undefined;
+  }
 
   // Remove potentially dangerous characters
   const sanitized = query
@@ -195,16 +233,18 @@ export function sanitizeSearchQuery(
  */
 export function validateIntegerArray(
   value: string | null | undefined,
-  max: number = 50
+  max: number = 50,
 ): number[] | undefined {
-  if (!value) return undefined;
+  if (!value) {
+    return undefined;
+  }
 
   try {
     const items = value
       .split(',')
       .slice(0, max) // Limit number of items
-      .map(id => parseInt(id.trim(), 10))
-      .filter(id => !isNaN(id) && id > 0); // Only valid positive integers
+      .map((id) => parseInt(id.trim(), 10))
+      .filter((id) => !isNaN(id) && id > 0); // Only valid positive integers
 
     return items.length > 0 ? items : undefined;
   } catch {

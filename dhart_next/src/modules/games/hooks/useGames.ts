@@ -2,7 +2,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import * as gamesService from '../services/games_service';
-import { GameCompletePayload } from '../types/games';
+import { type GameCompletePayload } from '../types/games';
 
 export function useGames() {
   return useQuery({
@@ -38,11 +38,7 @@ export function useCompleteGame() {
   });
 }
 
-export function useGameHistory(params?: {
-  page?: number;
-  per_page?: number;
-  game_id?: number;
-}) {
+export function useGameHistory(params?: { page?: number; per_page?: number; game_id?: number }) {
   return useQuery({
     queryKey: ['games', 'history', params],
     queryFn: () => gamesService.getGameHistory(params),

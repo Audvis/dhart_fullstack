@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { type ReactNode } from 'react';
 
 type BadgeVariant = 'default' | 'primary' | 'outline';
 
@@ -16,7 +16,9 @@ interface BadgeProps {
 
 export default function Badge({ variant = 'default', className = '', children }: BadgeProps) {
   return (
-    <span className={`px-3 py-1 rounded-full text-xs font-bold ${variantStyles[variant]} ${className}`}>
+    <span
+      className={`px-3 py-1 rounded-full text-xs font-bold ${variantStyles[variant]} ${className}`}
+    >
       {children}
     </span>
   );

@@ -1,14 +1,11 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import {
-  getPageBySlugServer,
-  getAllPageSlugs,
-} from "@/src/modules/pages/services/pages_server";
-import { stripHTML } from "@/src/lib/security/sanitize";
-import WordPressPageContent from "@/src/modules/pages/components/WordPressPageContent";
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { getPageBySlugServer, getAllPageSlugs } from '@/src/modules/pages/services/pages_server';
+import { stripHTML } from '@/src/lib/security/sanitize';
+import WordPressPageContent from '@/src/modules/pages/components/WordPressPageContent';
 
-const SITE_URL = "https://dhart1111.com";
+const SITE_URL = 'https://dhart1111.com';
 
 interface PageProps {
   params: {
@@ -29,13 +26,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!page) {
     return {
-      title: "Página no encontrada - Dhart 11:11",
+      title: 'Página no encontrada - Dhart 11:11',
     };
   }
 
   const title = stripHTML(page.title.rendered);
   const description = stripHTML(page.excerpt.rendered).slice(0, 160);
-  const imageUrl = page._embedded?.["wp:featuredmedia"]?.[0]?.source_url;
+  const imageUrl = page._embedded?.['wp:featuredmedia']?.[0]?.source_url;
 
   return {
     title: `${title} - Dhart 11:11`,
@@ -47,15 +44,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title,
       description,
       url: `${SITE_URL}/${page.slug}`,
-      siteName: "Dhart 11:11",
-      type: "website",
-      locale: "es_ES",
+      siteName: 'Dhart 11:11',
+      type: 'website',
+      locale: 'es_ES',
       ...(imageUrl && {
         images: [
           {
             url: imageUrl,
-            width: page._embedded?.["wp:featuredmedia"]?.[0]?.media_details?.width,
-            height: page._embedded?.["wp:featuredmedia"]?.[0]?.media_details?.height,
+            width: page._embedded?.['wp:featuredmedia']?.[0]?.media_details?.width,
+            height: page._embedded?.['wp:featuredmedia']?.[0]?.media_details?.height,
             alt: stripHTML(page.title.rendered),
           },
         ],
@@ -75,14 +72,14 @@ export default async function WordPressPage({ params }: PageProps) {
   const description = stripHTML(page.excerpt.rendered).slice(0, 160);
 
   const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
     name: title,
     description,
     url: `${SITE_URL}/${page.slug}`,
     publisher: {
-      "@type": "Organization",
-      name: "Dhart 11:11",
+      '@type': 'Organization',
+      name: 'Dhart 11:11',
       url: SITE_URL,
     },
     datePublished: page.date_gmt,

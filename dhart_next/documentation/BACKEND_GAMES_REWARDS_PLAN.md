@@ -16,22 +16,22 @@ El nuevo backend es el dueno de la autenticacion y sincroniza usuarios con WordP
 
 ### Por que este enfoque
 
-| Alternativa | Razon de descarte |
-|-------------|-------------------|
-| WordPress JWT Plugin | Plugins de terceros inestables, secreto compartido crea acoplamiento, WP no fue disenado como identity provider |
-| Auth externa (Auth0/Supabase) | Over-engineering, costo adicional, complejidad de integrar con WP |
-| **Backend propio como auth owner** | Control total, mejora seguridad, separacion limpia de responsabilidades |
+| Alternativa                        | Razon de descarte                                                                                               |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| WordPress JWT Plugin               | Plugins de terceros inestables, secreto compartido crea acoplamiento, WP no fue disenado como identity provider |
+| Auth externa (Auth0/Supabase)      | Over-engineering, costo adicional, complejidad de integrar con WP                                               |
+| **Backend propio como auth owner** | Control total, mejora seguridad, separacion limpia de responsabilidades                                         |
 
 ---
 
 ## Tech Stack del Nuevo Backend
 
-| Componente | Tecnologia | Justificacion |
-|------------|------------|---------------|
-| Runtime | Node.js + TypeScript | Mismo ecosistema que el frontend, tipos compartidos, WebSockets nativos |
-| Framework | Fastify | ~3x mas rapido que Express, TypeScript nativo, validacion por esquema |
-| Base de datos | PostgreSQL | Datos relacionales, transacciones ACID para puntos, soporte JSON |
-| ORM | Prisma | Tipos auto-generados, migraciones, Prisma Studio |
+| Componente    | Tecnologia           | Justificacion                                                           |
+| ------------- | -------------------- | ----------------------------------------------------------------------- |
+| Runtime       | Node.js + TypeScript | Mismo ecosistema que el frontend, tipos compartidos, WebSockets nativos |
+| Framework     | Fastify              | ~3x mas rapido que Express, TypeScript nativo, validacion por esquema   |
+| Base de datos | PostgreSQL           | Datos relacionales, transacciones ACID para puntos, soporte JSON        |
+| ORM           | Prisma               | Tipos auto-generados, migraciones, Prisma Studio                        |
 
 ---
 
@@ -108,12 +108,14 @@ El nuevo backend es el dueno de la autenticacion y sincroniza usuarios con WordP
 ## Gestion de Tokens (JWT)
 
 ### Access Token
+
 - **Lifetime:** 15 minutos
 - **Almacenamiento:** Cookie HttpOnly, Secure, SameSite=Strict
 - **Payload:** `{ sub: userId, email, wpCustomerId, iat, exp }`
 - **Firma:** RS256 (asimetrico) — clave publica compartible, privada solo en backend
 
 ### Refresh Token
+
 - **Lifetime:** 7 dias
 - **Almacenamiento (cliente):** Cookie HttpOnly separada
 - **Almacenamiento (servidor):** Hash en tabla `refresh_tokens` (revocable)
@@ -308,17 +310,20 @@ POST   /webhooks/woocommerce  WooCommerce order webhooks (order.completed)
 ### Archivos a Modificar
 
 #### `src/modules/auth/services/auth_service.ts`
+
 Reemplazar llamadas directas a WordPress REST API por llamadas al nuevo backend via API routes de Next.js.
 
 **Antes (login):**
+
 ```typescript
 const authHeader = btoa(`${credentials.username}:${credentials.password}`);
 const response = await fetch(`${WORDPRESS_URL}/wp-json/wp/v2/users/me`, {
-  headers: { 'Authorization': `Basic ${authHeader}` },
+  headers: { Authorization: `Basic ${authHeader}` },
 });
 ```
 
 **Despues:**
+
 ```typescript
 const response = await fetch('/api/auth/login', {
   method: 'POST',
@@ -329,14 +334,17 @@ const response = await fetch('/api/auth/login', {
 ```
 
 #### `src/modules/auth/store/authStore.ts`
+
 Eliminar `token` del state. Los JWT viven en cookies HttpOnly (invisibles para JavaScript).
 
 **Eliminar de la interfaz:**
+
 ```typescript
-token: string | null;  // ELIMINAR
+token: string | null; // ELIMINAR
 ```
 
 **Actualizar partialize:**
+
 ```typescript
 partialize: (state) => ({
   user: state.user,
@@ -346,29 +354,33 @@ partialize: (state) => ({
 ```
 
 #### `src/modules/auth/types/auth.ts`
+
 Actualizar tipo User y eliminar `WordPressUser`:
 
 ```typescript
 export interface User {
-  id: string;              // Cambia de number a UUID string
+  id: string; // Cambia de number a UUID string
   username: string;
   email: string;
   firstName?: string;
   lastName?: string;
   displayName?: string;
   avatar?: string;
-  wpCustomerId: number;    // NUEVO: link a WooCommerce
-  points?: number;         // NUEVO: balance de recompensas
+  wpCustomerId: number; // NUEVO: link a WooCommerce
+  points?: number; // NUEVO: balance de recompensas
 }
 ```
 
 #### `middleware.ts`
+
 Agregar validacion JWT desde cookies para rutas protegidas:
+
 - `/profile`, `/shop/orders` — requieren autenticacion
 - `/games/*`, `/rewards/*` — requieren autenticacion
 - Redirigir a `/auth/login` si no hay token valido
 
 #### `src/modules/shop/utils/checkout-helpers.ts`
+
 Cambiar el parametro `customerId` para usar `user.wpCustomerId` en lugar de `user.id`:
 
 ```typescript
@@ -402,22 +414,23 @@ app/api/rewards/route.ts         — Catalogo y redencion de recompensas
 
 ## Seguridad
 
-| Aspecto | Implementacion |
-|---------|---------------|
-| Firma JWT | RS256 (asimetrico). Clave publica compartible, privada solo en backend |
-| Almacenamiento tokens | Cookies HttpOnly, Secure, SameSite=Strict. Nunca en localStorage |
-| Refresh token rotation | Cada refresh emite nuevo par e invalida el anterior |
-| Race conditions de puntos | `SELECT ... FOR UPDATE` en transaccion PostgreSQL |
-| Anti-trampa en juegos | Logica validada server-side. Cliente envia acciones, servidor computa resultado |
-| Webhook verification | Validar firma HMAC de WooCommerce en webhooks entrantes |
-| Rate limiting | Aplicar rate limits en endpoints de auth y juegos |
-| CORS | Solo permitir origen de dhart1111.com |
+| Aspecto                   | Implementacion                                                                  |
+| ------------------------- | ------------------------------------------------------------------------------- |
+| Firma JWT                 | RS256 (asimetrico). Clave publica compartible, privada solo en backend          |
+| Almacenamiento tokens     | Cookies HttpOnly, Secure, SameSite=Strict. Nunca en localStorage                |
+| Refresh token rotation    | Cada refresh emite nuevo par e invalida el anterior                             |
+| Race conditions de puntos | `SELECT ... FOR UPDATE` en transaccion PostgreSQL                               |
+| Anti-trampa en juegos     | Logica validada server-side. Cliente envia acciones, servidor computa resultado |
+| Webhook verification      | Validar firma HMAC de WooCommerce en webhooks entrantes                         |
+| Rate limiting             | Aplicar rate limits en endpoints de auth y juegos                               |
+| CORS                      | Solo permitir origen de dhart1111.com                                           |
 
 ---
 
 ## Fases de Implementacion
 
 ### Fase 1: Fundacion del Backend
+
 - Inicializar proyecto Node.js + Fastify + TypeScript
 - Configurar PostgreSQL + Prisma (schema, migraciones)
 - Implementar auth: register, login, refresh, logout, me
@@ -426,6 +439,7 @@ app/api/rewards/route.ts         — Catalogo y redencion de recompensas
 - Dockerizar y desplegar en Dokploy
 
 ### Fase 2: Migracion de Auth en Frontend
+
 - Crear API routes en Next.js (`/api/auth/*`) como proxy al backend con manejo de cookies
 - Actualizar `auth_service.ts` para apuntar a nuevos endpoints
 - Actualizar `authStore.ts` — eliminar token, agregar campos nuevos
@@ -435,6 +449,7 @@ app/api/rewards/route.ts         — Catalogo y redencion de recompensas
 - Ejecutar script de migracion de usuarios existentes
 
 ### Fase 3: Sistema de Recompensas
+
 - Tablas y endpoints de puntos/rewards en backend
 - Configurar WooCommerce webhook para `order.completed`
 - Implementar reward por registro (auto-award en signup)
@@ -442,6 +457,7 @@ app/api/rewards/route.ts         — Catalogo y redencion de recompensas
 - UI: catalogo de rewards, historial de puntos, balance
 
 ### Fase 4: Sistema de Juegos
+
 - Tablas y endpoints de juegos en backend
 - Framework de validacion server-side
 - Implementar primer juego (sugerencia: ruleta/spin-the-wheel)
@@ -449,6 +465,7 @@ app/api/rewards/route.ts         — Catalogo y redencion de recompensas
 - Limites diarios y medidas anti-abuso
 
 ### Fase 5: Limpieza y Hardening
+
 - Eliminar codigo legacy de Basic Auth
 - Rate limiting en backend
 - Monitoreo y alertas

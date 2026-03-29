@@ -12,9 +12,7 @@ export default function GameRewardToast({ points, credits, score }: GameRewardTo
       <p className="text-lg font-bold text-primary">Victoria!</p>
       <p className="text-sm text-gray-500">Score: {score}</p>
       <div className="flex items-center gap-4">
-        {points > 0 && (
-          <span className="text-sm font-medium text-primary">+{points} puntos</span>
-        )}
+        {points > 0 && <span className="text-sm font-medium text-primary">+{points} puntos</span>}
         {credits > 0 && (
           <span className="text-sm font-medium text-purple-500">+{credits} creditos</span>
         )}

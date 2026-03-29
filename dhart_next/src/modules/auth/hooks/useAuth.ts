@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -10,15 +10,15 @@ import { useAuthStore } from '../store/authStore';
  */
 export function useRequireAuth(redirectTo: string = '/auth/login') {
   const router = useRouter();
-  const { isAuthenticated, isLoading } = useAuthStore();
+  const { isAuthenticated, isLoading, hasHydrated } = useAuthStore();
 
   useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
+    if (hasHydrated && !isLoading && !isAuthenticated) {
       router.push(redirectTo);
     }
-  }, [isAuthenticated, isLoading, router, redirectTo]);
+  }, [hasHydrated, isAuthenticated, isLoading, router, redirectTo]);
 
-  return { isAuthenticated, isLoading };
+  return { isAuthenticated, isLoading: isLoading || !hasHydrated };
 }
 
 /**
@@ -27,15 +27,15 @@ export function useRequireAuth(redirectTo: string = '/auth/login') {
  */
 export function useRedirectIfAuthenticated(redirectTo: string = '/shop') {
   const router = useRouter();
-  const { isAuthenticated, isLoading } = useAuthStore();
+  const { isAuthenticated, isLoading, hasHydrated } = useAuthStore();
 
   useEffect(() => {
-    if (!isLoading && isAuthenticated) {
+    if (hasHydrated && !isLoading && isAuthenticated) {
       router.push(redirectTo);
     }
-  }, [isAuthenticated, isLoading, router, redirectTo]);
+  }, [hasHydrated, isAuthenticated, isLoading, router, redirectTo]);
 
-  return { isAuthenticated, isLoading };
+  return { isAuthenticated, isLoading: isLoading || !hasHydrated };
 }
 
 /**
@@ -47,7 +47,7 @@ export function useAuth() {
   return {
     user: authStore.user,
     isAuthenticated: authStore.isAuthenticated,
-    isLoading: authStore.isLoading,
+    isLoading: authStore.isLoading || !authStore.hasHydrated,
     error: authStore.error,
     login: authStore.login,
     register: authStore.register,

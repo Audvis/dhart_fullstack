@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server';
 
 const FLASK_API_URL = process.env.FLASK_API_URL || 'http://localhost:5000';
 const FLASK_API_KEY = process.env.FLASK_API_KEY || '';
@@ -12,7 +12,9 @@ async function proxyToFlask(endpoint: string, options: RequestInit = {}) {
     cache: 'no-store',
   });
   const data = await response.json();
-  if (!response.ok) return NextResponse.json(data, { status: response.status });
+  if (!response.ok) {
+    return NextResponse.json(data, { status: response.status });
+  }
   return NextResponse.json(data);
 }
 
@@ -20,7 +22,7 @@ export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams.toString();
     return proxyToFlask(`inventory${searchParams ? `?${searchParams}` : ''}`);
-  } catch (error) {
+  } catch (_error) {
     return NextResponse.json({ error: 'Failed to fetch inventory' }, { status: 500 });
   }
 }
@@ -30,10 +32,11 @@ export async function POST(request: NextRequest) {
   if (contentLength > MAX_BODY_SIZE) {
     return NextResponse.json({ error: 'Request body too large' }, { status: 413 });
   }
-  try {
-    const body = await request.json();
-    return proxyToFlask('inventory', { method: 'POST', body: JSON.stringify(body) });
-  } catch (error) {
-    return NextResponse.json({ error: 'Failed to create inventory item' }, { status: 500 });
-  }
+  return NextResponse.json(
+    {
+      error:
+        'Direct inventory item creation is not supported. Use POST /api/admin/inventory/shipments instead.',
+    },
+    { status: 405 },
+  );
 }

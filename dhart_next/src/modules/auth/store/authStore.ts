@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { User, LoginCredentials, RegisterCredentials } from '../types/auth';
+import { type User, type LoginCredentials, type RegisterCredentials } from '../types/auth';
 import * as authService from '../services/auth_service';
 
 interface AuthStore {
@@ -9,8 +9,10 @@ interface AuthStore {
   isLoading: boolean;
   error: string | null;
   isAuthenticated: boolean;
+  hasHydrated: boolean;
 
   // Actions
+  setHasHydrated: (hydrated: boolean) => void;
   login: (credentials: LoginCredentials) => Promise<void>;
   register: (credentials: RegisterCredentials) => Promise<void>;
   logout: () => void;
@@ -29,6 +31,11 @@ export const useAuthStore = create<AuthStore>()(
       isLoading: false,
       error: null,
       isAuthenticated: false,
+      hasHydrated: false,
+
+      setHasHydrated: (hydrated: boolean) => {
+        set({ hasHydrated: hydrated });
+      },
 
       login: async (credentials: LoginCredentials) => {
         set({ isLoading: true, error: null });
@@ -91,7 +98,9 @@ export const useAuthStore = create<AuthStore>()(
 
       refreshUser: async () => {
         const { token } = get();
-        if (!token) return;
+        if (!token) {
+          return;
+        }
 
         set({ isLoading: true });
         try {
@@ -110,24 +119,29 @@ export const useAuthStore = create<AuthStore>()(
       refreshToken: async () => {
         try {
           const { token, user } = await authService.refreshAccessToken();
-          set({
-            token,
-            user,
-            isAuthenticated: true,
-          });
-        } catch {
-          // Si el refresh falla, la sesion expiro
-          get().logout();
+          set({ token, user, isAuthenticated: true });
+        } catch (error) {
+          const status = (error as { status?: number }).status;
+          if (status === 401) {
+            // Token expirado o invalido: cerrar sesion
+            get().logout();
+          }
+          // Para errores de red o servidor, conservar el usuario en localStorage
+          // para no interrumpir la sesion por un problema temporal
         }
       },
 
       initialize: async () => {
         const { isAuthenticated, token } = get();
+        set({ isLoading: true });
+
         // Si el estado persistido dice autenticado pero no hay token en memoria
         // (sucede tras recargar la pagina porque token no se persiste)
         if (isAuthenticated && !token) {
           await get().refreshToken();
         }
+
+        set({ isLoading: false });
       },
 
       updateProfile: async (data: Partial<User>) => {
@@ -156,11 +170,14 @@ export const useAuthStore = create<AuthStore>()(
     }),
     {
       name: 'dhart-auth-storage',
+      onRehydrateStorage: () => (state) => {
+        state?.setHasHydrated(true);
+      },
       // Solo persistir user e isAuthenticated (token se mantiene solo en memoria)
       partialize: (state) => ({
         user: state.user,
         isAuthenticated: state.isAuthenticated,
       }),
-    }
-  )
+    },
+  ),
 );

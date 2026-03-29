@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server';
 import { buildWooCommerceUrl, getWooCommerceAuthHeaders } from '@/src/lib/woocommerce';
 
 /**
@@ -10,10 +10,7 @@ export async function PUT(request: NextRequest) {
     const { customerId, data } = await request.json();
 
     if (!customerId) {
-      return NextResponse.json(
-        { error: 'Customer ID is required' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Customer ID is required' }, { status: 400 });
     }
 
     const url = buildWooCommerceUrl(`customers/${customerId}`);
@@ -29,19 +26,13 @@ export async function PUT(request: NextRequest) {
     });
 
     if (!response.ok) {
-      return NextResponse.json(
-        { error: 'Failed to update profile' },
-        { status: response.status }
-      );
+      return NextResponse.json({ error: 'Failed to update profile' }, { status: response.status });
     }
 
     const customer = await response.json();
     return NextResponse.json(customer);
   } catch (error) {
     console.error('Profile update error:', error);
-    return NextResponse.json(
-      { error: 'Failed to update profile' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to update profile' }, { status: 500 });
   }
 }

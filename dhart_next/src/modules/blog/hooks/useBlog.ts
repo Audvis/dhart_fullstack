@@ -1,5 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
-import { getPostsServices, GetPostsParams, getPostBySlugService } from '../services/posts_services';
+import {
+  getPostsServices,
+  type GetPostsParams,
+  getPostBySlugService,
+} from '../services/posts_services';
 
 export function useBlogPosts(params: GetPostsParams = {}) {
   return useQuery({

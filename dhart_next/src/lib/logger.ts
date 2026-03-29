@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 /**
  * Conditional logger for production safety
  * Prevents sensitive information from being logged in production

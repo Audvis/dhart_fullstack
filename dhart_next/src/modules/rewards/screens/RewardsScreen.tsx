@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { toast } from 'sonner';
 import { useRewardsCatalog, useRedeemPoints } from '../hooks/useRewards';
 import { useWallet } from '@/src/modules/economy/hooks/useEconomy';
@@ -11,7 +12,11 @@ export default function RewardsScreen() {
   const redeemPoints = useRedeemPoints();
   const { refreshWallet } = useEconomyStore();
 
-  const handleRedeem = async (product: { woo_product_id: number; name: string; points_cost: number }) => {
+  const handleRedeem = async (product: {
+    woo_product_id: number;
+    name: string;
+    points_cost: number;
+  }) => {
     try {
       await redeemPoints.mutateAsync({
         redemption_type: 'product',
@@ -33,7 +38,7 @@ export default function RewardsScreen() {
         <div className="animate-pulse space-y-4">
           <div className="h-8 w-48 bg-gray-200 dark:bg-gray-800 rounded" />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3].map(i => (
+            {[1, 2, 3].map((i) => (
               <div key={i} className="h-64 bg-gray-200 dark:bg-gray-800 rounded-2xl" />
             ))}
           </div>
@@ -57,16 +62,19 @@ export default function RewardsScreen() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {catalog?.map(product => (
+        {catalog?.map((product) => (
           <div
             key={product.woo_product_id}
             className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 overflow-hidden"
           >
             {product.image && (
               <div className="aspect-square bg-gray-100 dark:bg-gray-800">
-                <img
+                <Image
                   src={product.image}
                   alt={product.name}
+                  width={600}
+                  height={600}
+                  unoptimized
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -77,7 +85,9 @@ export default function RewardsScreen() {
                 <span className="text-primary font-bold">{product.points_cost} pts</span>
                 <button
                   onClick={() => handleRedeem(product)}
-                  disabled={redeemPoints.isPending || (wallet?.points_balance ?? 0) < product.points_cost}
+                  disabled={
+                    redeemPoints.isPending || (wallet?.points_balance ?? 0) < product.points_cost
+                  }
                   className="px-4 py-1.5 rounded-lg bg-primary text-black text-sm font-bold hover:bg-primary/90 transition-colors disabled:opacity-50"
                 >
                   Canjear

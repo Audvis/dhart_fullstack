@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server';
 
 const FLASK_API_URL = process.env.FLASK_API_URL || 'http://localhost:5000';
 const FLASK_API_KEY = process.env.FLASK_API_KEY || '';
@@ -12,9 +12,11 @@ export async function GET(request: NextRequest) {
       cache: 'no-store',
     });
     const data = await response.json();
-    if (!response.ok) return NextResponse.json(data, { status: response.status });
+    if (!response.ok) {
+      return NextResponse.json(data, { status: response.status });
+    }
     return NextResponse.json(data);
-  } catch (error) {
+  } catch (_error) {
     return NextResponse.json({ error: 'Failed to fetch stock data' }, { status: 500 });
   }
 }

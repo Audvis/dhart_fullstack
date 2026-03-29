@@ -1,6 +1,7 @@
-"use client";
+'use client';
+import Image from 'next/image';
 import { Button, Card } from '@/src/shared/ui/atoms';
-import { CartItem } from '../../store/cartStore';
+import { type CartItem } from '../../store/cartStore';
 
 interface CheckoutOrderSummaryProps {
   items: CartItem[];
@@ -25,9 +26,12 @@ export default function CheckoutOrderSummary({
       <div className="space-y-3 mb-4 max-h-64 overflow-y-auto">
         {items.map((item) => (
           <div key={item.id} className="flex gap-3">
-            <img
+            <Image
               src={item.imageUrl}
               alt={item.name}
+              width={48}
+              height={48}
+              unoptimized
               className="w-12 h-12 object-cover rounded-lg flex-shrink-0"
             />
             <div className="flex-1 min-w-0">

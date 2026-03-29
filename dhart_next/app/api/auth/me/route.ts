@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server';
 import { verifyAccessToken } from '@/src/lib/jwt';
 
 /**
@@ -10,10 +10,7 @@ export async function GET(request: NextRequest) {
     const authHeader = request.headers.get('authorization');
 
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return NextResponse.json(
-        { error: 'Authorization header required' },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: 'Authorization header required' }, { status: 401 });
     }
 
     const token = authHeader.slice(7);
@@ -23,13 +20,12 @@ export async function GET(request: NextRequest) {
       id: parseInt(payload.sub, 10),
       username: payload.username,
       email: payload.email,
+      firstName: payload.firstName,
+      lastName: payload.lastName,
       roles: payload.roles,
     });
   } catch (error) {
     console.error('Auth me error:', error);
-    return NextResponse.json(
-      { error: 'Invalid or expired token' },
-      { status: 401 }
-    );
+    return NextResponse.json({ error: 'Invalid or expired token' }, { status: 401 });
   }
 }

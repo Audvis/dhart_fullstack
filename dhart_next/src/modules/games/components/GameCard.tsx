@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Game } from '../types/games';
+import { type Game } from '../types/games';
 
 interface GameCardProps {
   game: Game;

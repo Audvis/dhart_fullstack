@@ -1,6 +1,6 @@
 'use client';
 
-import { ReadingSession } from '../types/readings';
+import { type ReadingSession } from '../types/readings';
 
 interface ReadingResultProps {
   session: ReadingSession;
@@ -39,7 +39,11 @@ export default function ReadingResult({ session }: ReadingResultProps) {
 
       <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700 text-xs text-gray-400">
         {new Date(session.created_at).toLocaleDateString('es', {
-          day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
         })}
       </div>
     </div>

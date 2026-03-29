@@ -13,6 +13,7 @@ This document outlines the security measures implemented in this Next.js applica
 - Never commit actual credentials to version control
 
 **Action Required:**
+
 ```bash
 # Copy .env.example to .env and fill with actual credentials
 cp .env.example .env
@@ -50,6 +51,7 @@ cp .env.example .env
 **Status:**  Implemented
 
 Passwords must meet the following criteria:
+
 - Minimum 12 characters
 - At least one uppercase letter
 - At least one lowercase letter
@@ -62,6 +64,7 @@ Passwords must meet the following criteria:
 **Status:**  Implemented
 
 Configured in `next.config.mjs`:
+
 - `Strict-Transport-Security` - Forces HTTPS
 - `X-Frame-Options` - Prevents clickjacking
 - `X-Content-Type-Options` - Prevents MIME sniffing
@@ -89,16 +92,41 @@ Configured in `next.config.mjs`:
 
 **Status:**  Implemented
 
-- All known vulnerabilities fixed
+- Transitive vulnerabilities remediated with dependency updates and `npm audit fix`
+- One direct high-severity vulnerability remains in `next@14.2.35`
+- Resolving the remaining `next` advisory requires a major upgrade to `next@16.x`
 - Regular security audits recommended:
   ```bash
   npm audit
   npm audit fix
   ```
 
-## =¨ Critical Security Reminders
+### 9. Accepted Security Risk: Next.js 14
+
+**Status:** Temporary accepted risk
+
+- Current frontend version: `next@14.2.35`
+- Remaining audit result: `1 high severity vulnerability`
+- `npm audit fix --force` would upgrade to `next@16.2.1`, which is a breaking change
+- The application uses `app` router, `middleware.ts`, custom `headers()` and image optimization, so a major framework jump should be tested as a planned migration, not applied blindly
+
+Current decision:
+
+- Staying on `Next 14` is acceptable only as a short-term compatibility decision
+- It is not acceptable as a long-term security posture because the open vulnerability is in the framework itself, not a low-impact transitive package
+- Before production hardening work is considered complete, plan and test a migration to a supported `Next` branch
+
+Operational requirement while staying on `Next 14`:
+
+- Keep `images.remotePatterns` narrowly scoped
+- Review rewrite/proxy behavior before deployment
+- Avoid treating the current `npm audit` output as fully clean
+- Re-run `npm audit`, `npm run lint`, and `npm run build` before and after any `Next` upgrade work
+
+## =ï¿½ Critical Security Reminders
 
 ### DO:
+
  Keep `.env` files secure and never commit them
  Rotate API keys regularly (every 90 days)
  Run `npm audit` before deployments
@@ -108,6 +136,7 @@ Configured in `next.config.mjs`:
  Review code changes for security implications
 
 ### DON'T:
+
 L Never commit `.env` files
 L Never log sensitive information
 L Never disable security headers
@@ -115,14 +144,14 @@ L Never use weak passwords
 L Never expose API keys in client-side code
 L Never trust user input without validation
 
-## =Ë Security Checklist for Deployment
+## =ï¿½ Security Checklist for Deployment
 
 Before deploying to production:
 
 - [ ] Environment variables are set in deployment platform (Vercel, etc.)
 - [ ] WooCommerce API keys are rotated if previously exposed
 - [ ] `.env` file is not in git history
-- [ ] `npm audit` shows 0 vulnerabilities
+- [ ] `npm audit` reviewed and any remaining framework advisories explicitly accepted or remediated
 - [ ] HTTPS is enabled
 - [ ] WordPress/WooCommerce backend is updated
 - [ ] Strong admin passwords are in use
@@ -130,7 +159,9 @@ Before deploying to production:
 - [ ] Firewall rules are configured
 - [ ] Rate limiting is configured at infrastructure level
 
-## = Security Testing
+## =
+
+Security Testing
 
 Recommended security tests:
 
@@ -140,7 +171,7 @@ Recommended security tests:
 4. **Rate Limiting**: Test API endpoints for abuse
 5. **Authentication**: Test password reset, login attempts
 
-## =Þ Reporting Security Issues
+## =ï¿½ Reporting Security Issues
 
 If you discover a security vulnerability:
 
@@ -155,14 +186,14 @@ If you discover a security vulnerability:
 - **API Keys**: Rotate every 90 days
 - **Security Review**: Conduct quarterly security audits
 
-## =Ú Additional Resources
+## =ï¿½ Additional Resources
 
 - [OWASP Top 10](https://owasp.org/www-project-top-ten/)
 - [Next.js Security Best Practices](https://nextjs.org/docs/advanced-features/security-headers)
 - [WordPress Security Guide](https://wordpress.org/support/article/hardening-wordpress/)
 - [WooCommerce Security](https://woocommerce.com/document/woocommerce-security/)
 
-## =á Security Features Roadmap
+## =ï¿½ Security Features Roadmap
 
 ### Future Enhancements (Recommended):
 
@@ -177,5 +208,5 @@ If you discover a security vulnerability:
 
 ---
 
-**Last Updated**: 2025-11-19
+**Last Updated**: 2026-03-29
 **Security Version**: 1.0.0

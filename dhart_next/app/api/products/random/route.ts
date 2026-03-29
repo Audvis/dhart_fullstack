@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { buildWooCommerceUrl, getWooCommerceAuthHeaders } from '@/src/lib/woocommerce';
-import { WooCommerceProduct } from '@/src/types/woocommerce';
+import { type WooCommerceProduct } from '@/src/types/woocommerce';
 
 /**
  * GET /api/products/random
@@ -45,9 +45,6 @@ export async function GET() {
     return NextResponse.json(products);
   } catch (error) {
     console.error('Error fetching random products:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch random products' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to fetch random products' }, { status: 500 });
   }
 }

@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server';
 import { signAccessToken, signRefreshToken } from '@/src/lib/jwt';
 import { rateLimit } from '@/src/lib/rate-limit';
 
@@ -20,10 +20,7 @@ export async function POST(request: NextRequest) {
     const { username, password } = await request.json();
 
     if (!username || !password) {
-      return NextResponse.json(
-        { error: 'Username and password are required' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Username and password are required' }, { status: 400 });
     }
 
     // Validar credenciales contra WordPress
@@ -34,20 +31,31 @@ export async function POST(request: NextRequest) {
     });
 
     if (!wpResponse.ok) {
-      return NextResponse.json(
-        { error: 'Invalid credentials' },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 });
     }
 
-    const user = await wpResponse.json();
+    const wpUser = await wpResponse.json();
+
+    // Mapear campos de WordPress (snake_case) al formato de la app (camelCase)
+    const user = {
+      id: wpUser.id,
+      username: wpUser.username,
+      email: wpUser.email,
+      firstName: wpUser.first_name || '',
+      lastName: wpUser.last_name || '',
+      displayName: wpUser.display_name || wpUser.name || '',
+      avatar: wpUser.avatar_url || '',
+      roles: wpUser.roles || [],
+    };
 
     // Generar JWT tokens
     const tokenPayload = {
       userId: user.id,
       username: user.username,
       email: user.email,
-      roles: user.roles || [],
+      firstName: user.firstName,
+      lastName: user.lastName,
+      roles: user.roles,
     };
 
     const [accessToken, refreshToken] = await Promise.all([
@@ -68,9 +76,6 @@ export async function POST(request: NextRequest) {
     return response;
   } catch (error) {
     console.error('Login error:', error);
-    return NextResponse.json(
-      { error: 'Authentication failed' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Authentication failed' }, { status: 500 });
   }
 }

@@ -7,7 +7,9 @@ export default function WalletBadge() {
   const { isAuthenticated } = useAuthStore();
   const { data: wallet } = useWallet();
 
-  if (!isAuthenticated || !wallet) return null;
+  if (!isAuthenticated || !wallet) {
+    return null;
+  }
 
   return (
     <div className="flex items-center gap-3 px-3 py-1.5 rounded-full bg-gray-100 dark:bg-gray-800 text-sm">

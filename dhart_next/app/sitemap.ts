@@ -1,7 +1,7 @@
-import type { MetadataRoute } from "next";
-import { getPostsServer } from "@/src/modules/blog/services/posts_server";
+import type { MetadataRoute } from 'next';
+import { getPostsServer } from '@/src/modules/blog/services/posts_server';
 
-const SITE_URL = "https://dhart1111.com";
+const SITE_URL = 'https://dhart1111.com';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Static pages
@@ -9,13 +9,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     {
       url: SITE_URL,
       lastModified: new Date(),
-      changeFrequency: "weekly",
+      changeFrequency: 'weekly',
       priority: 1,
     },
     {
       url: `${SITE_URL}/blog`,
       lastModified: new Date(),
-      changeFrequency: "daily",
+      changeFrequency: 'daily',
       priority: 0.8,
     },
   ];
@@ -27,7 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     postPages = posts.map((post) => ({
       url: `${SITE_URL}/blog/${post.slug}`,
       lastModified: new Date(post.modified_gmt),
-      changeFrequency: "weekly" as const,
+      changeFrequency: 'weekly' as const,
       priority: 0.6,
     }));
   } catch {

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { WordPressPost } from '@/src/types/wordpress';
+import { type WordPressPost } from '@/src/types/wordpress';
 import { getPostsServices } from '@/src/modules/blog/services/posts_services';
 import BlogPostCard from '@/src/modules/blog/components/BlogPostCard';
 
@@ -43,7 +43,9 @@ export default function HomeBlogSection() {
     );
   }
 
-  if (posts.length === 0) return null;
+  if (posts.length === 0) {
+    return null;
+  }
 
   return (
     <section>

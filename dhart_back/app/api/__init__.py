@@ -1,15 +1,7 @@
-from .stores import stores_bp
-from .inventory import inventory_bp
-from .sales import sales_bp
-from .expenses import expenses_bp
-from .income import income_bp
-from .dashboard import dashboard_bp
-from .woocommerce import woocommerce_bp
-from .economy import economy_bp
-from .games import games_bp
-from .readings import readings_bp
-from .credit_purchases import credit_purchases_bp
-from .redemptions import redemptions_bp
+from ..modules.admin import stores_bp, inventory_bp, sales_bp, expenses_bp, income_bp, dashboard_bp, woocommerce_bp
+from ..modules.economy import economy_bp, credit_purchases_bp, redemptions_bp
+from ..modules.games import games_bp
+from ..modules.readings import readings_bp
 
 
 def register_blueprints(app):

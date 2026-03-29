@@ -1,8 +1,12 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { TriviaLevel, TriviaQuestion, getQuestionsForLevel } from '../../config/triviaLevels';
-import { GameCompletePayload } from '../../types/games';
+import {
+  type TriviaLevel,
+  type TriviaQuestion,
+  getQuestionsForLevel,
+} from '../../config/triviaLevels';
+import { type GameCompletePayload } from '../../types/games';
 
 interface TriviaGameProps {
   level: TriviaLevel;
@@ -21,7 +25,7 @@ export default function TriviaGame({ level, onComplete }: TriviaGameProps) {
   const [gameOver, setGameOver] = useState(false);
 
   const completedRef = useRef(false);
-  const startTimeRef = useRef(Date.now());
+  const startTimeRef = useRef<number | null>(null);
 
   const total = questions.length;
   const current = questions[currentIndex];
@@ -30,7 +34,9 @@ export default function TriviaGame({ level, onComplete }: TriviaGameProps) {
 
   const finishGame = useCallback(
     (correct: number, timeElapsed: number) => {
-      if (completedRef.current) return;
+      if (completedRef.current) {
+        return;
+      }
       completedRef.current = true;
 
       const passingCount = Math.ceil(total * (level.passingPercent / 100));
@@ -58,13 +64,16 @@ export default function TriviaGame({ level, onComplete }: TriviaGameProps) {
 
   // Timer
   useEffect(() => {
-    if (gameOver) return;
+    if (gameOver) {
+      return;
+    }
+    startTimeRef.current ??= Date.now();
     const interval = setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
           clearInterval(interval);
           setGameOver(true);
-          const elapsed = Math.floor((Date.now() - startTimeRef.current) / 1000);
+          const elapsed = Math.floor((Date.now() - (startTimeRef.current ?? Date.now())) / 1000);
           finishGame(correctCount, elapsed);
           return 0;
         }
@@ -76,7 +85,9 @@ export default function TriviaGame({ level, onComplete }: TriviaGameProps) {
 
   const handleAnswer = useCallback(
     (index: number) => {
-      if (answerState !== 'idle' || gameOver) return;
+      if (answerState !== 'idle' || gameOver) {
+        return;
+      }
 
       const isCorrect = index === current.correctIndex;
       const newCorrect = isCorrect ? correctCount + 1 : correctCount;
@@ -89,17 +100,21 @@ export default function TriviaGame({ level, onComplete }: TriviaGameProps) {
         if (nextIndex >= total) {
           // Ultima pregunta
           setGameOver(true);
-          const elapsed = Math.floor((Date.now() - startTimeRef.current) / 1000);
+          const elapsed = Math.floor((Date.now() - (startTimeRef.current ?? Date.now())) / 1000);
           finishGame(newCorrect, elapsed);
         } else {
           setCurrentIndex(nextIndex);
           setSelectedIndex(null);
           setAnswerState('idle');
-          if (isCorrect) setCorrectCount(newCorrect);
+          if (isCorrect) {
+            setCorrectCount(newCorrect);
+          }
         }
       }, 900);
 
-      if (isCorrect) setCorrectCount(newCorrect);
+      if (isCorrect) {
+        setCorrectCount(newCorrect);
+      }
     },
     [answerState, gameOver, current, correctCount, currentIndex, total, finishGame],
   );
@@ -108,7 +123,9 @@ export default function TriviaGame({ level, onComplete }: TriviaGameProps) {
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
       const map: Record<string, number> = { '1': 0, '2': 1, '3': 2, '4': 3 };
-      if (e.key in map) handleAnswer(map[e.key]);
+      if (e.key in map) {
+        handleAnswer(map[e.key]);
+      }
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
@@ -133,11 +150,15 @@ export default function TriviaGame({ level, onComplete }: TriviaGameProps) {
       {/* Stats */}
       <div className="flex items-center justify-between text-sm">
         <span className="text-gray-500 dark:text-gray-400">
-          Pregunta <span className="font-bold text-gray-900 dark:text-white">{currentIndex + 1}</span> de {total}
+          Pregunta{' '}
+          <span className="font-bold text-gray-900 dark:text-white">{currentIndex + 1}</span> de{' '}
+          {total}
         </span>
         <div className="flex items-center gap-3">
           <span className="text-primary font-bold">✓ {correctCount}</span>
-          <span className={`font-bold tabular-nums ${isLowTime ? 'text-red-500 animate-pulse' : 'text-gray-700 dark:text-gray-300'}`}>
+          <span
+            className={`font-bold tabular-nums ${isLowTime ? 'text-red-500 animate-pulse' : 'text-gray-700 dark:text-gray-300'}`}
+          >
             {formatTime(timeLeft)}
           </span>
         </div>
@@ -163,7 +184,13 @@ export default function TriviaGame({ level, onComplete }: TriviaGameProps) {
       <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/40 p-6">
         <div className="flex items-start gap-3">
           <span className="mt-0.5 text-2xl select-none">
-            {level.difficulty === 'facil' ? '🌱' : level.difficulty === 'medio' ? '🔮' : level.difficulty === 'dificil' ? '⚡' : '🌌'}
+            {level.difficulty === 'facil'
+              ? '🌱'
+              : level.difficulty === 'medio'
+                ? '🔮'
+                : level.difficulty === 'dificil'
+                  ? '⚡'
+                  : '🌌'}
           </span>
           <p className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white leading-snug">
             {current.question}
@@ -204,14 +231,19 @@ export default function TriviaGame({ level, onComplete }: TriviaGameProps) {
             >
               <span
                 className={`shrink-0 w-7 h-7 flex items-center justify-center rounded-lg text-xs font-bold
-                  ${showFeedback && isCorrectOption
-                    ? 'bg-green-500 text-white'
-                    : showFeedback && isSelected && !isCorrectOption
-                      ? 'bg-red-500 text-white'
-                      : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300'
+                  ${
+                    showFeedback && isCorrectOption
+                      ? 'bg-green-500 text-white'
+                      : showFeedback && isSelected && !isCorrectOption
+                        ? 'bg-red-500 text-white'
+                        : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300'
                   }`}
               >
-                {showFeedback && isCorrectOption ? '✓' : showFeedback && isSelected ? '✗' : optionLabels[i]}
+                {showFeedback && isCorrectOption
+                  ? '✓'
+                  : showFeedback && isSelected
+                    ? '✗'
+                    : optionLabels[i]}
               </span>
               <span className="text-sm sm:text-base leading-snug">{option}</span>
             </button>

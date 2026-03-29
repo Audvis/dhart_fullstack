@@ -33,11 +33,14 @@ export interface WordPressPost {
       media_details: {
         width: number;
         height: number;
-        sizes: Record<string, {
-          source_url: string;
-          width: number;
-          height: number;
-        }>;
+        sizes: Record<
+          string,
+          {
+            source_url: string;
+            width: number;
+            height: number;
+          }
+        >;
       };
     }>;
     author?: Array<{
@@ -45,11 +48,13 @@ export interface WordPressPost {
       name: string;
       avatar_urls: Record<string, string>;
     }>;
-    'wp:term'?: Array<Array<{
-      id: number;
-      name: string;
-      slug: string;
-    }>>;
+    'wp:term'?: Array<
+      Array<{
+        id: number;
+        name: string;
+        slug: string;
+      }>
+    >;
   };
 }
 
@@ -94,13 +99,16 @@ export interface WordPressMedia {
     width: number;
     height: number;
     file: string;
-    sizes: Record<string, {
-      file: string;
-      width: number;
-      height: number;
-      mime_type: string;
-      source_url: string;
-    }>;
+    sizes: Record<
+      string,
+      {
+        file: string;
+        width: number;
+        height: number;
+        mime_type: string;
+        source_url: string;
+      }
+    >;
   };
   source_url: string;
 }
@@ -140,11 +148,14 @@ export interface WordPressPage {
       media_details: {
         width: number;
         height: number;
-        sizes: Record<string, {
-          source_url: string;
-          width: number;
-          height: number;
-        }>;
+        sizes: Record<
+          string,
+          {
+            source_url: string;
+            width: number;
+            height: number;
+          }
+        >;
       };
     }>;
     author?: Array<{

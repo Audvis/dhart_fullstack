@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ReadingType } from '../types/readings';
+import { type ReadingType } from '../types/readings';
 
 const READING_ICONS: Record<string, string> = {
   tarot_3card: '🃏',

@@ -2,9 +2,14 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import * as expensesService from '../services/expenses_service';
-import { Expense } from '../types/admin';
+import { type Expense } from '../types/admin';
 
-export function useExpenses(params?: { category?: string; date_from?: string; date_to?: string; store_id?: number }) {
+export function useExpenses(params?: {
+  category?: string;
+  date_from?: string;
+  date_to?: string;
+  store_id?: number;
+}) {
   return useQuery({
     queryKey: ['admin-expenses', params],
     queryFn: () => expensesService.getExpenses(params),

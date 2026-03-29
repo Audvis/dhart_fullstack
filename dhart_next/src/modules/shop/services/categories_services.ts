@@ -1,4 +1,4 @@
-import { WooCommerceCategoryFull } from '@/src/types/woocommerce';
+import { type WooCommerceCategoryFull } from '@/src/types/woocommerce';
 
 export interface GetCategoriesParams {
   search?: string;
@@ -10,7 +10,7 @@ export interface GetCategoriesParams {
 }
 
 export const getCategoriesServices = async (
-  params: GetCategoriesParams = {}
+  params: GetCategoriesParams = {},
 ): Promise<WooCommerceCategoryFull[]> => {
   // Build query string from parameters
   const queryParams = new URLSearchParams();
@@ -34,4 +34,4 @@ export const getCategoriesServices = async (
 
   const data = await response.json();
   return data;
-}
+};

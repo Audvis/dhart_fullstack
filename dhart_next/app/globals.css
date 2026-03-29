@@ -5,7 +5,11 @@
 @import '../src/modules/blog/styles/gutenberg-content.css';
 
 .material-symbols-outlined {
-  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
 }
 
 @layer utilities {
@@ -84,14 +88,16 @@ html {
 }
 
 body {
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
 }
 
 /* Section accent bar */
 .section-accent-bar {
   width: 48px;
   height: 3px;
-  background: #00FF6A;
+  background: #00ff6a;
   border-radius: 2px;
   margin: 12px auto 0;
 }

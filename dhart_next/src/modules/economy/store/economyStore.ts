@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { UserWallet } from '../types/economy';
+import { type UserWallet } from '../types/economy';
 import * as economyService from '../services/economy_service';
 
 interface EconomyStore {

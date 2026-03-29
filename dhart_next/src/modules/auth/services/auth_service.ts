@@ -1,8 +1,8 @@
 import {
-  User,
-  LoginCredentials,
-  RegisterCredentials,
-  AuthResponse,
+  type User,
+  type LoginCredentials,
+  type RegisterCredentials,
+  type AuthResponse,
 } from '../types/auth';
 import logger from '@/src/lib/logger';
 
@@ -97,7 +97,7 @@ export async function getCurrentUser(token: string): Promise<User> {
 export async function updateUserProfile(
   token: string,
   userId: number,
-  data: Partial<User>
+  data: Partial<User>,
 ): Promise<User> {
   try {
     const response = await fetch('/api/auth/profile', {
@@ -157,7 +157,11 @@ export async function refreshAccessToken(): Promise<{ token: string; user: User 
     method: 'POST',
     credentials: 'include',
   });
-  if (!response.ok) throw new Error('Refresh failed');
+  if (!response.ok) {
+    const err = new Error('Refresh failed') as Error & { status: number };
+    err.status = response.status;
+    throw err;
+  }
   const data = await response.json();
   return { token: data.accessToken, user: data.user };
 }

@@ -1,7 +1,12 @@
 'use client';
 
 import { useAdminStore } from '../store/adminStore';
-import { useDashboardSummary, useSalesByStore, useMonthlyTrend, useInventoryStatus } from '../hooks/useDashboard';
+import {
+  useDashboardSummary,
+  useSalesByStore,
+  useMonthlyTrend,
+  useInventoryStatus,
+} from '../hooks/useDashboard';
 import Card from '@/src/shared/ui/atoms/Card';
 
 function StatCard({ title, value, subtitle }: { title: string; value: string; subtitle?: string }) {
@@ -15,13 +20,23 @@ function StatCard({ title, value, subtitle }: { title: string; value: string; su
 }
 
 function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(amount);
+  return new Intl.NumberFormat('es-CO', {
+    style: 'currency',
+    currency: 'COP',
+    minimumFractionDigits: 0,
+  }).format(amount);
 }
 
 export default function DashboardScreen() {
   const { dateRange } = useAdminStore();
-  const { data: summary, isLoading: loadingSummary } = useDashboardSummary(dateRange.from, dateRange.to);
-  const { data: salesByStore, isLoading: loadingSalesByStore } = useSalesByStore(dateRange.from, dateRange.to);
+  const { data: summary, isLoading: loadingSummary } = useDashboardSummary(
+    dateRange.from,
+    dateRange.to,
+  );
+  const { data: salesByStore, isLoading: loadingSalesByStore } = useSalesByStore(
+    dateRange.from,
+    dateRange.to,
+  );
   const { data: monthlyTrend } = useMonthlyTrend(6);
   const { data: inventoryStatus } = useInventoryStatus(5);
 
@@ -54,7 +69,9 @@ export default function DashboardScreen() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Sales by Store */}
         <Card>
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Ventas por Tienda</h2>
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+            Ventas por Tienda
+          </h2>
           {loadingSalesByStore ? (
             <div className="animate-pulse space-y-2">
               {[...Array(3)].map((_, i) => (
@@ -66,14 +83,22 @@ export default function DashboardScreen() {
               {salesByStore?.map((store) => (
                 <div key={store.store_id} className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-gray-900 dark:text-white">{store.store_name}</p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">{store.sale_count} ventas</p>
+                    <p className="text-sm font-medium text-gray-900 dark:text-white">
+                      {store.store_name}
+                    </p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      {store.sale_count} ventas
+                    </p>
                   </div>
-                  <span className="text-sm font-semibold text-primary">{formatCurrency(store.total_sales)}</span>
+                  <span className="text-sm font-semibold text-primary">
+                    {formatCurrency(store.total_sales)}
+                  </span>
                 </div>
               ))}
               {(!salesByStore || salesByStore.length === 0) && (
-                <p className="text-sm text-gray-500 dark:text-gray-400">No hay ventas en el periodo</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  No hay ventas en el periodo
+                </p>
               )}
             </div>
           )}
@@ -81,7 +106,9 @@ export default function DashboardScreen() {
 
         {/* Monthly Trend */}
         <Card>
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Tendencia Mensual</h2>
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+            Tendencia Mensual
+          </h2>
           <div className="space-y-3">
             {monthlyTrend?.map((month) => (
               <div key={month.month} className="flex items-center justify-between">
@@ -110,9 +137,14 @@ export default function DashboardScreen() {
           </h2>
           <div className="space-y-2">
             {inventoryStatus.low_stock_items.map((item) => (
-              <div key={item.id} className="flex items-center justify-between py-2 border-b border-gray-100 dark:border-gray-800 last:border-0">
+              <div
+                key={item.id}
+                className="flex items-center justify-between py-2 border-b border-gray-100 dark:border-gray-800 last:border-0"
+              >
                 <div>
-                  <p className="text-sm font-medium text-gray-900 dark:text-white">{item.product_name}</p>
+                  <p className="text-sm font-medium text-gray-900 dark:text-white">
+                    {item.product_name}
+                  </p>
                   <p className="text-xs text-gray-500 dark:text-gray-400">{item.store_name}</p>
                 </div>
                 <span className="px-2 py-1 text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400 rounded">

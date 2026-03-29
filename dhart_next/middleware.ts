@@ -14,10 +14,7 @@ async function verifyAdminFromMiddleware(request: NextRequest): Promise<NextResp
   const authHeader = request.headers.get('authorization');
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return NextResponse.json(
-      { error: 'Authentication required' },
-      { status: 401 }
-    );
+    return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
   }
 
   const token = authHeader.replace('Bearer ', '');
@@ -75,10 +72,7 @@ async function verifyAdminFromMiddleware(request: NextRequest): Promise<NextResp
 
     return null;
   } catch {
-    return NextResponse.json(
-      { error: 'Authentication service unavailable' },
-      { status: 503 }
-    );
+    return NextResponse.json({ error: 'Authentication service unavailable' }, { status: 503 });
   }
 }
 
@@ -90,7 +84,9 @@ export async function middleware(request: NextRequest) {
   // Proteccion de rutas admin API: verificar rol de administrador
   if (request.nextUrl.pathname.startsWith('/api/admin')) {
     const adminError = await verifyAdminFromMiddleware(request);
-    if (adminError) return adminError;
+    if (adminError) {
+      return adminError;
+    }
   }
 
   // CSRF Protection: Verify origin for state-changing requests
@@ -109,7 +105,7 @@ export async function middleware(request: NextRequest) {
         console.warn(`CSRF: Blocked request from origin ${origin} to ${expectedHost}`);
         return NextResponse.json(
           { error: 'Invalid origin - potential CSRF attack detected' },
-          { status: 403 }
+          { status: 403 },
         );
       }
     }

@@ -2,7 +2,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import * as salesService from '../services/sales_service';
-import { StoreSale } from '../types/admin';
+import { type StoreSale } from '../types/admin';
 
 export function useSales(params?: { store_id?: number; date_from?: string; date_to?: string }) {
   return useQuery({

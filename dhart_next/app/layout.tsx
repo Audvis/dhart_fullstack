@@ -1,34 +1,33 @@
-import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
-import Script from "next/script";
-import "./globals.css";
-import Providers from "./providers";
-import TopNavBar from "@/src/shared/ui/organisms/TopNavBar";
+import type { Metadata } from 'next';
+import { Plus_Jakarta_Sans } from 'next/font/google';
+import Script from 'next/script';
+import './globals.css';
+import Providers from './providers';
+import TopNavBar from '@/src/shared/ui/organisms/TopNavBar';
 
-import BackgroundAnimation from "@/src/shared/ui/atoms/BackgroundAnimation";
+import BackgroundAnimation from '@/src/shared/ui/atoms/BackgroundAnimation';
 
 const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "700", "800"],
-  variable: "--font-display",
-  display: "optional",
+  subsets: ['latin'],
+  weight: ['400', '500', '700', '800'],
+  variable: '--font-display',
+  display: 'optional',
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://dhart1111.com"),
+  metadataBase: new URL('https://dhart1111.com'),
   title: {
-    default: "Dhart 11:11 - Arte que Vistes. Estilo que Inspiras.",
-    template: "%s | Dhart 11:11",
+    default: 'Dhart 11:11 - Arte que Vistes. Estilo que Inspiras.',
+    template: '%s | Dhart 11:11',
   },
-  description:
-    "Explora las ultimas creaciones de Dhart 11:11. Moda, arte y estilo que inspira.",
+  description: 'Explora las ultimas creaciones de Dhart 11:11. Moda, arte y estilo que inspira.',
   openGraph: {
-    siteName: "Dhart 11:11",
-    locale: "es_ES",
-    type: "website",
+    siteName: 'Dhart 11:11',
+    locale: 'es_ES',
+    type: 'website',
   },
   twitter: {
-    card: "summary_large_image",
+    card: 'summary_large_image',
   },
   robots: {
     index: true,
@@ -52,7 +51,9 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className={`${plusJakarta.variable} bg-background-light dark:bg-background-dark font-display text-gray-900 dark:text-gray-100`}>
+      <body
+        className={`${plusJakarta.variable} bg-background-light dark:bg-background-dark font-display text-gray-900 dark:text-gray-100`}
+      >
         {/* Google Analytics 4 */}
         {ga4Id && (
           <>

@@ -2,7 +2,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import * as inventoryService from '../services/inventory_service';
-import { StoreInventory } from '../types/admin';
+import { type StoreInventory } from '../types/admin';
 
 export function useShipments(storeId?: number) {
   return useQuery({
@@ -14,7 +14,8 @@ export function useShipments(storeId?: number) {
 export function useCreateShipment() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: inventoryService.BatchShipmentPayload) => inventoryService.createShipment(data),
+    mutationFn: (data: inventoryService.BatchShipmentPayload) =>
+      inventoryService.createShipment(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-shipments'] });
       queryClient.invalidateQueries({ queryKey: ['admin-inventory'] });
@@ -44,17 +45,6 @@ export function useInventory(storeId?: number, hasStock?: boolean) {
   return useQuery({
     queryKey: ['admin-inventory', storeId, hasStock],
     queryFn: () => inventoryService.getInventory(storeId, hasStock),
-  });
-}
-
-export function useCreateInventoryItem() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (data: Partial<StoreInventory>) => inventoryService.createInventoryItem(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-inventory'] });
-      queryClient.invalidateQueries({ queryKey: ['admin-shipments'] });
-    },
   });
 }
 

@@ -1,9 +1,9 @@
-"use client";
-import { useState } from "react";
-import { useShop } from "../hooks/useShop";
-import { Breadcrumbs } from "@/src/shared/ui/molecules";
-import ShopSidebar from "../components/HomeShop/ShopSidebar";
-import ProductGrid from "../components/HomeShop/ProductGrid";
+'use client';
+import { useState } from 'react';
+import { useShop } from '../hooks/useShop';
+import { Breadcrumbs } from '@/src/shared/ui/molecules';
+import ShopSidebar from '../components/HomeShop/ShopSidebar';
+import ProductGrid from '../components/HomeShop/ProductGrid';
 
 export default function HomeShopScreen() {
   const {
@@ -14,25 +14,14 @@ export default function HomeShopScreen() {
     searchQuery,
     categoriesFilter,
     priceRange,
-    sortBy,
-    sortOrder,
     // Handlers
     handleCategoryChange,
     handleSearchChange,
     handlePriceRangeChange,
-    handleSortChange,
     handleClearFilters,
   } = useShop();
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
-
-  // Compute current sort value for the select
-  const getCurrentSortValue = () => {
-    if (sortBy === 'price' && sortOrder === 'asc') return 'price-low';
-    if (sortBy === 'price' && sortOrder === 'desc') return 'price-high';
-    if (sortBy === 'title' && sortOrder === 'asc') return 'title-asc';
-    return 'newest';
-  };
 
   return (
     <div className="relative flex min-h-screen w-full flex-col">
@@ -51,7 +40,7 @@ export default function HomeShopScreen() {
           <aside
             className={`
               fixed inset-y-0 left-0 z-50 w-80 overflow-y-auto bg-white dark:bg-background-dark p-4 transition-transform duration-300 lg:static lg:z-auto lg:p-0 lg:bg-transparent lg:dark:bg-transparent lg:overflow-visible
-              ${sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0 lg:hidden"}
+              ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0 lg:hidden'}
             `}
           >
             {/* Close button (mobile) */}
@@ -63,7 +52,12 @@ export default function HomeShopScreen() {
                 aria-label="Cerrar filtros"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
                 </svg>
               </button>
             </div>
@@ -82,14 +76,21 @@ export default function HomeShopScreen() {
           <main className="flex-1 min-w-0">
             <section className="space-y-4">
               <div className="flex flex-wrap justify-between gap-3 items-center">
-                <p className="text-4xl font-black leading-tight tracking-[-0.033em]">Nuestra Tienda</p>
+                <p className="text-4xl font-black leading-tight tracking-[-0.033em]">
+                  Nuestra Tienda
+                </p>
                 {/* Toggle sidebar button */}
                 <button
                   onClick={() => setSidebarOpen(!sidebarOpen)}
                   className="inline-flex items-center gap-2 h-10 px-4 rounded-lg text-sm font-medium transition-colors border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 010 2H4a1 1 0 01-1-1zm4 8a1 1 0 011-1h8a1 1 0 010 2H8a1 1 0 01-1-1zm2 8a1 1 0 011-1h4a1 1 0 010 2h-4a1 1 0 01-1-1z" />
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M3 4a1 1 0 011-1h16a1 1 0 010 2H4a1 1 0 01-1-1zm4 8a1 1 0 011-1h8a1 1 0 010 2H8a1 1 0 01-1-1zm2 8a1 1 0 011-1h4a1 1 0 010 2h-4a1 1 0 01-1-1z"
+                    />
                   </svg>
                   <span className="hidden sm:inline">Filtros</span>
                 </button>

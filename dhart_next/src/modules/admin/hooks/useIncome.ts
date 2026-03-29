@@ -2,9 +2,14 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import * as incomeService from '../services/income_service';
-import { Income } from '../types/admin';
+import { type Income } from '../types/admin';
 
-export function useIncomes(params?: { source?: string; date_from?: string; date_to?: string; store_id?: number }) {
+export function useIncomes(params?: {
+  source?: string;
+  date_from?: string;
+  date_to?: string;
+  store_id?: number;
+}) {
   return useQuery({
     queryKey: ['admin-income', params],
     queryFn: () => incomeService.getIncomes(params),
