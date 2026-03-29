@@ -1,37 +1,30 @@
-import { useAuthStore } from '@/src/modules/auth/store/authStore';
-
 export async function fetchAdminApi<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const url = `/api/admin/${endpoint}`;
-  const token = useAuthStore.getState().token;
 
   const response = await fetch(url, {
     ...options,
     headers: {
       'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options.headers,
     },
     cache: 'no-store',
+    credentials: 'include',
   });
 
-  // Si recibimos 401, intentar refrescar el token y reintentar
+  // Si recibimos 401, intentar renovar la sesion y reintentar
   if (response.status === 401) {
     try {
+      const { useAuthStore } = await import('@/src/modules/auth/store/authStore');
       await useAuthStore.getState().refreshToken();
-      const newToken = useAuthStore.getState().token;
-
-      if (!newToken) {
-        throw new Error('Session expired');
-      }
 
       const retryResponse = await fetch(url, {
         ...options,
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${newToken}`,
           ...options.headers,
         },
         cache: 'no-store',
+        credentials: 'include',
       });
 
       if (!retryResponse.ok) {
@@ -43,6 +36,7 @@ export async function fetchAdminApi<T>(endpoint: string, options: RequestInit = 
 
       return retryResponse.json();
     } catch {
+      const { useAuthStore } = await import('@/src/modules/auth/store/authStore');
       useAuthStore.getState().logout();
       throw new Error('Session expired. Please log in again.');
     }

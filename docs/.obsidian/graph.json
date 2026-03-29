@@ -1,0 +1,121 @@
+{
+  "collapse-filter": true,
+  "search": "",
+  "showTags": false,
+  "showAttachments": false,
+  "hideUnresolved": false,
+  "showOrphans": true,
+  "collapse-color-groups": false,
+  "colorGroups": [
+    {
+      "query": "path:02_Frontend/Modulos/Auth",
+      "color": {
+        "a": 1,
+        "rgb": 3899638
+      }
+    },
+    {
+      "query": "path:02_Frontend/Modulos/Shop",
+      "color": {
+        "a": 1,
+        "rgb": 2450411
+      }
+    },
+    {
+      "query": "path:02_Frontend/Modulos/Content",
+      "color": {
+        "a": 1,
+        "rgb": 959977
+      }
+    },
+    {
+      "query": "path:02_Frontend/Modulos/Economy-Rewards",
+      "color": {
+        "a": 1,
+        "rgb": 165063
+      }
+    },
+    {
+      "query": "path:02_Frontend/Modulos/Games-Readings",
+      "color": {
+        "a": 1,
+        "rgb": 6596850
+      }
+    },
+    {
+      "query": "path:02_Frontend/Modulos/Admin",
+      "color": {
+        "a": 1,
+        "rgb": 5026790
+      }
+    },
+    {
+      "query": "path:02_Frontend",
+      "color": {
+        "a": 1,
+        "rgb": 9684189
+      }
+    },
+    {
+      "query": "path:03_Backend/Modulos/Economy",
+      "color": {
+        "a": 1,
+        "rgb": 12678910
+      }
+    },
+    {
+      "query": "path:03_Backend/Modulos/Games",
+      "color": {
+        "a": 1,
+        "rgb": 11621119
+      }
+    },
+    {
+      "query": "path:03_Backend/Modulos/Readings",
+      "color": {
+        "a": 1,
+        "rgb": 6031535
+      }
+    },
+    {
+      "query": "path:03_Backend/Modulos/Admin",
+      "color": {
+        "a": 1,
+        "rgb": 10648319
+      }
+    },
+    {
+      "query": "path:03_Backend/Modulos/Shared",
+      "color": {
+        "a": 1,
+        "rgb": 8858615
+      }
+    },
+    {
+      "query": "path:03_Backend",
+      "color": {
+        "a": 1,
+        "rgb": 7475688
+      }
+    },
+    {
+      "query": "path:01_Arquitectura",
+      "color": {
+        "a": 1,
+        "rgb": 2609962
+      }
+    }
+  ],
+  "collapse-display": true,
+  "showArrow": true,
+  "textFadeMultiplier": -1,
+  "nodeSizeMultiplier": 1.2,
+  "lineSizeMultiplier": 1,
+  "collapse-forces": true,
+  "centerStrength": 0.5,
+  "repelStrength": 10,
+  "linkStrength": 1,
+  "linkDistance": 250,
+  "scale": 0.3628873693012104,
+  "close": false
+}

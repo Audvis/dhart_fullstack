@@ -1,0 +1,19 @@
+/* Frontend - Tonalidades de Azul / Indigo */
+.nav-folder-title[data-path="02_Frontend"], .nav-file-title[data-path^="02_Frontend/"] { color: #60a5fa !important; }
+.nav-folder-title[data-path="02_Frontend/Modulos/Auth"], .nav-file-title[data-path^="02_Frontend/Modulos/Auth"] { color: #3b82f6 !important; }
+.nav-folder-title[data-path="02_Frontend/Modulos/Shop"], .nav-file-title[data-path^="02_Frontend/Modulos/Shop"] { color: #2563eb !important; }
+.nav-folder-title[data-path="02_Frontend/Modulos/Content"], .nav-file-title[data-path^="02_Frontend/Modulos/Content"] { color: #0ea5e9 !important; }
+.nav-folder-title[data-path="02_Frontend/Modulos/Economy-Rewards"], .nav-file-title[data-path^="02_Frontend/Modulos/Economy-Rewards"] { color: #0284c7 !important; }
+.nav-folder-title[data-path="02_Frontend/Modulos/Games-Readings"], .nav-file-title[data-path^="02_Frontend/Modulos/Games-Readings"] { color: #6366f1 !important; }
+.nav-folder-title[data-path="02_Frontend/Modulos/Admin"], .nav-file-title[data-path^="02_Frontend/Modulos/Admin"] { color: #4f46e5 !important; }
+
+/* Backend - Tonalidades de Verde / Esmeralda */
+.nav-folder-title[data-path="03_Backend"], .nav-file-title[data-path^="03_Backend/"] { color: #34d399 !important; }
+.nav-folder-title[data-path="03_Backend/Modulos/Economy"], .nav-file-title[data-path^="03_Backend/Modulos/Economy"] { color: #10b981 !important; }
+.nav-folder-title[data-path="03_Backend/Modulos/Games"], .nav-file-title[data-path^="03_Backend/Modulos/Games"] { color: #059669 !important; }
+.nav-folder-title[data-path="03_Backend/Modulos/Readings"], .nav-file-title[data-path^="03_Backend/Modulos/Readings"] { color: #84cc16 !important; }
+.nav-folder-title[data-path="03_Backend/Modulos/Admin"], .nav-file-title[data-path^="03_Backend/Modulos/Admin"] { color: #65a30d !important; }
+.nav-folder-title[data-path="03_Backend/Modulos/Shared"], .nav-file-title[data-path^="03_Backend/Modulos/Shared"] { color: #14b8a6 !important; }
+
+/* Arquitectura/DevOps - Tonalidades de Naranja / Ambar */
+.nav-folder-title[data-path="01_Arquitectura"], .nav-file-title[data-path^="01_Arquitectura/"] { color: #f59e0b !important; }

@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server';
+import { getAccessTokenFromRequest } from '@/src/lib/auth';
 import { verifyAccessToken } from '@/src/lib/jwt';
 
 /**
@@ -7,13 +8,10 @@ import { verifyAccessToken } from '@/src/lib/jwt';
  */
 export async function GET(request: NextRequest) {
   try {
-    const authHeader = request.headers.get('authorization');
-
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return NextResponse.json({ error: 'Authorization header required' }, { status: 401 });
+    const token = getAccessTokenFromRequest(request);
+    if (!token) {
+      return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
     }
-
-    const token = authHeader.slice(7);
     const payload = await verifyAccessToken(token);
 
     return NextResponse.json({

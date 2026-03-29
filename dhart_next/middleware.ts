@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { getAccessTokenFromRequest } from '@/src/lib/auth';
 import { verifyAccessToken } from '@/src/lib/jwt';
 
 const WORDPRESS_URL = process.env.NEXT_PUBLIC_WORDPRESS_URL || '';
@@ -11,13 +12,10 @@ const WORDPRESS_URL = process.env.NEXT_PUBLIC_WORDPRESS_URL || '';
  * Retorna NextResponse con error si no es admin, o null si es valido.
  */
 async function verifyAdminFromMiddleware(request: NextRequest): Promise<NextResponse | null> {
-  const authHeader = request.headers.get('authorization');
-
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+  const token = getAccessTokenFromRequest(request);
+  if (!token) {
     return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
   }
-
-  const token = authHeader.replace('Bearer ', '');
 
   // Dual-mode: detectar JWT vs Base64 legacy
   if (token.startsWith('eyJ')) {

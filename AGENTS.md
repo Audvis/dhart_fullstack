@@ -104,6 +104,12 @@ Evitar prompts como estos:
 4. Verificar con el comando mas directo disponible
 5. Resumir resultado en pocas lineas
 
+## Agentes
+
+Los agentes disponibles están documentados en la carpeta `agents/`:
+
+- **[docs_sync.md](agents/docs_sync.md)** — Sincronización de documentación desde cambios en el código
+
 ## Referencias del repo
 
 - Guia mas detallada para Claude: `CLAUDE.md`
