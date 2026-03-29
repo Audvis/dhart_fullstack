@@ -6,38 +6,16 @@ import {
 } from '../types/auth';
 import logger from '@/src/lib/logger';
 
-interface WPLoginResponse {
-  id: number;
-  username: string;
-  email: string;
-  first_name: string;
-  last_name: string;
-  display_name: string;
-  roles: string[];
-  avatar: string;
-}
-
-function transformLoginResponse(wpUser: WPLoginResponse): User {
-  return {
-    id: wpUser.id,
-    username: wpUser.username,
-    email: wpUser.email,
-    firstName: wpUser.first_name,
-    lastName: wpUser.last_name,
-    displayName: wpUser.display_name,
-    avatar: wpUser.avatar,
-    roles: wpUser.roles,
-  };
-}
-
 /**
- * Login with WordPress via custom endpoint
+ * Login via JWT endpoint.
+ * El backend retorna { accessToken, user } y setea un httpOnly cookie con el refresh token.
  */
 export async function login(credentials: LoginCredentials): Promise<AuthResponse> {
   try {
     const response = await fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
       body: JSON.stringify({
         username: credentials.username,
         password: credentials.password,
@@ -49,13 +27,8 @@ export async function login(credentials: LoginCredentials): Promise<AuthResponse
       throw new Error(errorData.error || 'Invalid username or password');
     }
 
-    const wpUser: WPLoginResponse = await response.json();
-    const user = transformLoginResponse(wpUser);
-
-    // Store base64 credentials as token for session validation
-    const token = btoa(`${credentials.username}:${credentials.password}`);
-
-    return { token, user };
+    const data = await response.json();
+    return { token: data.accessToken, user: data.user };
   } catch (error) {
     logger.error('Login error:', error);
     throw error instanceof Error ? error : new Error('Login failed');
@@ -96,26 +69,22 @@ export async function register(credentials: RegisterCredentials): Promise<AuthRe
 }
 
 /**
- * Get current user information by validating stored credentials
+ * Obtener informacion del usuario actual verificando el access token
  */
 export async function getCurrentUser(token: string): Promise<User> {
   try {
-    const decoded = atob(token);
-    const [username, ...passwordParts] = decoded.split(':');
-    const password = passwordParts.join(':');
-
     const response = await fetch('/api/auth/me', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password }),
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
     });
 
     if (!response.ok) {
       throw new Error('Failed to fetch user information');
     }
 
-    const wpUser: WPLoginResponse = await response.json();
-    return transformLoginResponse(wpUser);
+    return await response.json();
   } catch (error) {
     logger.error('Get current user error:', error);
     throw error instanceof Error ? error : new Error('Failed to get user information');
@@ -163,22 +132,42 @@ export async function updateUserProfile(
 }
 
 /**
- * Verify if token (stored credentials) is still valid
+ * Verificar si el access token sigue siendo valido
  */
 export async function verifyToken(token: string): Promise<boolean> {
   try {
-    const decoded = atob(token);
-    const [username, ...passwordParts] = decoded.split(':');
-    const password = passwordParts.join(':');
-
     const response = await fetch('/api/auth/me', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password }),
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
     });
 
     return response.ok;
   } catch {
     return false;
   }
+}
+
+/**
+ * Refrescar el access token usando el httpOnly refresh cookie
+ */
+export async function refreshAccessToken(): Promise<{ token: string; user: User }> {
+  const response = await fetch('/api/auth/refresh', {
+    method: 'POST',
+    credentials: 'include',
+  });
+  if (!response.ok) throw new Error('Refresh failed');
+  const data = await response.json();
+  return { token: data.accessToken, user: data.user };
+}
+
+/**
+ * Cerrar sesion y limpiar el httpOnly refresh cookie
+ */
+export async function logoutService(): Promise<void> {
+  await fetch('/api/auth/logout', {
+    method: 'POST',
+    credentials: 'include',
+  });
 }

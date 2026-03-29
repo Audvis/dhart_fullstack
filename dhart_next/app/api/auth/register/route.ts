@@ -1,11 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { buildWooCommerceUrl, getWooCommerceAuthHeaders } from '@/src/lib/woocommerce';
+import { rateLimit } from '@/src/lib/rate-limit';
 
 /**
  * POST /api/auth/register
  * Create a new customer in WooCommerce (server-side proxy with auth)
  */
 export async function POST(request: NextRequest) {
+  // Rate limit: 3 intentos por IP cada hora
+  const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+  const { success } = rateLimit(`register:${ip}`, 3, 60 * 60 * 1000);
+  if (!success) {
+    return NextResponse.json({ error: 'Too many attempts. Try again later.' }, { status: 429 });
+  }
+
   try {
     const body = await request.json();
 

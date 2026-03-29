@@ -1,12 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { signAccessToken, signRefreshToken } from '@/src/lib/jwt';
+import { rateLimit } from '@/src/lib/rate-limit';
 
 const WORDPRESS_URL = process.env.NEXT_PUBLIC_WORDPRESS_URL || '';
 
 /**
  * POST /api/auth/login
- * Validate credentials via custom WordPress endpoint
+ * Valida credenciales contra WordPress y retorna JWT access + refresh tokens
  */
 export async function POST(request: NextRequest) {
+  // Rate limit: 5 intentos por IP cada 15 minutos
+  const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+  const { success } = rateLimit(`login:${ip}`, 5, 15 * 60 * 1000);
+  if (!success) {
+    return NextResponse.json({ error: 'Too many attempts. Try again later.' }, { status: 429 });
+  }
+
   try {
     const { username, password } = await request.json();
 
@@ -17,21 +26,46 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const response = await fetch(`${WORDPRESS_URL}/wp-json/custom/v1/login`, {
+    // Validar credenciales contra WordPress
+    const wpResponse = await fetch(`${WORDPRESS_URL}/wp-json/custom/v1/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, password }),
     });
 
-    if (!response.ok) {
+    if (!wpResponse.ok) {
       return NextResponse.json(
         { error: 'Invalid credentials' },
         { status: 401 }
       );
     }
 
-    const user = await response.json();
-    return NextResponse.json(user);
+    const user = await wpResponse.json();
+
+    // Generar JWT tokens
+    const tokenPayload = {
+      userId: user.id,
+      username: user.username,
+      email: user.email,
+      roles: user.roles || [],
+    };
+
+    const [accessToken, refreshToken] = await Promise.all([
+      signAccessToken(tokenPayload),
+      signRefreshToken(tokenPayload),
+    ]);
+
+    // Retornar access token en body y refresh token como httpOnly cookie
+    const response = NextResponse.json({ accessToken, user });
+    response.cookies.set('dhart_refresh_token', refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      path: '/api/auth',
+      maxAge: parseInt(process.env.JWT_REFRESH_TTL || '604800', 10),
+    });
+
+    return response;
   } catch (error) {
     console.error('Login error:', error);
     return NextResponse.json(

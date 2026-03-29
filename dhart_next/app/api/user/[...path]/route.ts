@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { verifyAccessToken } from '@/src/lib/jwt';
 
 const FLASK_API_URL = process.env.FLASK_API_URL || 'http://localhost:5000';
 const FLASK_API_KEY = process.env.FLASK_API_KEY || '';
@@ -11,7 +12,9 @@ function validatePath(segments: string[]): boolean {
 const MAX_BODY_SIZE = 1 * 1024 * 1024; // 1MB
 
 /**
- * Extrae wp_user_id del Bearer token validando contra WordPress.
+ * Extrae wp_user_id del Bearer token. Soporta dual-mode:
+ * - JWT (tokens que empiezan con "eyJ") -> verifica localmente, extrae sub como userId
+ * - Base64 legacy (username:password) -> valida contra WordPress
  */
 async function getUserIdFromToken(request: NextRequest): Promise<{ userId: number } | { error: string; status: number }> {
   const authHeader = request.headers.get('authorization');
@@ -20,6 +23,20 @@ async function getUserIdFromToken(request: NextRequest): Promise<{ userId: numbe
   }
 
   const token = authHeader.replace('Bearer ', '');
+
+  // Dual-mode: detectar JWT vs Base64 legacy
+  if (token.startsWith('eyJ')) {
+    try {
+      const payload = await verifyAccessToken(token);
+      const userId = parseInt(payload.sub, 10);
+      if (isNaN(userId)) return { error: 'Invalid token payload', status: 401 };
+      return { userId };
+    } catch {
+      return { error: 'Invalid or expired token', status: 401 };
+    }
+  }
+
+  // Legacy Base64 path: validar contra WordPress
   let username: string;
   let password: string;
 

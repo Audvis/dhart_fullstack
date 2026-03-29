@@ -16,6 +16,8 @@ interface AuthStore {
   logout: () => void;
   clearError: () => void;
   refreshUser: () => Promise<void>;
+  refreshToken: () => Promise<void>;
+  initialize: () => Promise<void>;
   updateProfile: (data: Partial<User>) => Promise<void>;
 }
 
@@ -73,6 +75,8 @@ export const useAuthStore = create<AuthStore>()(
       },
 
       logout: () => {
+        // Limpiar el httpOnly cookie del backend
+        authService.logoutService().catch(() => {});
         set({
           user: null,
           token: null,
@@ -96,10 +100,33 @@ export const useAuthStore = create<AuthStore>()(
             user,
             isLoading: false,
           });
-        } catch (error) {
-          // If refresh fails, token might be invalid, logout user
+        } catch {
+          // Si falla, el token puede ser invalido, hacer logout
           get().logout();
           set({ isLoading: false });
+        }
+      },
+
+      refreshToken: async () => {
+        try {
+          const { token, user } = await authService.refreshAccessToken();
+          set({
+            token,
+            user,
+            isAuthenticated: true,
+          });
+        } catch {
+          // Si el refresh falla, la sesion expiro
+          get().logout();
+        }
+      },
+
+      initialize: async () => {
+        const { isAuthenticated, token } = get();
+        // Si el estado persistido dice autenticado pero no hay token en memoria
+        // (sucede tras recargar la pagina porque token no se persiste)
+        if (isAuthenticated && !token) {
+          await get().refreshToken();
         }
       },
 
@@ -129,10 +156,9 @@ export const useAuthStore = create<AuthStore>()(
     }),
     {
       name: 'dhart-auth-storage',
-      // Only persist user, token, and isAuthenticated
+      // Solo persistir user e isAuthenticated (token se mantiene solo en memoria)
       partialize: (state) => ({
         user: state.user,
-        token: state.token,
         isAuthenticated: state.isAuthenticated,
       }),
     }

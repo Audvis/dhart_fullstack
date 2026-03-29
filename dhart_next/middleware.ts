@@ -1,10 +1,13 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { verifyAccessToken } from '@/src/lib/jwt';
 
 const WORDPRESS_URL = process.env.NEXT_PUBLIC_WORDPRESS_URL || '';
 
 /**
- * Verifica credenciales de admin contra WordPress.
+ * Verifica credenciales de admin. Soporta dual-mode:
+ * - JWT (tokens que empiezan con "eyJ") -> verifica localmente via jose
+ * - Base64 legacy (username:password) -> valida contra WordPress
  * Retorna NextResponse con error si no es admin, o null si es valido.
  */
 async function verifyAdminFromMiddleware(request: NextRequest): Promise<NextResponse | null> {
@@ -19,6 +22,24 @@ async function verifyAdminFromMiddleware(request: NextRequest): Promise<NextResp
 
   const token = authHeader.replace('Bearer ', '');
 
+  // Dual-mode: detectar JWT vs Base64 legacy
+  if (token.startsWith('eyJ')) {
+    // JWT path: verificar localmente
+    try {
+      const payload = await verifyAccessToken(token);
+      const roles: string[] = payload.roles || [];
+
+      if (!roles.includes('administrator')) {
+        return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
+      }
+
+      return null;
+    } catch {
+      return NextResponse.json({ error: 'Invalid or expired token' }, { status: 401 });
+    }
+  }
+
+  // Legacy Base64 path: validar contra WordPress
   let username: string;
   let password: string;
 

@@ -16,7 +16,12 @@
       "Bash(xargs grep:*)",
       "Bash(ls \"C:\\\\Users\\\\USER\\\\Documents\\\\dasarrollo_software\\\\dhart_fullstack\\\\dhart_next/.env\"*)",
       "Bash(ls \"C:\\\\Users\\\\USER\\\\Documents\\\\dasarrollo_software\\\\dhart_fullstack\\\\dhart_next/.env.example\"*)",
-      "Bash(ls \"C:\\\\Users\\\\USER\\\\Documents\\\\dasarrollo_software\\\\dhart_fullstack\\\\dhart_back/.env\"*)"
+      "Bash(ls \"C:\\\\Users\\\\USER\\\\Documents\\\\dasarrollo_software\\\\dhart_fullstack\\\\dhart_back/.env\"*)",
+      "Bash(git checkout:*)",
+      "Bash(git pull:*)",
+      "Bash(git stash:*)",
+      "Bash(npm install:*)",
+      "Bash(npx next:*)"
     ]
   }
 }
