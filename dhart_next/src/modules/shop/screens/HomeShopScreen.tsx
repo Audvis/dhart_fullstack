@@ -21,6 +21,7 @@ export default function HomeShopScreen() {
     handleSearchChange,
     handlePriceRangeChange,
     handleSortChange,
+    handleClearFilters,
   } = useShop();
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -68,12 +69,13 @@ export default function HomeShopScreen() {
             </div>
             <ShopSidebar
               categories={categories}
+              categoriesFilter={categoriesFilter}
               handleCategoryChange={handleCategoryChange}
               handleSearchChange={handleSearchChange}
               handlePriceRangeChange={handlePriceRangeChange}
               searchQuery={searchQuery}
               priceRange={priceRange}
-              onApply={() => setSidebarOpen(false)}
+              onClearFilters={handleClearFilters}
             />
           </aside>
 

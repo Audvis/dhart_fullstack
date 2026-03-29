@@ -13,6 +13,14 @@ export async function GET(
   try {
     const slug = params.slug;
 
+    // Validate slug format
+    if (!/^[a-zA-Z0-9-]+$/.test(slug)) {
+      return NextResponse.json(
+        { error: 'Invalid slug format' },
+        { status: 400 }
+      );
+    }
+
     // Fetch post from WordPress by slug
     const posts = await fetchWordPress<WordPressPost[]>(
       'posts',
@@ -27,10 +35,7 @@ export async function GET(
 
     if (!posts || posts.length === 0) {
       return NextResponse.json(
-        {
-          error: 'Post not found',
-          message: `No post found with slug: ${slug}`,
-        },
+        { error: 'Post not found' },
         { status: 404 }
       );
     }
@@ -39,10 +44,7 @@ export async function GET(
   } catch (error) {
     console.error(`Error fetching post ${params.slug}:`, error);
     return NextResponse.json(
-      {
-        error: 'Failed to fetch post',
-        message: error instanceof Error ? error.message : 'Unknown error',
-      },
+      { error: 'Failed to fetch post' },
       { status: 500 }
     );
   }

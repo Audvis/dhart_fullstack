@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { buildWooCommerceUrl } from '@/src/lib/woocommerce';
+import { buildWooCommerceUrl, getWooCommerceAuthHeaders } from '@/src/lib/woocommerce';
 
 /**
  * PUT /api/auth/profile
@@ -20,7 +20,7 @@ export async function PUT(request: NextRequest) {
 
     const response = await fetch(url, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getWooCommerceAuthHeaders(),
       body: JSON.stringify({
         first_name: data.firstName,
         last_name: data.lastName,
@@ -29,9 +29,8 @@ export async function PUT(request: NextRequest) {
     });
 
     if (!response.ok) {
-      const errorData = await response.json().catch(() => ({ message: 'Update failed' }));
       return NextResponse.json(
-        { error: errorData.message || 'Failed to update profile' },
+        { error: 'Failed to update profile' },
         { status: response.status }
       );
     }

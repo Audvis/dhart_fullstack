@@ -4,7 +4,7 @@ import { useState, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { WordPressPost } from "@/src/types/wordpress";
-import { stripHTML } from "@/src/lib/security/sanitize";
+import { stripHTML, stripHTMLTags } from "@/src/lib/security/sanitize";
 import { Badge, Button } from "@/src/shared/ui/atoms";
 import { EmptyState } from "@/src/shared/ui/molecules";
 import BlogPostCard from "./BlogPostCard";
@@ -126,12 +126,9 @@ export default function BlogPageContent({ posts }: BlogPageContentProps) {
                 </span>
               </div>
               <Link href={`/blog/${featuredPost.slug}`}>
-                <h2
-                  className="text-3xl font-black mb-4 hover:text-primary transition-colors"
-                  dangerouslySetInnerHTML={{
-                    __html: featuredPost.title.rendered,
-                  }}
-                />
+                <h2 className="text-3xl font-black mb-4 hover:text-primary transition-colors">
+                  {stripHTMLTags(featuredPost.title.rendered)}
+                </h2>
               </Link>
               <p className="text-gray-600 dark:text-gray-400 mb-6 leading-relaxed line-clamp-3">
                 {stripHTML(featuredPost.excerpt.rendered)}

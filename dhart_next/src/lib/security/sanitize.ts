@@ -101,3 +101,20 @@ export function stripHTML(dirty: string): string {
     KEEP_CONTENT: true,
   });
 }
+
+/**
+ * Strip all HTML tags and decode HTML entities for safe plain-text rendering.
+ * Use this for titles and other fields that should never contain HTML markup.
+ */
+export function stripHTMLTags(html: string): string {
+  if (!html) return '';
+
+  return html
+    .replace(/<[^>]*>/g, '')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#039;/g, "'")
+    .replace(/&nbsp;/g, ' ');
+}

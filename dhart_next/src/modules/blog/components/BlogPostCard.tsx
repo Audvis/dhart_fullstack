@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { WordPressPost } from '@/src/types/wordpress';
-import { stripHTML } from '@/src/lib/security/sanitize';
+import { stripHTML, stripHTMLTags } from '@/src/lib/security/sanitize';
 import { Badge } from '@/src/shared/ui/atoms';
 import {
   getFeaturedImageUrl,
@@ -55,10 +55,9 @@ export default function BlogPostCard({ post }: BlogPostCardProps) {
           <span className="text-xs text-gray-600 dark:text-gray-400">{date}</span>
         </div>
         <Link href={`/blog/${post.slug}`}>
-          <h3
-            className="text-xl font-bold mb-3 group-hover:text-primary transition-colors line-clamp-2"
-            dangerouslySetInnerHTML={{ __html: post.title.rendered }}
-          />
+          <h3 className="text-xl font-bold mb-3 group-hover:text-primary transition-colors line-clamp-2">
+            {stripHTMLTags(post.title.rendered)}
+          </h3>
         </Link>
         <p className="text-gray-600 dark:text-gray-400 text-sm mb-4 line-clamp-3 leading-relaxed">
           {excerpt}

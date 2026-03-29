@@ -33,6 +33,11 @@ def create_store():
     if not data or not data.get('name'):
         return jsonify({'error': 'Name is required'}), 400
 
+    # Validar longitud de campos de texto
+    for field in ('name', 'address', 'city', 'phone'):
+        if data.get(field) and len(str(data[field])) > 255:
+            return jsonify({'error': f'{field} must be 255 characters or less'}), 400
+
     store = Store(
         name=data['name'],
         address=data.get('address'),
@@ -50,6 +55,11 @@ def create_store():
 def update_store(store_id):
     store = Store.query.get_or_404(store_id)
     data = request.get_json()
+
+    # Validar longitud de campos de texto
+    for field in ('name', 'address', 'city', 'phone'):
+        if field in data and data[field] and len(str(data[field])) > 255:
+            return jsonify({'error': f'{field} must be 255 characters or less'}), 400
 
     if 'name' in data:
         store.name = data['name']

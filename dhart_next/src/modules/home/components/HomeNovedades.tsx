@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { WooCommerceProduct } from '@/src/types/woocommerce';
-import { getProductsServices } from '@/src/modules/shop/services/products_services';
+import { getRandomProducts } from '@/src/modules/shop/services/products_services';
 import ProductCard from '@/src/modules/shop/components/HomeShop/ProductCard';
 
 export default function HomeNovedades() {
@@ -11,7 +11,7 @@ export default function HomeNovedades() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getProductsServices({ per_page: 4, orderby: 'date', order: 'desc' })
+    getRandomProducts()
       .then(setProducts)
       .catch(() => {})
       .finally(() => setLoading(false));

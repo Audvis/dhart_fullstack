@@ -27,6 +27,7 @@ def get_sales_by_store():
 @require_api_key
 def get_monthly_trend():
     months = request.args.get('months', 6, type=int)
+    months = max(1, min(months, 24))
     result = DashboardService.get_monthly_trend(months)
     return jsonify(result)
 
@@ -35,5 +36,6 @@ def get_monthly_trend():
 @require_api_key
 def get_inventory_status():
     low_stock_threshold = request.args.get('threshold', 5, type=int)
+    low_stock_threshold = max(1, min(low_stock_threshold, 100))
     result = DashboardService.get_inventory_status(low_stock_threshold)
     return jsonify(result)

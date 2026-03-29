@@ -8,7 +8,17 @@ const CONSUMER_KEY = process.env.WOOCOMMERCE_CONSUMER_KEY || '';
 const CONSUMER_SECRET = process.env.WOOCOMMERCE_CONSUMER_SECRET || '';
 
 /**
- * Build WooCommerce API URL with authentication
+ * Returns WooCommerce Basic Auth headers for direct fetch calls
+ */
+export function getWooCommerceAuthHeaders(): Record<string, string> {
+  return {
+    'Authorization': `Basic ${Buffer.from(`${CONSUMER_KEY}:${CONSUMER_SECRET}`).toString('base64')}`,
+    'Content-Type': 'application/json',
+  };
+}
+
+/**
+ * Build WooCommerce API URL (credentials sent via Basic Auth header, not query params)
  */
 export function buildWooCommerceUrl(
   endpoint: string,
@@ -20,20 +30,17 @@ export function buildWooCommerceUrl(
   // Build base URL
   const baseUrl = `${WOOCOMMERCE_URL}/wp-json/wc/v3/${cleanEndpoint}`;
 
-  // Add authentication credentials
-  const urlParams = new URLSearchParams({
-    consumer_key: CONSUMER_KEY,
-    consumer_secret: CONSUMER_SECRET,
-  });
+  // Add parameters (no credentials)
+  const urlParams = new URLSearchParams();
 
-  // Add additional parameters
   Object.entries(params).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== '') {
       urlParams.append(key, String(value));
     }
   });
 
-  return `${baseUrl}?${urlParams.toString()}`;
+  const queryString = urlParams.toString();
+  return queryString ? `${baseUrl}?${queryString}` : baseUrl;
 }
 
 /**
@@ -49,6 +56,7 @@ export async function fetchWooCommerce<T>(
   const response = await fetch(url, {
     ...options,
     headers: {
+      'Authorization': `Basic ${Buffer.from(`${CONSUMER_KEY}:${CONSUMER_SECRET}`).toString('base64')}`,
       'Content-Type': 'application/json',
       ...options.headers,
     },

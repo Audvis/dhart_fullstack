@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { fetchWooCommerce, buildWooCommerceUrl } from '@/src/lib/woocommerce';
+import { fetchWooCommerce, buildWooCommerceUrl, getWooCommerceAuthHeaders } from '@/src/lib/woocommerce';
 import { WooCommerceOrder, WooCommerceCreateOrderPayload } from '@/src/types/woocommerce';
 import { validateInteger } from '@/src/lib/security/validation';
 
@@ -26,12 +26,32 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Build the WooCommerce URL for POST (no query params except auth)
+    // Validate billing email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(body.billing.email)) {
+      return NextResponse.json(
+        { error: 'Invalid billing email format' },
+        { status: 400 }
+      );
+    }
+
+    // Validate line_items have positive quantities
+    const invalidItems = body.line_items.some(
+      (item: { quantity?: number }) => !item.quantity || item.quantity <= 0 || !Number.isInteger(item.quantity)
+    );
+    if (invalidItems) {
+      return NextResponse.json(
+        { error: 'All line items must have a positive integer quantity' },
+        { status: 400 }
+      );
+    }
+
+    // Build the WooCommerce URL for POST
     const url = buildWooCommerceUrl('orders');
 
     const response = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getWooCommerceAuthHeaders(),
       body: JSON.stringify(body),
     });
 
@@ -39,7 +59,7 @@ export async function POST(request: NextRequest) {
       const errorText = await response.text();
       console.error('WooCommerce order creation failed:', errorText);
       return NextResponse.json(
-        { error: 'Failed to create order', details: errorText },
+        { error: 'Failed to create order' },
         { status: response.status }
       );
     }
@@ -49,10 +69,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Error creating order:', error);
     return NextResponse.json(
-      {
-        error: 'Failed to create order',
-        message: error instanceof Error ? error.message : 'Unknown error',
-      },
+      { error: 'Failed to create order' },
       { status: 500 }
     );
   }
@@ -87,10 +104,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error('Error fetching orders:', error);
     return NextResponse.json(
-      {
-        error: 'Failed to fetch orders',
-        message: error instanceof Error ? error.message : 'Unknown error',
-      },
+      { error: 'Failed to fetch orders' },
       { status: 500 }
     );
   }

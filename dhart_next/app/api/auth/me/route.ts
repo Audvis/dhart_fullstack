@@ -1,42 +1,35 @@
 import { NextRequest, NextResponse } from 'next/server';
-
-const WORDPRESS_URL = process.env.NEXT_PUBLIC_WORDPRESS_URL || '';
+import { verifyAccessToken } from '@/src/lib/jwt';
 
 /**
- * POST /api/auth/me
- * Validate stored credentials and return current user data
+ * GET /api/auth/me
+ * Retorna los datos del usuario actual a partir del access token JWT
  */
-export async function POST(request: NextRequest) {
+export async function GET(request: NextRequest) {
   try {
-    const { username, password } = await request.json();
+    const authHeader = request.headers.get('authorization');
 
-    if (!username || !password) {
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
       return NextResponse.json(
-        { error: 'Credentials required' },
-        { status: 400 }
-      );
-    }
-
-    const response = await fetch(`${WORDPRESS_URL}/wp-json/custom/v1/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password }),
-    });
-
-    if (!response.ok) {
-      return NextResponse.json(
-        { error: 'Invalid or expired credentials' },
+        { error: 'Authorization header required' },
         { status: 401 }
       );
     }
 
-    const user = await response.json();
-    return NextResponse.json(user);
+    const token = authHeader.slice(7);
+    const payload = await verifyAccessToken(token);
+
+    return NextResponse.json({
+      id: parseInt(payload.sub, 10),
+      username: payload.username,
+      email: payload.email,
+      roles: payload.roles,
+    });
   } catch (error) {
-    console.error('Validate credentials error:', error);
+    console.error('Auth me error:', error);
     return NextResponse.json(
-      { error: 'Validation failed' },
-      { status: 500 }
+      { error: 'Invalid or expired token' },
+      { status: 401 }
     );
   }
 }
