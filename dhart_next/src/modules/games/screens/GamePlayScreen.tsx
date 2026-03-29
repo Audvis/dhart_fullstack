@@ -54,7 +54,7 @@ export default function GamePlayScreen({ slug }: GamePlayScreenProps) {
     return completed;
   }, [history, game]);
 
-  const handleStart = async (level: MemoryLevel) => {
+  const handleStart = async (level: GameLevel) => {
     if (!game) return;
     if (completedLevels.has(level.level)) {
       toast.error('Ya completaste este nivel');
