@@ -2,14 +2,15 @@
 
 import { useState, FormEvent } from 'react';
 import { useAuthStore } from '../store/authStore';
+import { useRedirectIfAuthenticated } from '../hooks/useAuth';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { Button, FormField } from '@/src/shared/ui/atoms';
 
 export default function LoginForm() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const { login, isLoading, error, clearError } = useAuthStore();
+  const { isLoading: authLoading } = useRedirectIfAuthenticated();
   const router = useRouter();
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -24,6 +25,14 @@ export default function LoginForm() {
       console.error('Login failed:', error);
     }
   };
+
+  if (authLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[240px]">
+        <div className="text-gray-600 dark:text-gray-400">Cargando...</div>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full max-w-md mx-auto">

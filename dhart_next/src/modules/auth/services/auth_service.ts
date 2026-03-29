@@ -157,7 +157,11 @@ export async function refreshAccessToken(): Promise<{ token: string; user: User 
     method: 'POST',
     credentials: 'include',
   });
-  if (!response.ok) throw new Error('Refresh failed');
+  if (!response.ok) {
+    const err = new Error('Refresh failed') as Error & { status: number };
+    err.status = response.status;
+    throw err;
+  }
   const data = await response.json();
   return { token: data.accessToken, user: data.user };
 }

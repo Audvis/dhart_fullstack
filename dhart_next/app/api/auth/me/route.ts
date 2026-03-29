@@ -23,6 +23,8 @@ export async function GET(request: NextRequest) {
       id: parseInt(payload.sub, 10),
       username: payload.username,
       email: payload.email,
+      firstName: payload.firstName,
+      lastName: payload.lastName,
       roles: payload.roles,
     });
   } catch (error) {

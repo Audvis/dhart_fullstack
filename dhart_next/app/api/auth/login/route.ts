@@ -40,14 +40,28 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const user = await wpResponse.json();
+    const wpUser = await wpResponse.json();
+
+    // Mapear campos de WordPress (snake_case) al formato de la app (camelCase)
+    const user = {
+      id: wpUser.id,
+      username: wpUser.username,
+      email: wpUser.email,
+      firstName: wpUser.first_name || '',
+      lastName: wpUser.last_name || '',
+      displayName: wpUser.display_name || wpUser.name || '',
+      avatar: wpUser.avatar_url || '',
+      roles: wpUser.roles || [],
+    };
 
     // Generar JWT tokens
     const tokenPayload = {
       userId: user.id,
       username: user.username,
       email: user.email,
-      roles: user.roles || [],
+      firstName: user.firstName,
+      lastName: user.lastName,
+      roles: user.roles,
     };
 
     const [accessToken, refreshToken] = await Promise.all([

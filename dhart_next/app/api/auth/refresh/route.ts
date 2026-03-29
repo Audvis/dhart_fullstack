@@ -24,10 +24,21 @@ export async function POST(request: NextRequest) {
       userId: parseInt(payload.sub, 10),
       username: payload.username,
       email: payload.email,
+      firstName: payload.firstName,
+      lastName: payload.lastName,
       roles: payload.roles,
     });
 
-    return NextResponse.json({ accessToken });
+    const user = {
+      id: parseInt(payload.sub, 10),
+      username: payload.username,
+      email: payload.email,
+      firstName: payload.firstName,
+      lastName: payload.lastName,
+      roles: payload.roles,
+    };
+
+    return NextResponse.json({ accessToken, user });
   } catch (error) {
     console.error('Refresh token error:', error);
     return NextResponse.json(
