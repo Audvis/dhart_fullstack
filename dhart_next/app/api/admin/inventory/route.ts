@@ -32,10 +32,11 @@ export async function POST(request: NextRequest) {
   if (contentLength > MAX_BODY_SIZE) {
     return NextResponse.json({ error: 'Request body too large' }, { status: 413 });
   }
-  try {
-    const body = await request.json();
-    return proxyToFlask('inventory', { method: 'POST', body: JSON.stringify(body) });
-  } catch (_error) {
-    return NextResponse.json({ error: 'Failed to create inventory item' }, { status: 500 });
-  }
+  return NextResponse.json(
+    {
+      error:
+        'Direct inventory item creation is not supported. Use POST /api/admin/inventory/shipments instead.',
+    },
+    { status: 405 },
+  );
 }

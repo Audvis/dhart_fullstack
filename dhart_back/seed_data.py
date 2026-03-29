@@ -1,8 +1,8 @@
 """Script para poblar datos iniciales de juegos y tipos de lectura."""
 from app import create_app
 from app.extensions import db
-from app.models.game import Game
-from app.models.reading_type import ReadingType
+from app.modules.games.models import Game
+from app.modules.readings.models import ReadingType
 
 app = create_app()
 

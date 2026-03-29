@@ -29,7 +29,18 @@
       "Bash(python -c \":*)",
       "Bash(npx tsc:*)",
       "Bash(python -c \"from app import create_app; app = create_app\\(\\); print\\(''App created OK''\\)\")",
-      "Bash(python:*)"
+      "Bash(python:*)",
+      "Bash(find C:UsersUSERDocumentsdasarrollo_softwaredhart_fullstackdhart_back -not -path */__pycache__/* -type f)",
+      "Bash(/tmp/show_tree.txt:*)",
+      "Read(//tmp/**)",
+      "Bash(for module:*)",
+      "Bash(do echo:*)",
+      "Bash(done)",
+      "Bash(head -5 \"/c/Users/USER/Documents/dasarrollo_software/dhart_fullstack/dhart_back/app/models\"/*.py)",
+      "Bash(for f:*)",
+      "Read(//c/Users/USER/Documents/dasarrollo_software/dhart_fullstack/**)",
+      "Bash(rm -rf app/models app/services)",
+      "Bash(rm app/api/auth.py app/api/credit_purchases.py app/api/dashboard.py app/api/economy.py app/api/expenses.py app/api/games.py app/api/income.py app/api/inventory.py app/api/readings.py app/api/redemptions.py app/api/sales.py app/api/stores.py app/api/woocommerce.py)"
     ]
   }
 }

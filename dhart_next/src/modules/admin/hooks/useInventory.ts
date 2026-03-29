@@ -48,17 +48,6 @@ export function useInventory(storeId?: number, hasStock?: boolean) {
   });
 }
 
-export function useCreateInventoryItem() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (data: Partial<StoreInventory>) => inventoryService.createInventoryItem(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-inventory'] });
-      queryClient.invalidateQueries({ queryKey: ['admin-shipments'] });
-    },
-  });
-}
-
 export function useUpdateInventoryItem() {
   const queryClient = useQueryClient();
   return useMutation({

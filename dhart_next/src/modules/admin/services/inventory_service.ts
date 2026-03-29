@@ -68,13 +68,6 @@ export async function getInventoryItem(id: number): Promise<StoreInventory> {
   return fetchAdminApi<StoreInventory>(`inventory/${id}`);
 }
 
-export async function createInventoryItem(data: Partial<StoreInventory>): Promise<StoreInventory> {
-  return fetchAdminApi<StoreInventory>('inventory', {
-    method: 'POST',
-    body: JSON.stringify(data),
-  });
-}
-
 export async function updateInventoryItem(
   id: number,
   data: Partial<StoreInventory>,

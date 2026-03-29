@@ -92,12 +92,36 @@ Configured in `next.config.mjs`:
 
 **Status:**  Implemented
 
-- All known vulnerabilities fixed
+- Transitive vulnerabilities remediated with dependency updates and `npm audit fix`
+- One direct high-severity vulnerability remains in `next@14.2.35`
+- Resolving the remaining `next` advisory requires a major upgrade to `next@16.x`
 - Regular security audits recommended:
   ```bash
   npm audit
   npm audit fix
   ```
+
+### 9. Accepted Security Risk: Next.js 14
+
+**Status:** Temporary accepted risk
+
+- Current frontend version: `next@14.2.35`
+- Remaining audit result: `1 high severity vulnerability`
+- `npm audit fix --force` would upgrade to `next@16.2.1`, which is a breaking change
+- The application uses `app` router, `middleware.ts`, custom `headers()` and image optimization, so a major framework jump should be tested as a planned migration, not applied blindly
+
+Current decision:
+
+- Staying on `Next 14` is acceptable only as a short-term compatibility decision
+- It is not acceptable as a long-term security posture because the open vulnerability is in the framework itself, not a low-impact transitive package
+- Before production hardening work is considered complete, plan and test a migration to a supported `Next` branch
+
+Operational requirement while staying on `Next 14`:
+
+- Keep `images.remotePatterns` narrowly scoped
+- Review rewrite/proxy behavior before deployment
+- Avoid treating the current `npm audit` output as fully clean
+- Re-run `npm audit`, `npm run lint`, and `npm run build` before and after any `Next` upgrade work
 
 ## =� Critical Security Reminders
 
@@ -127,7 +151,7 @@ Before deploying to production:
 - [ ] Environment variables are set in deployment platform (Vercel, etc.)
 - [ ] WooCommerce API keys are rotated if previously exposed
 - [ ] `.env` file is not in git history
-- [ ] `npm audit` shows 0 vulnerabilities
+- [ ] `npm audit` reviewed and any remaining framework advisories explicitly accepted or remediated
 - [ ] HTTPS is enabled
 - [ ] WordPress/WooCommerce backend is updated
 - [ ] Strong admin passwords are in use
@@ -184,5 +208,5 @@ If you discover a security vulnerability:
 
 ---
 
-**Last Updated**: 2025-11-19
+**Last Updated**: 2026-03-29
 **Security Version**: 1.0.0
