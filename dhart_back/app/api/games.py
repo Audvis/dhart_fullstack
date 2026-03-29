@@ -79,13 +79,14 @@ def complete_session(wp_user_id, session_id):
     score = data.get('score', 0)
 
     # Calcular recompensas
-    points, credits = GameService.calculate_rewards(game, result, score)
+    game_data = data.get('game_data', {})
+    points, credits = GameService.calculate_rewards(game, result, score, game_data)
 
     # Actualizar sesion
     session.status = 'completed'
     session.score = score
     session.result = result
-    session.game_data = data.get('game_data', {})
+    session.game_data = game_data
     session.completed_at = datetime.now(timezone.utc)
     session.points_earned = points
     session.credits_earned = credits
@@ -93,9 +94,11 @@ def complete_session(wp_user_id, session_id):
     # Otorgar recompensas
     wallet = None
     if points > 0:
+        level_name = game_data.get('level_name', '')
+        desc = f'Recompensa por {game.name} - Nivel {game_data.get("level", "")} {level_name}'.strip()
         wallet, _ = EconomyService.add_points(
             wp_user_id, points, 'game_reward',
-            f'Recompensa por {game.name}',
+            desc,
             reference_type='game_session', reference_id=session.id,
         )
     if credits > 0:

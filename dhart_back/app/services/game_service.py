@@ -17,7 +17,7 @@ class GameService:
         elapsed = (now - started).total_seconds()
 
         config = game.config or {}
-        min_time = config.get('min_time_seconds', 5)
+        min_time = config.get('min_time_seconds', 2)
         max_score = config.get('max_possible_score', 10000)
 
         if elapsed < min_time:
@@ -34,15 +34,27 @@ class GameService:
         if score < 0:
             raise GameValidationError('Score no puede ser negativo')
 
+    # Puntos validos por nivel para evitar que el cliente envie valores arbitrarios
+    LEVEL_POINTS = {
+        1: 10, 2: 20, 3: 30, 4: 50, 5: 70, 6: 100,
+        7: 130, 8: 170, 9: 220, 10: 280, 11: 350, 12: 500,
+    }
+
     @staticmethod
-    def calculate_rewards(game, result, score):
-        """Calcula puntos y creditos segun resultado."""
+    def calculate_rewards(game, result, score, game_data=None):
+        """Calcula puntos y creditos segun resultado y nivel."""
         if result != 'win':
             return 0, 0
 
         config = game.config or {}
         points = game.points_reward
         credits = game.credits_reward
+
+        # Si hay nivel en game_data, usar puntos del nivel (validado server-side)
+        if game_data and game_data.get('level'):
+            level = int(game_data['level'])
+            if level in GameService.LEVEL_POINTS:
+                points = GameService.LEVEL_POINTS[level]
 
         # Bonus por score alto (si el juego lo define)
         score_threshold = config.get('bonus_score_threshold')
