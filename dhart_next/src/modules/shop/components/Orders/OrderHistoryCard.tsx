@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 import Image from 'next/image';
 import Link from 'next/link';
 import { type WooCommerceOrder } from '@/src/types/woocommerce';
@@ -29,27 +29,30 @@ export default function OrderHistoryCard({ order }: OrderHistoryCardProps) {
         </div>
       </div>
 
-      {/* Items preview */}
       <div className="flex flex-wrap gap-2 mb-4">
-        {order.line_items.slice(0, 4).map((item) => (
-          <div
-            key={item.id}
-            className="flex items-center gap-2 bg-gray-50 dark:bg-gray-800/50 rounded-lg px-3 py-1.5"
-          >
-            {item.image?.src && (
-              <Image
-                src={item.image.src}
-                alt={item.name}
-                width={32}
-                height={32}
-                unoptimized
-                className="w-8 h-8 object-cover rounded"
-              />
-            )}
-            <span className="text-sm truncate max-w-[120px]">{item.name}</span>
-            <span className="text-xs text-gray-500">x{item.quantity}</span>
-          </div>
-        ))}
+        {order.line_items.slice(0, 4).map((item, index) => {
+          const itemName = item.name || `Producto ${item.product_id}`;
+
+          return (
+            <div
+              key={item.id ?? `${item.product_id}-${index}`}
+              className="flex items-center gap-2 bg-gray-50 dark:bg-gray-800/50 rounded-lg px-3 py-1.5"
+            >
+              {item.image?.src && (
+                <Image
+                  src={item.image.src}
+                  alt={itemName}
+                  width={32}
+                  height={32}
+                  unoptimized
+                  className="w-8 h-8 object-cover rounded"
+                />
+              )}
+              <span className="text-sm truncate max-w-[120px]">{itemName}</span>
+              <span className="text-xs text-gray-500">x{item.quantity}</span>
+            </div>
+          );
+        })}
         {order.line_items.length > 4 && (
           <span className="flex items-center text-sm text-gray-500 px-3">
             +{order.line_items.length - 4} más
