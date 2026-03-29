@@ -18,10 +18,14 @@ export default function ReadingForm({ slug, onSubmit, isLoading }: ReadingFormPr
     e.preventDefault();
 
     if (slug === 'astral_chart') {
-      if (!birthDate || !birthPlace) return;
+      if (!birthDate || !birthPlace) {
+        return;
+      }
       onSubmit({ birth_date: birthDate, birth_time: birthTime, birth_place: birthPlace });
     } else {
-      if (!question.trim()) return;
+      if (!question.trim()) {
+        return;
+      }
       onSubmit({ question: question.trim() });
     }
   };
@@ -36,7 +40,7 @@ export default function ReadingForm({ slug, onSubmit, isLoading }: ReadingFormPr
           <input
             type="date"
             value={birthDate}
-            onChange={e => setBirthDate(e.target.value)}
+            onChange={(e) => setBirthDate(e.target.value)}
             required
             className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 outline-none"
           />
@@ -48,7 +52,7 @@ export default function ReadingForm({ slug, onSubmit, isLoading }: ReadingFormPr
           <input
             type="time"
             value={birthTime}
-            onChange={e => setBirthTime(e.target.value)}
+            onChange={(e) => setBirthTime(e.target.value)}
             className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 outline-none"
           />
         </div>
@@ -59,7 +63,7 @@ export default function ReadingForm({ slug, onSubmit, isLoading }: ReadingFormPr
           <input
             type="text"
             value={birthPlace}
-            onChange={e => setBirthPlace(e.target.value)}
+            onChange={(e) => setBirthPlace(e.target.value)}
             placeholder="Ciudad, Pais"
             required
             className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 outline-none"
@@ -84,10 +88,11 @@ export default function ReadingForm({ slug, onSubmit, isLoading }: ReadingFormPr
         </label>
         <textarea
           value={question}
-          onChange={e => setQuestion(e.target.value)}
-          placeholder={slug === 'runes'
-            ? 'Escribe tu consulta para el oraculo de runas...'
-            : 'Escribe tu pregunta para la lectura de tarot...'
+          onChange={(e) => setQuestion(e.target.value)}
+          placeholder={
+            slug === 'runes'
+              ? 'Escribe tu consulta para el oraculo de runas...'
+              : 'Escribe tu pregunta para la lectura de tarot...'
           }
           rows={3}
           required

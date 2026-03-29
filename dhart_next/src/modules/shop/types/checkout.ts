@@ -52,7 +52,8 @@ export const PAYMENT_METHODS = {
   bacs: {
     id: 'bacs' as const,
     title: 'Transferencia Bancaria',
-    description: 'Realiza tu pago directamente en nuestra cuenta bancaria. Tu pedido se procesará una vez confirmado el pago.',
+    description:
+      'Realiza tu pago directamente en nuestra cuenta bancaria. Tu pedido se procesará una vez confirmado el pago.',
     icon: 'account_balance',
   },
   cod: {

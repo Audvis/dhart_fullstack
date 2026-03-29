@@ -2,7 +2,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import * as readingsService from '../services/readings_service';
-import { ReadingRequestPayload } from '../types/readings';
+import { type ReadingRequestPayload } from '../types/readings';
 
 export function useReadingTypes() {
   return useQuery({

@@ -1,4 +1,4 @@
-import { WooCommerceProduct } from '@/src/types/woocommerce';
+import { type WooCommerceProduct } from '@/src/types/woocommerce';
 
 export interface GetProductsParams {
   search?: string;
@@ -14,7 +14,7 @@ export interface GetProductsParams {
 }
 
 export const getProductsServices = async (
-  params: GetProductsParams = {}
+  params: GetProductsParams = {},
 ): Promise<WooCommerceProduct[]> => {
   // Build query string from parameters
   const queryParams = new URLSearchParams();
@@ -38,7 +38,7 @@ export const getProductsServices = async (
 
   const data = await response.json();
   return data;
-}
+};
 
 export const getRandomProducts = async (): Promise<WooCommerceProduct[]> => {
   const response = await fetch('/api/products/random', {
@@ -52,9 +52,7 @@ export const getRandomProducts = async (): Promise<WooCommerceProduct[]> => {
   return response.json();
 };
 
-export const getProductByIdService = async (
-  productId: string
-): Promise<WooCommerceProduct> => {
+export const getProductByIdService = async (productId: string): Promise<WooCommerceProduct> => {
   const response = await fetch(`/api/products/${productId}`, {
     cache: 'no-store',
   });
@@ -65,4 +63,4 @@ export const getProductByIdService = async (
 
   const data = await response.json();
   return data;
-}
+};

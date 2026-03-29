@@ -1,15 +1,16 @@
-import { CheckoutFormData } from '../types/checkout';
+import { type CheckoutFormData } from '../types/checkout';
 import { PAYMENT_METHODS } from '../types/checkout';
-import { WooCommerceCreateOrderPayload } from '@/src/types/woocommerce';
-import { CartItem } from '../store/cartStore';
+import { type WooCommerceCreateOrderPayload } from '@/src/types/woocommerce';
+import { type CartItem } from '../store/cartStore';
 
 export function buildOrderPayload(
   formData: CheckoutFormData,
   cartItems: CartItem[],
-  customerId?: number
+  customerId?: number,
 ): WooCommerceCreateOrderPayload {
   const billing = formData.sameAsShipping ? formData.shipping : formData.billing;
-  const shippingTotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0) > 50 ? '0.00' : '5.99';
+  const shippingTotal =
+    cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0) > 50 ? '0.00' : '5.99';
 
   return {
     payment_method: formData.paymentMethod,

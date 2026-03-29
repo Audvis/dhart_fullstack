@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { useReadingTypes, useRequestReading } from '../hooks/useReadings';
 import { useWallet } from '@/src/modules/economy/hooks/useEconomy';
 import { useEconomyStore } from '@/src/modules/economy/store/economyStore';
-import { ReadingSession } from '../types/readings';
+import { type ReadingSession } from '../types/readings';
 import ReadingForm from '../components/ReadingForm';
 import ReadingResult from '../components/ReadingResult';
 
@@ -20,10 +20,12 @@ export default function ReadingDetailScreen({ slug }: ReadingDetailScreenProps) 
   const { refreshWallet } = useEconomyStore();
   const [result, setResult] = useState<ReadingSession | null>(null);
 
-  const readingType = types?.find(t => t.slug === slug);
+  const readingType = types?.find((t) => t.slug === slug);
 
   const handleSubmit = async (userInput: Record<string, string>) => {
-    if (!readingType) return;
+    if (!readingType) {
+      return;
+    }
 
     try {
       const response = await requestReading.mutateAsync({
@@ -58,7 +60,8 @@ export default function ReadingDetailScreen({ slug }: ReadingDetailScreenProps) 
     );
   }
 
-  const canUseFree = readingType.is_free_trial_eligible && (wallet?.free_readings_remaining ?? 0) > 0;
+  const canUseFree =
+    readingType.is_free_trial_eligible && (wallet?.free_readings_remaining ?? 0) > 0;
   const hasCredits = (wallet?.credits_balance ?? 0) >= readingType.credits_cost;
 
   return (
@@ -73,18 +76,15 @@ export default function ReadingDetailScreen({ slug }: ReadingDetailScreenProps) 
             </span>
           ) : (
             <span className="px-3 py-1 rounded-full bg-purple-500/10 text-purple-500 font-medium">
-              Costo: {readingType.credits_cost} {readingType.credits_cost === 1 ? 'credito' : 'creditos'}
+              Costo: {readingType.credits_cost}{' '}
+              {readingType.credits_cost === 1 ? 'credito' : 'creditos'}
             </span>
           )}
         </div>
       </div>
 
       {!result && (canUseFree || hasCredits) && (
-        <ReadingForm
-          slug={slug}
-          onSubmit={handleSubmit}
-          isLoading={requestReading.isPending}
-        />
+        <ReadingForm slug={slug} onSubmit={handleSubmit} isLoading={requestReading.isPending} />
       )}
 
       {!result && !canUseFree && !hasCredits && (

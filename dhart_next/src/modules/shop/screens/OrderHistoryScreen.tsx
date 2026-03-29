@@ -1,8 +1,7 @@
-"use client";
+'use client';
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useAuthStore } from '@/src/modules/auth/store/authStore';
-import { WooCommerceOrder } from '@/src/types/woocommerce';
+import { type WooCommerceOrder } from '@/src/types/woocommerce';
 import { Spinner } from '@/src/shared/ui/atoms';
 import { Breadcrumbs, EmptyState } from '@/src/shared/ui/molecules';
 import { getOrdersService } from '../services/orders_services';
@@ -11,20 +10,48 @@ import OrderHistoryCard from '../components/Orders/OrderHistoryCard';
 export default function OrderHistoryScreen() {
   const { user, isAuthenticated } = useAuthStore();
   const [orders, setOrders] = useState<WooCommerceOrder[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [isFetchingOrders, setIsFetchingOrders] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const canLoadOrders = isAuthenticated && !!user;
 
   useEffect(() => {
-    if (!isAuthenticated || !user) {
-      setLoading(false);
+    if (!canLoadOrders || !user) {
       return;
     }
 
-    getOrdersService(user.id)
-      .then(setOrders)
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
-  }, [isAuthenticated, user]);
+    let active = true;
+
+    const loadOrders = async () => {
+      await Promise.resolve();
+      if (!active) {
+        return;
+      }
+
+      setIsFetchingOrders(true);
+      setError(null);
+
+      try {
+        const data = await getOrdersService(user.id);
+        if (active) {
+          setOrders(data);
+        }
+      } catch (err) {
+        if (active) {
+          setError(err instanceof Error ? err.message : 'Error al cargar pedidos');
+        }
+      } finally {
+        if (active) {
+          setIsFetchingOrders(false);
+        }
+      }
+    };
+
+    loadOrders();
+
+    return () => {
+      active = false;
+    };
+  }, [canLoadOrders, user]);
 
   // Not authenticated
   if (!isAuthenticated) {
@@ -40,7 +67,7 @@ export default function OrderHistoryScreen() {
     );
   }
 
-  if (loading) {
+  if (isFetchingOrders) {
     return (
       <div className="w-full max-w-4xl mx-auto px-4 py-16 text-center">
         <Spinner label="Cargando tus pedidos..." />

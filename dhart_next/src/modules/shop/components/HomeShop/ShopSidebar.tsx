@@ -1,4 +1,4 @@
-"use client";
+'use client';
 import { useState, useEffect, useRef } from 'react';
 
 interface ShopCategoryProps {
@@ -74,7 +74,8 @@ export default function ShopSidebar({
     handlePriceRangeChange([minPrice, maxPrice]);
   };
 
-  const hasActiveFilters = searchQuery !== '' || categoriesFilter.length > 0 || priceRange[0] > 0 || priceRange[1] < 1000;
+  const hasActiveFilters =
+    searchQuery !== '' || categoriesFilter.length > 0 || priceRange[0] > 0 || priceRange[1] < 1000;
   return (
     <aside className="lg:col-span-1 lg:sticky lg:top-24 h-max">
       <div className="space-y-8 bg-white dark:bg-background-dark p-6 rounded-xl border border-gray-200 dark:border-gray-800">
@@ -115,7 +116,9 @@ export default function ShopSidebar({
             <div className="flex flex-wrap gap-2">
               {categoriesFilter.map((id) => {
                 const cat = categories.find((c) => c.id === id);
-                if (!cat) return null;
+                if (!cat) {
+                  return null;
+                }
                 return (
                   <span
                     key={id}
@@ -128,8 +131,18 @@ export default function ShopSidebar({
                       className="hover:text-primary/70 transition-colors"
                       aria-label={`Quitar ${cat.name}`}
                     >
-                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                      <svg
+                        className="w-3.5 h-3.5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M6 18L18 6M6 6l12 12"
+                        />
                       </svg>
                     </button>
                   </span>
@@ -152,9 +165,16 @@ export default function ShopSidebar({
               </span>
               <svg
                 className={`w-4 h-4 transition-transform ${categoryDropdownOpen ? 'rotate-180' : ''}`}
-                fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
               >
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M19 9l-7 7-7-7"
+                />
               </svg>
             </button>
 
@@ -171,14 +191,26 @@ export default function ShopSidebar({
                         isSelected ? 'text-primary font-medium' : 'text-gray-700 dark:text-gray-300'
                       }`}
                     >
-                      <span className={`flex h-4 w-4 items-center justify-center rounded border ${
-                        isSelected
-                          ? 'border-primary bg-primary text-white'
-                          : 'border-gray-300 dark:border-gray-600'
-                      }`}>
+                      <span
+                        className={`flex h-4 w-4 items-center justify-center rounded border ${
+                          isSelected
+                            ? 'border-primary bg-primary text-white'
+                            : 'border-gray-300 dark:border-gray-600'
+                        }`}
+                      >
                         {isSelected && (
-                          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                          <svg
+                            className="w-3 h-3"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={3}
+                              d="M5 13l4 4L19 7"
+                            />
                           </svg>
                         )}
                       </span>
@@ -196,7 +228,10 @@ export default function ShopSidebar({
           <h3 className="text-lg font-bold leading-tight tracking-[-0.015em]">Precio</h3>
           <div className="relative h-10">
             {/* Track */}
-            <div className="absolute left-0 right-0 h-1 rounded-full bg-gray-200 dark:bg-gray-700" style={{ top: '12px' }} />
+            <div
+              className="absolute left-0 right-0 h-1 rounded-full bg-gray-200 dark:bg-gray-700"
+              style={{ top: '12px' }}
+            />
             {/* Selected Range */}
             <div
               className="absolute h-1 rounded-full bg-primary"
@@ -210,7 +245,11 @@ export default function ShopSidebar({
             {/* Right handle */}
             <div
               className="absolute h-4 w-4 rounded-full border-2 border-primary bg-white dark:bg-gray-800"
-              style={{ left: `calc(${100 - rightPercent}% - 8px)`, top: '10px', pointerEvents: 'none' }}
+              style={{
+                left: `calc(${100 - rightPercent}% - 8px)`,
+                top: '10px',
+                pointerEvents: 'none',
+              }}
             />
 
             {/* Min slider - left half up to midpoint */}
@@ -224,7 +263,11 @@ export default function ShopSidebar({
               onMouseUp={handlePriceCommit}
               onTouchEnd={handlePriceCommit}
               className="absolute w-full h-10 opacity-0 cursor-pointer"
-              style={{ top: 0, zIndex: 4, clipPath: `polygon(0% 0%, ${midPercent}% 0%, ${midPercent}% 100%, 0% 100%)` }}
+              style={{
+                top: 0,
+                zIndex: 4,
+                clipPath: `polygon(0% 0%, ${midPercent}% 0%, ${midPercent}% 100%, 0% 100%)`,
+              }}
               aria-label="Precio mínimo"
             />
             {/* Max slider - right half from midpoint */}
@@ -238,7 +281,11 @@ export default function ShopSidebar({
               onMouseUp={handlePriceCommit}
               onTouchEnd={handlePriceCommit}
               className="absolute w-full h-10 opacity-0 cursor-pointer"
-              style={{ top: 0, zIndex: 4, clipPath: `polygon(${midPercent}% 0%, 100% 0%, 100% 100%, ${midPercent}% 100%)` }}
+              style={{
+                top: 0,
+                zIndex: 4,
+                clipPath: `polygon(${midPercent}% 0%, 100% 0%, 100% 100%, ${midPercent}% 100%)`,
+              }}
               aria-label="Precio máximo"
             />
           </div>

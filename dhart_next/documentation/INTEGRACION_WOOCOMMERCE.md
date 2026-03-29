@@ -48,9 +48,11 @@ NODE_ENV=development
 ### Productos
 
 #### GET /api/products
+
 Obtiene todos los productos con filtros opcionales.
 
 **Query Parameters:**
+
 - `search` - Buscar por nombre o descripción
 - `category` - Filtrar por ID de categoría
 - `min_price` - Precio mínimo
@@ -63,25 +65,30 @@ Obtiene todos los productos con filtros opcionales.
 - `page` - Número de página
 
 **Ejemplo:**
+
 ```javascript
 // Obtener productos de categoría 5, ordenados por precio ascendente
-fetch('/api/products?category=5&orderby=price&order=asc')
+fetch('/api/products?category=5&orderby=price&order=asc');
 ```
 
 #### GET /api/products/[id]
+
 Obtiene un producto por su ID.
 
 **Ejemplo:**
+
 ```javascript
-fetch('/api/products/123')
+fetch('/api/products/123');
 ```
 
 ### Categorías
 
 #### GET /api/categories
+
 Obtiene todas las categorías de productos.
 
 **Query Parameters:**
+
 - `search` - Buscar por nombre
 - `parent` - Filtrar por categoría padre
 - `orderby` - Ordenar por: `id`, `name`, `slug`, `count`
@@ -89,16 +96,19 @@ Obtiene todas las categorías de productos.
 - `per_page` - Categorías por página (default: 100)
 
 **Ejemplo:**
+
 ```javascript
-fetch('/api/categories?orderby=name&order=asc')
+fetch('/api/categories?orderby=name&order=asc');
 ```
 
 ### Posts (WordPress)
 
 #### GET /api/posts
+
 Obtiene posts del blog.
 
 **Query Parameters:**
+
 - `search` - Buscar en título y contenido
 - `categories` - Filtrar por IDs de categorías (separadas por coma)
 - `tags` - Filtrar por IDs de tags (separadas por coma)
@@ -107,16 +117,19 @@ Obtiene posts del blog.
 - `per_page` - Posts por página (default: 10)
 
 **Ejemplo:**
+
 ```javascript
-fetch('/api/posts?categories=1,2&orderby=date&order=desc')
+fetch('/api/posts?categories=1,2&orderby=date&order=desc');
 ```
 
 #### GET /api/posts/[slug]
+
 Obtiene un post por su slug.
 
 **Ejemplo:**
+
 ```javascript
-fetch('/api/posts/mi-primer-post')
+fetch('/api/posts/mi-primer-post');
 ```
 
 ## Uso en Componentes
@@ -127,10 +140,10 @@ El hook `useShop` maneja todo el estado de la tienda:
 
 ```typescript
 const {
-  products,           // Todos los productos
-  categories,         // Todas las categorías
-  filteredProducts,   // Productos filtrados
-  isLoading,         // Estado de carga
+  products, // Todos los productos
+  categories, // Todas las categorías
+  filteredProducts, // Productos filtrados
+  isLoading, // Estado de carga
 
   // Estados de filtros
   searchQuery,
@@ -152,7 +165,10 @@ const {
 #### products_services.ts
 
 ```typescript
-import { getProductsServices, getProductByIdService } from '@/src/modules/shop/services/products_services';
+import {
+  getProductsServices,
+  getProductByIdService,
+} from '@/src/modules/shop/services/products_services';
 
 // Obtener productos con filtros
 const products = await getProductsServices({
@@ -218,29 +234,35 @@ const post = await getPostBySlugService('mi-primer-post');
 ## Funcionalidades Implementadas
 
 ### ✅ Búsqueda de Productos
+
 - Búsqueda en tiempo real por nombre y descripción
 - Input de búsqueda en la barra lateral
 
 ### ✅ Filtrado por Categoría
+
 - Selección múltiple de categorías con checkboxes
 - Filtrado automático al seleccionar/deseleccionar
 
 ### ✅ Filtrado por Rango de Precio
+
 - Slider doble para seleccionar rango de precio
 - Botón "Aplicar Filtros" para ejecutar la búsqueda
 
 ### ✅ Ordenamiento
+
 - Ordenar por fecha (más nuevos)
 - Ordenar por precio (bajo a alto / alto a bajo)
 - Ordenar por nombre (A-Z)
 
 ### ✅ Estado de Carga
+
 - Indicador de carga mientras se obtienen los productos
 - Mensaje "Cargando productos..."
 
 ## Optimizaciones
 
 ### Cache
+
 Los API routes implementan revalidación de Next.js:
 
 - **Productos**: 60 segundos
@@ -248,6 +270,7 @@ Los API routes implementan revalidación de Next.js:
 - **Posts**: 2 minutos (120 segundos)
 
 ### Performance
+
 - Uso de `useCallback` para evitar re-renders innecesarios
 - Filtrado de categorías múltiples en el cliente
 - Parámetros de consulta optimizados
@@ -285,6 +308,7 @@ Los API routes implementan revalidación de Next.js:
 ### Error: "Failed to fetch products"
 
 Verifica que:
+
 1. Las credenciales de WooCommerce estén correctas en `.env.local`
 2. El backend esté accesible en `https://backend.dhart1111.com`
 3. La API de WooCommerce esté habilitada
@@ -298,6 +322,7 @@ Verifica que:
 ### CORS errors
 
 Si ves errores de CORS:
+
 1. Los API routes de Next.js deberían evitar problemas de CORS
 2. Verifica que estés usando `/api/products` y no la URL directa de WooCommerce
 

@@ -1,4 +1,9 @@
-import { ReadingType, ReadingSession, ReadingRequestPayload, ReadingResponse } from '../types/readings';
+import {
+  type ReadingType,
+  type ReadingSession,
+  type ReadingRequestPayload,
+  type ReadingResponse,
+} from '../types/readings';
 import { fetchUserApi } from '@/src/modules/economy/services/user_api';
 
 export async function getReadingTypes(): Promise<ReadingType[]> {
@@ -22,9 +27,15 @@ export async function getReadingHistory(params?: {
   reading_type_id?: number;
 }): Promise<{ sessions: ReadingSession[]; total: number; page: number; pages: number }> {
   const searchParams = new URLSearchParams();
-  if (params?.page) searchParams.set('page', String(params.page));
-  if (params?.per_page) searchParams.set('per_page', String(params.per_page));
-  if (params?.reading_type_id) searchParams.set('reading_type_id', String(params.reading_type_id));
+  if (params?.page) {
+    searchParams.set('page', String(params.page));
+  }
+  if (params?.per_page) {
+    searchParams.set('per_page', String(params.per_page));
+  }
+  if (params?.reading_type_id) {
+    searchParams.set('reading_type_id', String(params.reading_type_id));
+  }
   const query = searchParams.toString();
   return fetchUserApi(`readings/sessions${query ? `?${query}` : ''}`);
 }

@@ -1,6 +1,7 @@
-"use client";
+'use client';
+import Image from 'next/image';
 import Link from 'next/link';
-import { WooCommerceOrder } from '@/src/types/woocommerce';
+import { type WooCommerceOrder } from '@/src/types/woocommerce';
 import { Card } from '@/src/shared/ui/atoms';
 import OrderStatusBadge from './OrderStatusBadge';
 
@@ -31,9 +32,19 @@ export default function OrderHistoryCard({ order }: OrderHistoryCardProps) {
       {/* Items preview */}
       <div className="flex flex-wrap gap-2 mb-4">
         {order.line_items.slice(0, 4).map((item) => (
-          <div key={item.id} className="flex items-center gap-2 bg-gray-50 dark:bg-gray-800/50 rounded-lg px-3 py-1.5">
+          <div
+            key={item.id}
+            className="flex items-center gap-2 bg-gray-50 dark:bg-gray-800/50 rounded-lg px-3 py-1.5"
+          >
             {item.image?.src && (
-              <img src={item.image.src} alt={item.name} className="w-8 h-8 object-cover rounded" />
+              <Image
+                src={item.image.src}
+                alt={item.name}
+                width={32}
+                height={32}
+                unoptimized
+                className="w-8 h-8 object-cover rounded"
+              />
             )}
             <span className="text-sm truncate max-w-[120px]">{item.name}</span>
             <span className="text-xs text-gray-500">x{item.quantity}</span>

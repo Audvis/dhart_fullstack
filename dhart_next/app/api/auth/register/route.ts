@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server';
 import { buildWooCommerceUrl, getWooCommerceAuthHeaders } from '@/src/lib/woocommerce';
 import { rateLimit } from '@/src/lib/rate-limit';
 
@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
     if (!username || !email || !password) {
       return NextResponse.json(
         { error: 'Username, email, and password are required' },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -41,19 +41,13 @@ export async function POST(request: NextRequest) {
     });
 
     if (!response.ok) {
-      return NextResponse.json(
-        { error: 'Failed to create account' },
-        { status: response.status }
-      );
+      return NextResponse.json({ error: 'Failed to create account' }, { status: response.status });
     }
 
     const customer = await response.json();
     return NextResponse.json(customer, { status: 201 });
   } catch (error) {
     console.error('Error creating customer:', error);
-    return NextResponse.json(
-      { error: 'Failed to create account' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to create account' }, { status: 500 });
   }
 }

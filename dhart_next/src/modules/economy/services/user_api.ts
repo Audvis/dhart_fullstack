@@ -1,9 +1,6 @@
 import { useAuthStore } from '@/src/modules/auth/store/authStore';
 
-async function doFetch<T>(
-  endpoint: string,
-  options: RequestInit = {}
-): Promise<T> {
+async function doFetch<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const url = `/api/user/${endpoint}`;
   const token = useAuthStore.getState().token;
 
@@ -25,10 +22,7 @@ async function doFetch<T>(
   return response.json();
 }
 
-export async function fetchUserApi<T>(
-  endpoint: string,
-  options: RequestInit = {}
-): Promise<T> {
+export async function fetchUserApi<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   try {
     return await doFetch<T>(endpoint, options);
   } catch (error) {

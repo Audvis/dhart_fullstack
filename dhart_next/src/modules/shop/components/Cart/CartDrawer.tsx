@@ -1,4 +1,4 @@
-"use client";
+'use client';
 import { useState } from 'react';
 import Link from 'next/link';
 import { buttonVariants, Button } from '@/src/shared/ui/atoms';
@@ -6,19 +6,19 @@ import { useCartStore } from '../../store/cartStore';
 import Image from 'next/image';
 
 export default function CartDrawer() {
-  const { items, isOpen, closeCart, removeItem, updateQuantity, getTotalPrice, clearCart } = useCartStore();
+  const { items, isOpen, closeCart, removeItem, updateQuantity, getTotalPrice, clearCart } =
+    useCartStore();
 
-  if (!isOpen) return null;
+  if (!isOpen) {
+    return null;
+  }
 
   const totalPrice = getTotalPrice();
 
   return (
     <>
       {/* Overlay */}
-      <div
-        className="fixed inset-0 bg-black/50 z-40 transition-opacity"
-        onClick={closeCart}
-      />
+      <div className="fixed inset-0 bg-black/50 z-40 transition-opacity" onClick={closeCart} />
 
       {/* Drawer */}
       <div className="fixed right-0 top-0 h-full w-full sm:w-96 bg-white dark:bg-background-dark border-l border-gray-200 dark:border-gray-800 z-50 flex flex-col shadow-2xl">

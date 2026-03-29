@@ -1,9 +1,8 @@
-"use client";
+'use client';
 
-import { useState, FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useAuthStore } from '../store/authStore';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { Button, FormField } from '@/src/shared/ui/atoms';
 import { validateEmail, validatePassword, validateUsername } from '@/src/lib/security/validation';
 
@@ -22,7 +21,7 @@ export default function RegisterForm() {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
     setValidationError('');
   };
 

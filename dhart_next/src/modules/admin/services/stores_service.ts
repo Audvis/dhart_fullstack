@@ -1,9 +1,11 @@
-import { Store } from '../types/admin';
+import { type Store } from '../types/admin';
 import { fetchAdminApi } from './admin_api';
 
 export async function getStores(active?: boolean): Promise<Store[]> {
   const params = new URLSearchParams();
-  if (active !== undefined) params.set('active', String(active));
+  if (active !== undefined) {
+    params.set('active', String(active));
+  }
   const query = params.toString();
   return fetchAdminApi<Store[]>(`stores${query ? `?${query}` : ''}`);
 }

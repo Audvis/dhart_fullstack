@@ -1,8 +1,8 @@
 import {
-  User,
-  LoginCredentials,
-  RegisterCredentials,
-  AuthResponse,
+  type User,
+  type LoginCredentials,
+  type RegisterCredentials,
+  type AuthResponse,
 } from '../types/auth';
 import logger from '@/src/lib/logger';
 
@@ -97,7 +97,7 @@ export async function getCurrentUser(token: string): Promise<User> {
 export async function updateUserProfile(
   token: string,
   userId: number,
-  data: Partial<User>
+  data: Partial<User>,
 ): Promise<User> {
   try {
     const response = await fetch('/api/auth/profile', {

@@ -1,4 +1,4 @@
-"use client";
+'use client';
 import { PAYMENT_METHODS } from '../../types/checkout';
 
 interface CheckoutPaymentMethodProps {
@@ -24,9 +24,10 @@ export default function CheckoutPaymentMethod({
           <label
             key={method.id}
             className={`flex items-start gap-4 p-4 border rounded-lg cursor-pointer transition-colors
-              ${selected === method.id
-                ? 'border-primary bg-primary/5'
-                : 'border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-600'
+              ${
+                selected === method.id
+                  ? 'border-primary bg-primary/5'
+                  : 'border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-600'
               }`}
           >
             <input
@@ -42,9 +43,7 @@ export default function CheckoutPaymentMethod({
                 <span className="material-symbols-outlined text-primary">{method.icon}</span>
                 <span className="font-semibold">{method.title}</span>
               </div>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                {method.description}
-              </p>
+              <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{method.description}</p>
             </div>
           </label>
         ))}

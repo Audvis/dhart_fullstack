@@ -1,4 +1,4 @@
-import { Income } from '../types/admin';
+import { type Income } from '../types/admin';
 import { fetchAdminApi } from './admin_api';
 
 export async function getIncomes(params?: {
@@ -8,10 +8,18 @@ export async function getIncomes(params?: {
   store_id?: number;
 }): Promise<Income[]> {
   const searchParams = new URLSearchParams();
-  if (params?.source) searchParams.set('source', params.source);
-  if (params?.store_id) searchParams.set('store_id', String(params.store_id));
-  if (params?.date_from) searchParams.set('date_from', params.date_from);
-  if (params?.date_to) searchParams.set('date_to', params.date_to);
+  if (params?.source) {
+    searchParams.set('source', params.source);
+  }
+  if (params?.store_id) {
+    searchParams.set('store_id', String(params.store_id));
+  }
+  if (params?.date_from) {
+    searchParams.set('date_from', params.date_from);
+  }
+  if (params?.date_to) {
+    searchParams.set('date_to', params.date_to);
+  }
   const query = searchParams.toString();
   return fetchAdminApi<Income[]>(`income${query ? `?${query}` : ''}`);
 }

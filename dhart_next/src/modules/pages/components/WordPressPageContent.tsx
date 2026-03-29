@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import Image from "next/image";
-import { WordPressPage } from "@/src/types/wordpress";
-import { sanitizeGutenbergHTML, stripHTMLTags } from "@/src/lib/security/sanitize";
+import { useState } from 'react';
+import Image from 'next/image';
+import { type WordPressPage } from '@/src/types/wordpress';
+import { sanitizeGutenbergHTML, stripHTMLTags } from '@/src/lib/security/sanitize';
 
 interface WordPressPageContentProps {
   page: WordPressPage;
@@ -12,10 +12,9 @@ interface WordPressPageContentProps {
 export default function WordPressPageContent({ page }: WordPressPageContentProps) {
   const [imgError, setImgError] = useState(false);
 
-  const imageUrl = page._embedded?.["wp:featuredmedia"]?.[0]?.source_url;
+  const imageUrl = page._embedded?.['wp:featuredmedia']?.[0]?.source_url;
   const imageAlt =
-    page._embedded?.["wp:featuredmedia"]?.[0]?.alt_text ||
-    stripHTMLTags(page.title.rendered);
+    page._embedded?.['wp:featuredmedia']?.[0]?.alt_text || stripHTMLTags(page.title.rendered);
 
   return (
     <>

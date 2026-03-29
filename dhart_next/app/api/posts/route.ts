@@ -1,7 +1,11 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server';
 import { fetchWordPress } from '@/src/lib/woocommerce';
-import { WordPressPost, PostsQueryParams } from '@/src/types/wordpress';
-import { validateInteger, validateIntegerArray, sanitizeSearchQuery } from '@/src/lib/security/validation';
+import { type WordPressPost, type PostsQueryParams } from '@/src/types/wordpress';
+import {
+  validateInteger,
+  validateIntegerArray,
+  sanitizeSearchQuery,
+} from '@/src/lib/security/validation';
 
 /**
  * GET /api/posts
@@ -54,15 +58,12 @@ export async function GET(request: NextRequest) {
       params as Record<string, string | number | boolean | number[]>,
       {
         next: { revalidate: 120 }, // Cache for 2 minutes
-      }
+      },
     );
 
     return NextResponse.json(posts);
   } catch (error) {
     console.error('Error fetching posts:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch posts' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to fetch posts' }, { status: 500 });
   }
 }

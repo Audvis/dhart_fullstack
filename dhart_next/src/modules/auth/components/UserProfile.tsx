@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { useState, FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useAuthStore } from '../store/authStore';
 import { useRequireAuth } from '../hooks/useAuth';
 import { Button, FormField } from '@/src/shared/ui/atoms';
@@ -17,7 +17,7 @@ export default function UserProfile() {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -56,9 +56,7 @@ export default function UserProfile() {
     <div>
       <div className="bg-white dark:bg-gray-900 rounded-lg shadow-lg p-8">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
-            Mi Perfil
-          </h2>
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Mi Perfil</h2>
           {!isEditing && (
             <button
               onClick={() => setIsEditing(true)}
@@ -107,7 +105,13 @@ export default function UserProfile() {
               <Button type="submit" disabled={isLoading} className="flex-1">
                 {isLoading ? 'Guardando...' : 'Guardar Cambios'}
               </Button>
-              <Button type="button" variant="secondary" onClick={handleCancel} disabled={isLoading} className="flex-1">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={handleCancel}
+                disabled={isLoading}
+                className="flex-1"
+              >
                 Cancelar
               </Button>
             </div>
@@ -126,18 +130,14 @@ export default function UserProfile() {
                 <label className="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">
                   Nombre
                 </label>
-                <p className="text-gray-900 dark:text-gray-100">
-                  {user.firstName || '-'}
-                </p>
+                <p className="text-gray-900 dark:text-gray-100">{user.firstName || '-'}</p>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">
                   Apellido
                 </label>
-                <p className="text-gray-900 dark:text-gray-100">
-                  {user.lastName || '-'}
-                </p>
+                <p className="text-gray-900 dark:text-gray-100">{user.lastName || '-'}</p>
               </div>
             </div>
 
@@ -153,9 +153,7 @@ export default function UserProfile() {
                 <label className="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">
                   Rol
                 </label>
-                <p className="text-gray-900 dark:text-gray-100">
-                  {user.roles.join(', ')}
-                </p>
+                <p className="text-gray-900 dark:text-gray-100">{user.roles.join(', ')}</p>
               </div>
             )}
           </div>

@@ -36,9 +36,7 @@ export const useCartStore = create<CartStore>()(
 
         if (existingItem) {
           set({
-            items: items.map((i) =>
-              i.id === item.id ? { ...i, quantity: i.quantity + 1 } : i
-            ),
+            items: items.map((i) => (i.id === item.id ? { ...i, quantity: i.quantity + 1 } : i)),
           });
         } else {
           set({ items: [...items, { ...item, quantity: 1 }] });
@@ -55,9 +53,7 @@ export const useCartStore = create<CartStore>()(
           return;
         }
         set({
-          items: get().items.map((item) =>
-            item.id === id ? { ...item, quantity } : item
-          ),
+          items: get().items.map((item) => (item.id === id ? { ...item, quantity } : item)),
         });
       },
 
@@ -82,14 +78,11 @@ export const useCartStore = create<CartStore>()(
       },
 
       getTotalPrice: () => {
-        return get().items.reduce(
-          (total, item) => total + item.price * item.quantity,
-          0
-        );
+        return get().items.reduce((total, item) => total + item.price * item.quantity, 0);
       },
     }),
     {
       name: 'dhart-cart-storage',
-    }
-  )
+    },
+  ),
 );

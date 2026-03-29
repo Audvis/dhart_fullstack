@@ -6,11 +6,7 @@ export const metadata: Metadata = {
   description: 'Tu pedido ha sido confirmado exitosamente',
 };
 
-export default function OrderConfirmationPage({
-  params,
-}: {
-  params: { id: string };
-}) {
+export default function OrderConfirmationPage({ params }: { params: { id: string } }) {
   const orderId = parseInt(params.id, 10);
 
   if (isNaN(orderId) || orderId <= 0) {

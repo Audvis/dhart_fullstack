@@ -2,7 +2,11 @@
 
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { useWallet, usePointsHistory, useCreditsHistory } from '@/src/modules/economy/hooks/useEconomy';
+import {
+  useWallet,
+  usePointsHistory,
+  useCreditsHistory,
+} from '@/src/modules/economy/hooks/useEconomy';
 import { useCreditPackages, usePurchaseCredits } from '../hooks/useRewards';
 
 export default function WalletScreen() {
@@ -17,7 +21,7 @@ export default function WalletScreen() {
     try {
       const result = await purchaseCredits.mutateAsync(packageId);
       if (result.checkout_url) {
-        window.location.href = result.checkout_url;
+        window.location.assign(result.checkout_url);
       } else {
         toast.success('Orden creada. Completa el pago para recibir tus creditos.');
       }
@@ -63,9 +67,11 @@ export default function WalletScreen() {
       {/* Paquetes de creditos */}
       {showPackages && packages && (
         <div className="mb-8 rounded-2xl border border-purple-500/30 bg-purple-500/5 p-6">
-          <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-4">Paquetes de Creditos</h2>
+          <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-4">
+            Paquetes de Creditos
+          </h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {packages.map(pkg => (
+            {packages.map((pkg) => (
               <button
                 key={pkg.id}
                 onClick={() => handlePurchase(pkg.id)}
@@ -86,7 +92,9 @@ export default function WalletScreen() {
       {/* Lecturas gratis */}
       {wallet && (
         <div className="mb-8 rounded-2xl border border-green-500/30 bg-green-500/5 p-4 flex items-center justify-between">
-          <span className="text-sm text-gray-700 dark:text-gray-300">Lecturas gratis restantes</span>
+          <span className="text-sm text-gray-700 dark:text-gray-300">
+            Lecturas gratis restantes
+          </span>
           <span className="text-lg font-bold text-green-500">
             {wallet.free_readings_remaining} / {wallet.free_readings_limit}
           </span>
@@ -95,21 +103,32 @@ export default function WalletScreen() {
 
       {/* Historial de puntos */}
       <div className="mb-8">
-        <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-4">Historial de Puntos</h2>
+        <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-4">
+          Historial de Puntos
+        </h2>
         {pointsHistory?.transactions.length === 0 && (
           <p className="text-sm text-gray-500">Sin transacciones aun</p>
         )}
         <div className="space-y-2">
-          {pointsHistory?.transactions.map(tx => (
-            <div key={tx.id} className="flex items-center justify-between py-2 border-b border-gray-100 dark:border-gray-800">
+          {pointsHistory?.transactions.map((tx) => (
+            <div
+              key={tx.id}
+              className="flex items-center justify-between py-2 border-b border-gray-100 dark:border-gray-800"
+            >
               <div>
                 <p className="text-sm text-gray-900 dark:text-white">{tx.description}</p>
                 <p className="text-xs text-gray-400">
-                  {new Date(tx.created_at).toLocaleDateString('es', { day: 'numeric', month: 'short' })}
+                  {new Date(tx.created_at).toLocaleDateString('es', {
+                    day: 'numeric',
+                    month: 'short',
+                  })}
                 </p>
               </div>
-              <span className={`text-sm font-bold ${tx.amount > 0 ? 'text-green-500' : 'text-red-500'}`}>
-                {tx.amount > 0 ? '+' : ''}{tx.amount}
+              <span
+                className={`text-sm font-bold ${tx.amount > 0 ? 'text-green-500' : 'text-red-500'}`}
+              >
+                {tx.amount > 0 ? '+' : ''}
+                {tx.amount}
               </span>
             </div>
           ))}
@@ -118,21 +137,32 @@ export default function WalletScreen() {
 
       {/* Historial de creditos */}
       <div>
-        <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-4">Historial de Creditos</h2>
+        <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-4">
+          Historial de Creditos
+        </h2>
         {creditsHistory?.transactions.length === 0 && (
           <p className="text-sm text-gray-500">Sin transacciones aun</p>
         )}
         <div className="space-y-2">
-          {creditsHistory?.transactions.map(tx => (
-            <div key={tx.id} className="flex items-center justify-between py-2 border-b border-gray-100 dark:border-gray-800">
+          {creditsHistory?.transactions.map((tx) => (
+            <div
+              key={tx.id}
+              className="flex items-center justify-between py-2 border-b border-gray-100 dark:border-gray-800"
+            >
               <div>
                 <p className="text-sm text-gray-900 dark:text-white">{tx.description}</p>
                 <p className="text-xs text-gray-400">
-                  {new Date(tx.created_at).toLocaleDateString('es', { day: 'numeric', month: 'short' })}
+                  {new Date(tx.created_at).toLocaleDateString('es', {
+                    day: 'numeric',
+                    month: 'short',
+                  })}
                 </p>
               </div>
-              <span className={`text-sm font-bold ${tx.amount > 0 ? 'text-green-500' : 'text-red-500'}`}>
-                {tx.amount > 0 ? '+' : ''}{tx.amount}
+              <span
+                className={`text-sm font-bold ${tx.amount > 0 ? 'text-green-500' : 'text-red-500'}`}
+              >
+                {tx.amount > 0 ? '+' : ''}
+                {tx.amount}
               </span>
             </div>
           ))}

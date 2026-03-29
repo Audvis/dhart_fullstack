@@ -1,19 +1,37 @@
-import { CheckoutFormData, CheckoutFormErrors, CheckoutAddress } from '../types/checkout';
+import {
+  type CheckoutFormData,
+  type CheckoutFormErrors,
+  type CheckoutAddress,
+} from '../types/checkout';
 import { validateEmail } from '@/src/lib/security/validation';
 
 function validateAddress(
   address: CheckoutAddress,
-  includeContact: boolean
+  includeContact: boolean,
 ): Partial<Record<keyof CheckoutAddress, string>> {
   const errors: Partial<Record<keyof CheckoutAddress, string>> = {};
 
-  if (!address.firstName.trim()) errors.firstName = 'El nombre es requerido';
-  if (!address.lastName.trim()) errors.lastName = 'El apellido es requerido';
-  if (!address.address1.trim()) errors.address1 = 'La dirección es requerida';
-  if (!address.city.trim()) errors.city = 'La ciudad es requerida';
-  if (!address.state.trim()) errors.state = 'El estado es requerido';
-  if (!address.postcode.trim()) errors.postcode = 'El código postal es requerido';
-  if (!address.country.trim()) errors.country = 'El país es requerido';
+  if (!address.firstName.trim()) {
+    errors.firstName = 'El nombre es requerido';
+  }
+  if (!address.lastName.trim()) {
+    errors.lastName = 'El apellido es requerido';
+  }
+  if (!address.address1.trim()) {
+    errors.address1 = 'La dirección es requerida';
+  }
+  if (!address.city.trim()) {
+    errors.city = 'La ciudad es requerida';
+  }
+  if (!address.state.trim()) {
+    errors.state = 'El estado es requerido';
+  }
+  if (!address.postcode.trim()) {
+    errors.postcode = 'El código postal es requerido';
+  }
+  if (!address.country.trim()) {
+    errors.country = 'El país es requerido';
+  }
 
   if (address.postcode.trim() && !/^\d{5}$/.test(address.postcode.trim())) {
     errors.postcode = 'El código postal debe tener 5 dígitos';

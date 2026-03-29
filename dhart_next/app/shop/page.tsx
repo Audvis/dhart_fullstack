@@ -1,4 +1,4 @@
-"use client";
+'use client';
 import HomeShopScreen from '../../src/modules/shop/screens/HomeShopScreen';
 
 const Home = () => {

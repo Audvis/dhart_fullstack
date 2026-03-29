@@ -1,27 +1,27 @@
-"use client";
+'use client';
 
-import { useState, useMemo } from "react";
-import Link from "next/link";
-import Image from "next/image";
-import { WordPressPost } from "@/src/types/wordpress";
-import { stripHTML, stripHTMLTags } from "@/src/lib/security/sanitize";
-import { Badge, Button } from "@/src/shared/ui/atoms";
-import { EmptyState } from "@/src/shared/ui/molecules";
-import BlogPostCard from "./BlogPostCard";
+import { useState, useMemo } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { type WordPressPost } from '@/src/types/wordpress';
+import { stripHTML, stripHTMLTags } from '@/src/lib/security/sanitize';
+import { Badge, Button } from '@/src/shared/ui/atoms';
+import { EmptyState } from '@/src/shared/ui/molecules';
+import BlogPostCard from './BlogPostCard';
 import {
   getFeaturedImageUrl,
   getFeaturedImageAlt,
   getCategories,
   formatPostDate,
   estimateReadingTime,
-} from "../utils/post-helpers";
+} from '../utils/post-helpers';
 
 interface BlogPageContentProps {
   posts: WordPressPost[];
 }
 
 export default function BlogPageContent({ posts }: BlogPageContentProps) {
-  const [activeCategory, setActiveCategory] = useState<string>("Todos");
+  const [activeCategory, setActiveCategory] = useState<string>('Todos');
   const [featuredImgError, setFeaturedImgError] = useState(false);
 
   const categories = useMemo(() => {
@@ -29,14 +29,14 @@ export default function BlogPageContent({ posts }: BlogPageContentProps) {
     posts.forEach((post) => {
       getCategories(post).forEach((cat) => cats.add(cat.name));
     });
-    return ["Todos", ...Array.from(cats)];
+    return ['Todos', ...Array.from(cats)];
   }, [posts]);
 
   const filteredPosts = useMemo(() => {
-    if (activeCategory === "Todos") return posts;
-    return posts.filter((post) =>
-      getCategories(post).some((cat) => cat.name === activeCategory)
-    );
+    if (activeCategory === 'Todos') {
+      return posts;
+    }
+    return posts.filter((post) => getCategories(post).some((cat) => cat.name === activeCategory));
   }, [posts, activeCategory]);
 
   const featuredPost = filteredPosts[0];
@@ -65,8 +65,8 @@ export default function BlogPageContent({ posts }: BlogPageContentProps) {
               onClick={() => setActiveCategory(category)}
               className={`px-6 py-2 rounded-full font-semibold transition-all ${
                 activeCategory === category
-                  ? "bg-primary text-black hover:scale-105"
-                  : "bg-gray-200/50 dark:bg-gray-800/50 hover:bg-gray-200 dark:hover:bg-gray-800"
+                  ? 'bg-primary text-black hover:scale-105'
+                  : 'bg-gray-200/50 dark:bg-gray-800/50 hover:bg-gray-200 dark:hover:bg-gray-800'
               }`}
             >
               {category}
@@ -84,7 +84,7 @@ export default function BlogPageContent({ posts }: BlogPageContentProps) {
               title="No hay articulos"
               description={`No hay articulos en la categoria "${activeCategory}".`}
             />
-            <Button onClick={() => setActiveCategory("Todos")} size="sm">
+            <Button onClick={() => setActiveCategory('Todos')} size="sm">
               Ver todos
             </Button>
           </div>
@@ -112,9 +112,7 @@ export default function BlogPageContent({ posts }: BlogPageContentProps) {
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center">
-                  <span className="material-symbols-outlined text-gray-400 text-7xl">
-                    article
-                  </span>
+                  <span className="material-symbols-outlined text-gray-400 text-7xl">article</span>
                 </div>
               )}
             </Link>
@@ -135,17 +133,14 @@ export default function BlogPageContent({ posts }: BlogPageContentProps) {
               </p>
               <div className="flex items-center justify-between">
                 <span className="text-sm text-gray-600 dark:text-gray-400">
-                  {estimateReadingTime(featuredPost.content.rendered)} min de
-                  lectura
+                  {estimateReadingTime(featuredPost.content.rendered)} min de lectura
                 </span>
                 <Link
                   href={`/blog/${featuredPost.slug}`}
                   className="inline-flex items-center gap-2 text-primary font-bold hover:gap-3 transition-all"
                 >
                   Leer mas
-                  <span className="material-symbols-outlined text-xl">
-                    arrow_forward
-                  </span>
+                  <span className="material-symbols-outlined text-xl">arrow_forward</span>
                 </Link>
               </div>
             </div>

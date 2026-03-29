@@ -13,6 +13,7 @@ This document outlines the security measures implemented in this Next.js applica
 - Never commit actual credentials to version control
 
 **Action Required:**
+
 ```bash
 # Copy .env.example to .env and fill with actual credentials
 cp .env.example .env
@@ -50,6 +51,7 @@ cp .env.example .env
 **Status:**  Implemented
 
 Passwords must meet the following criteria:
+
 - Minimum 12 characters
 - At least one uppercase letter
 - At least one lowercase letter
@@ -62,6 +64,7 @@ Passwords must meet the following criteria:
 **Status:**  Implemented
 
 Configured in `next.config.mjs`:
+
 - `Strict-Transport-Security` - Forces HTTPS
 - `X-Frame-Options` - Prevents clickjacking
 - `X-Content-Type-Options` - Prevents MIME sniffing
@@ -96,9 +99,10 @@ Configured in `next.config.mjs`:
   npm audit fix
   ```
 
-## =¨ Critical Security Reminders
+## =ï¿½ Critical Security Reminders
 
 ### DO:
+
  Keep `.env` files secure and never commit them
  Rotate API keys regularly (every 90 days)
  Run `npm audit` before deployments
@@ -108,6 +112,7 @@ Configured in `next.config.mjs`:
  Review code changes for security implications
 
 ### DON'T:
+
 L Never commit `.env` files
 L Never log sensitive information
 L Never disable security headers
@@ -115,7 +120,7 @@ L Never use weak passwords
 L Never expose API keys in client-side code
 L Never trust user input without validation
 
-## =Ë Security Checklist for Deployment
+## =ï¿½ Security Checklist for Deployment
 
 Before deploying to production:
 
@@ -130,7 +135,9 @@ Before deploying to production:
 - [ ] Firewall rules are configured
 - [ ] Rate limiting is configured at infrastructure level
 
-## = Security Testing
+## =
+
+Security Testing
 
 Recommended security tests:
 
@@ -140,7 +147,7 @@ Recommended security tests:
 4. **Rate Limiting**: Test API endpoints for abuse
 5. **Authentication**: Test password reset, login attempts
 
-## =Þ Reporting Security Issues
+## =ï¿½ Reporting Security Issues
 
 If you discover a security vulnerability:
 
@@ -155,14 +162,14 @@ If you discover a security vulnerability:
 - **API Keys**: Rotate every 90 days
 - **Security Review**: Conduct quarterly security audits
 
-## =Ú Additional Resources
+## =ï¿½ Additional Resources
 
 - [OWASP Top 10](https://owasp.org/www-project-top-ten/)
 - [Next.js Security Best Practices](https://nextjs.org/docs/advanced-features/security-headers)
 - [WordPress Security Guide](https://wordpress.org/support/article/hardening-wordpress/)
 - [WooCommerce Security](https://woocommerce.com/document/woocommerce-security/)
 
-## =á Security Features Roadmap
+## =ï¿½ Security Features Roadmap
 
 ### Future Enhancements (Recommended):
 

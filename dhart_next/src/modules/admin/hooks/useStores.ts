@@ -2,7 +2,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import * as storesService from '../services/stores_service';
-import { Store } from '../types/admin';
+import { type Store } from '../types/admin';
 
 export function useStores(active?: boolean) {
   return useQuery({

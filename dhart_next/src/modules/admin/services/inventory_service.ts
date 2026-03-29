@@ -1,9 +1,11 @@
-import { StoreInventory, Shipment, StoreStock } from '../types/admin';
+import { type StoreInventory, type Shipment, type StoreStock } from '../types/admin';
 import { fetchAdminApi } from './admin_api';
 
 export async function getShipments(storeId?: number): Promise<Shipment[]> {
   const params = new URLSearchParams();
-  if (storeId) params.set('store_id', String(storeId));
+  if (storeId) {
+    params.set('store_id', String(storeId));
+  }
   const query = params.toString();
   return fetchAdminApi<Shipment[]>(`inventory/shipments${query ? `?${query}` : ''}`);
 }
@@ -40,15 +42,24 @@ export async function deleteShipment(id: number): Promise<void> {
 
 export async function getStockByStore(storeId?: number): Promise<StoreStock[]> {
   const params = new URLSearchParams();
-  if (storeId) params.set('store_id', String(storeId));
+  if (storeId) {
+    params.set('store_id', String(storeId));
+  }
   const query = params.toString();
   return fetchAdminApi<StoreStock[]>(`inventory/stock-by-store${query ? `?${query}` : ''}`);
 }
 
-export async function getInventory(storeId?: number, hasStock?: boolean): Promise<StoreInventory[]> {
+export async function getInventory(
+  storeId?: number,
+  hasStock?: boolean,
+): Promise<StoreInventory[]> {
   const params = new URLSearchParams();
-  if (storeId) params.set('store_id', String(storeId));
-  if (hasStock !== undefined) params.set('has_stock', String(hasStock));
+  if (storeId) {
+    params.set('store_id', String(storeId));
+  }
+  if (hasStock !== undefined) {
+    params.set('has_stock', String(hasStock));
+  }
   const query = params.toString();
   return fetchAdminApi<StoreInventory[]>(`inventory${query ? `?${query}` : ''}`);
 }
@@ -64,7 +75,10 @@ export async function createInventoryItem(data: Partial<StoreInventory>): Promis
   });
 }
 
-export async function updateInventoryItem(id: number, data: Partial<StoreInventory>): Promise<StoreInventory> {
+export async function updateInventoryItem(
+  id: number,
+  data: Partial<StoreInventory>,
+): Promise<StoreInventory> {
   return fetchAdminApi<StoreInventory>(`inventory/${id}`, {
     method: 'PUT',
     body: JSON.stringify(data),

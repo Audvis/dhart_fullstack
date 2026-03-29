@@ -1,6 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { fetchWooCommerce, buildWooCommerceUrl, getWooCommerceAuthHeaders } from '@/src/lib/woocommerce';
-import { WooCommerceOrder, WooCommerceCreateOrderPayload } from '@/src/types/woocommerce';
+import { type NextRequest, NextResponse } from 'next/server';
+import {
+  fetchWooCommerce,
+  buildWooCommerceUrl,
+  getWooCommerceAuthHeaders,
+} from '@/src/lib/woocommerce';
+import { type WooCommerceOrder, type WooCommerceCreateOrderPayload } from '@/src/types/woocommerce';
 import { validateInteger } from '@/src/lib/security/validation';
 
 /**
@@ -15,34 +19,32 @@ export async function POST(request: NextRequest) {
     if (!body.billing || !body.shipping || !body.line_items?.length) {
       return NextResponse.json(
         { error: 'Missing required fields: billing, shipping, line_items' },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     if (!body.billing.email || !body.billing.first_name || !body.billing.last_name) {
       return NextResponse.json(
         { error: 'Billing must include first_name, last_name, and email' },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     // Validate billing email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(body.billing.email)) {
-      return NextResponse.json(
-        { error: 'Invalid billing email format' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Invalid billing email format' }, { status: 400 });
     }
 
     // Validate line_items have positive quantities
     const invalidItems = body.line_items.some(
-      (item: { quantity?: number }) => !item.quantity || item.quantity <= 0 || !Number.isInteger(item.quantity)
+      (item: { quantity?: number }) =>
+        !item.quantity || item.quantity <= 0 || !Number.isInteger(item.quantity),
     );
     if (invalidItems) {
       return NextResponse.json(
         { error: 'All line items must have a positive integer quantity' },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -58,20 +60,14 @@ export async function POST(request: NextRequest) {
     if (!response.ok) {
       const errorText = await response.text();
       console.error('WooCommerce order creation failed:', errorText);
-      return NextResponse.json(
-        { error: 'Failed to create order' },
-        { status: response.status }
-      );
+      return NextResponse.json({ error: 'Failed to create order' }, { status: response.status });
     }
 
     const order: WooCommerceOrder = await response.json();
     return NextResponse.json(order, { status: 201 });
   } catch (error) {
     console.error('Error creating order:', error);
-    return NextResponse.json(
-      { error: 'Failed to create order' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to create order' }, { status: 500 });
   }
 }
 
@@ -85,10 +81,7 @@ export async function GET(request: NextRequest) {
 
     const customerId = validateInteger(searchParams.get('customer'), 0, 0);
     if (!customerId) {
-      return NextResponse.json(
-        { error: 'Customer ID is required' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Customer ID is required' }, { status: 400 });
     }
 
     const params: Record<string, string | number | boolean> = {
@@ -103,9 +96,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(orders);
   } catch (error) {
     console.error('Error fetching orders:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch orders' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to fetch orders' }, { status: 500 });
   }
 }

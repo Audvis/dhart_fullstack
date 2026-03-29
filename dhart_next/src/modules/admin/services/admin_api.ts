@@ -1,9 +1,6 @@
 import { useAuthStore } from '@/src/modules/auth/store/authStore';
 
-export async function fetchAdminApi<T>(
-  endpoint: string,
-  options: RequestInit = {}
-): Promise<T> {
+export async function fetchAdminApi<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const url = `/api/admin/${endpoint}`;
   const token = useAuthStore.getState().token;
 
@@ -39,7 +36,9 @@ export async function fetchAdminApi<T>(
 
       if (!retryResponse.ok) {
         const errorData = await retryResponse.json().catch(() => ({}));
-        throw new Error(errorData.error || `Error: ${retryResponse.status} ${retryResponse.statusText}`);
+        throw new Error(
+          errorData.error || `Error: ${retryResponse.status} ${retryResponse.statusText}`,
+        );
       }
 
       return retryResponse.json();

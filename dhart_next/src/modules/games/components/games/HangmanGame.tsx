@@ -1,11 +1,15 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { HangmanLevel, getWordForLevel } from '../../config/hangmanLevels';
+import { type HangmanLevel, getWordForLevel } from '../../config/hangmanLevels';
 
 interface HangmanGameProps {
   level: HangmanLevel;
-  onComplete: (result: { score: number; result: 'win' | 'lose'; game_data: Record<string, unknown> }) => void;
+  onComplete: (result: {
+    score: number;
+    result: 'win' | 'lose';
+    game_data: Record<string, unknown>;
+  }) => void;
 }
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
@@ -13,13 +17,12 @@ const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 export default function HangmanGame({ level, onComplete }: HangmanGameProps) {
   const [word] = useState(() => getWordForLevel(level));
   const [guessedLetters, setGuessedLetters] = useState<Set<string>>(new Set());
-  const [startTime] = useState(Date.now());
   const [elapsedTime, setElapsedTime] = useState(0);
-  const [gameOver, setGameOver] = useState(false);
   const timerRef = useRef<NodeJS.Timeout>();
   const completedRef = useRef(false);
+  const startTimeRef = useRef<number | null>(null);
 
-  const wrongGuesses = Array.from(guessedLetters).filter(l => !word.includes(l));
+  const wrongGuesses = Array.from(guessedLetters).filter((l) => !word.includes(l));
   const wrongCount = wrongGuesses.length;
   const maxWrong = level.maxWrongGuesses;
   const remaining = Math.max(0, level.timeLimitSeconds - elapsedTime);
@@ -30,21 +33,23 @@ export default function HangmanGame({ level, onComplete }: HangmanGameProps) {
   revealedPositions.add(0);
   revealedPositions.add(word.length - 1);
 
-  const isWin = word.split('').every((letter, i) =>
-    revealedPositions.has(i) || guessedLetters.has(letter)
-  );
+  const isWin = word
+    .split('')
+    .every((letter, i) => revealedPositions.has(i) || guessedLetters.has(letter));
   const isLose = wrongCount >= maxWrong;
+  const isTimeUp = elapsedTime >= level.timeLimitSeconds;
+  const gameOver = isWin || isLose || isTimeUp;
 
   // Timer
   useEffect(() => {
+    startTimeRef.current = Date.now();
     timerRef.current = setInterval(() => {
-      const elapsed = Math.floor((Date.now() - startTime) / 1000);
+      const elapsed = Math.floor((Date.now() - (startTimeRef.current ?? Date.now())) / 1000);
       setElapsedTime(elapsed);
 
       if (elapsed >= level.timeLimitSeconds && !completedRef.current) {
         completedRef.current = true;
         clearInterval(timerRef.current);
-        setGameOver(true);
         onComplete({
           score: 0,
           result: 'lose',
@@ -58,17 +63,18 @@ export default function HangmanGame({ level, onComplete }: HangmanGameProps) {
       }
     }, 1000);
     return () => clearInterval(timerRef.current);
-  }, [startTime, level.timeLimitSeconds]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [level.timeLimitSeconds]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Win/Lose
   useEffect(() => {
-    if (completedRef.current) return;
+    if (completedRef.current) {
+      return;
+    }
 
     if (isWin) {
       completedRef.current = true;
       clearInterval(timerRef.current);
-      setGameOver(true);
-      const timeSeconds = Math.floor((Date.now() - startTime) / 1000);
+      const timeSeconds = Math.floor((Date.now() - (startTimeRef.current ?? Date.now())) / 1000);
       const maxScore = 1000;
       const wrongPenalty = wrongCount * (maxScore / maxWrong);
       const timePenalty = timeSeconds * 2;
@@ -89,8 +95,7 @@ export default function HangmanGame({ level, onComplete }: HangmanGameProps) {
     } else if (isLose) {
       completedRef.current = true;
       clearInterval(timerRef.current);
-      setGameOver(true);
-      const timeSeconds = Math.floor((Date.now() - startTime) / 1000);
+      const timeSeconds = Math.floor((Date.now() - (startTimeRef.current ?? Date.now())) / 1000);
 
       setTimeout(() => {
         onComplete({
@@ -107,16 +112,27 @@ export default function HangmanGame({ level, onComplete }: HangmanGameProps) {
     }
   }, [isWin, isLose]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const handleGuess = useCallback((letter: string) => {
-    if (gameOver || guessedLetters.has(letter)) return;
-    setGuessedLetters(prev => { const next = new Set(Array.from(prev)); next.add(letter); return next; });
-  }, [gameOver, guessedLetters]);
+  const handleGuess = useCallback(
+    (letter: string) => {
+      if (gameOver || guessedLetters.has(letter)) {
+        return;
+      }
+      setGuessedLetters((prev) => {
+        const next = new Set(Array.from(prev));
+        next.add(letter);
+        return next;
+      });
+    },
+    [gameOver, guessedLetters],
+  );
 
   // Keyboard listener
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const letter = e.key.toUpperCase();
-      if (ALPHABET.includes(letter)) handleGuess(letter);
+      if (ALPHABET.includes(letter)) {
+        handleGuess(letter);
+      }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
@@ -132,15 +148,23 @@ export default function HangmanGame({ level, onComplete }: HangmanGameProps) {
     <div className="flex flex-col items-center gap-8">
       {/* Stats */}
       <div className="flex flex-wrap items-center justify-center gap-4 text-sm">
-        <div className={`flex items-center gap-2 px-4 py-2 rounded-lg ${isLowTime ? 'bg-red-100 dark:bg-red-900/30' : 'bg-gray-100 dark:bg-gray-800'}`}>
-          <span className={isLowTime ? 'text-red-500' : 'text-gray-500 dark:text-gray-400'}>Restante</span>
-          <span className={`font-bold ${isLowTime ? 'text-red-500 animate-pulse' : 'text-gray-900 dark:text-white'}`}>
+        <div
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg ${isLowTime ? 'bg-red-100 dark:bg-red-900/30' : 'bg-gray-100 dark:bg-gray-800'}`}
+        >
+          <span className={isLowTime ? 'text-red-500' : 'text-gray-500 dark:text-gray-400'}>
+            Restante
+          </span>
+          <span
+            className={`font-bold ${isLowTime ? 'text-red-500 animate-pulse' : 'text-gray-900 dark:text-white'}`}
+          >
             {formatTime(remaining)}
           </span>
         </div>
         <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-800">
           <span className="text-gray-500 dark:text-gray-400">Errores</span>
-          <span className={`font-bold ${wrongCount >= maxWrong - 1 ? 'text-red-500' : 'text-gray-900 dark:text-white'}`}>
+          <span
+            className={`font-bold ${wrongCount >= maxWrong - 1 ? 'text-red-500' : 'text-gray-900 dark:text-white'}`}
+          >
             {wrongCount}/{maxWrong}
           </span>
         </div>
@@ -161,9 +185,10 @@ export default function HangmanGame({ level, onComplete }: HangmanGameProps) {
               className={`
                 w-10 h-12 sm:w-12 sm:h-14 flex items-center justify-center rounded-lg text-xl sm:text-2xl font-black
                 border-2 transition-all duration-300
-                ${isRevealed
-                  ? 'border-primary/50 bg-primary/10 text-primary'
-                  : 'border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800/50'
+                ${
+                  isRevealed
+                    ? 'border-primary/50 bg-primary/10 text-primary'
+                    : 'border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800/50'
                 }
                 ${gameOver && !isRevealed ? 'border-red-400 bg-red-50 dark:bg-red-900/20 text-red-500' : ''}
               `}
@@ -176,9 +201,7 @@ export default function HangmanGame({ level, onComplete }: HangmanGameProps) {
 
       {/* Game over message */}
       {gameOver && isLose && (
-        <p className="text-red-500 font-bold text-lg">
-          La palabra era: {word}
-        </p>
+        <p className="text-red-500 font-bold text-lg">La palabra era: {word}</p>
       )}
 
       {/* Keyboard */}
@@ -196,11 +219,12 @@ export default function HangmanGame({ level, onComplete }: HangmanGameProps) {
                 disabled={isGuessed || gameOver}
                 className={`
                   w-9 h-10 sm:w-10 sm:h-11 rounded-lg font-bold text-sm transition-all duration-150
-                  ${isCorrect
-                    ? 'bg-primary/20 text-primary border border-primary/40'
-                    : isWrong
-                      ? 'bg-red-100 dark:bg-red-900/30 text-red-400 border border-red-300 dark:border-red-800'
-                      : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:border-primary/50 hover:bg-primary/10 cursor-pointer'
+                  ${
+                    isCorrect
+                      ? 'bg-primary/20 text-primary border border-primary/40'
+                      : isWrong
+                        ? 'bg-red-100 dark:bg-red-900/30 text-red-400 border border-red-300 dark:border-red-800'
+                        : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:border-primary/50 hover:bg-primary/10 cursor-pointer'
                   }
                   ${isGuessed ? 'opacity-60 cursor-not-allowed' : ''}
                 `}
@@ -219,25 +243,106 @@ export default function HangmanGame({ level, onComplete }: HangmanGameProps) {
 function HangmanDrawing({ wrongCount }: { wrongCount: number }) {
   const parts = [
     // 1: Base
-    <line key="base" x1="20" y1="200" x2="140" y2="200" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />,
+    <line
+      key="base"
+      x1="20"
+      y1="200"
+      x2="140"
+      y2="200"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+    />,
     // 2: Poste vertical
-    <line key="pole" x1="50" y1="200" x2="50" y2="30" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />,
+    <line
+      key="pole"
+      x1="50"
+      y1="200"
+      x2="50"
+      y2="30"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+    />,
     // 3: Poste horizontal
-    <line key="top" x1="50" y1="30" x2="130" y2="30" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />,
+    <line
+      key="top"
+      x1="50"
+      y1="30"
+      x2="130"
+      y2="30"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+    />,
     // 4: Cuerda
-    <line key="rope" x1="130" y1="30" x2="130" y2="55" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />,
+    <line
+      key="rope"
+      x1="130"
+      y1="30"
+      x2="130"
+      y2="55"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+    />,
     // 5: Cabeza
     <circle key="head" cx="130" cy="70" r="15" fill="none" stroke="currentColor" strokeWidth="2" />,
     // 6: Cuerpo
-    <line key="body" x1="130" y1="85" x2="130" y2="135" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />,
+    <line
+      key="body"
+      x1="130"
+      y1="85"
+      x2="130"
+      y2="135"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+    />,
     // 7: Brazo izquierdo
-    <line key="left-arm" x1="130" y1="100" x2="105" y2="120" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />,
+    <line
+      key="left-arm"
+      x1="130"
+      y1="100"
+      x2="105"
+      y2="120"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+    />,
     // 8: Brazo derecho
-    <line key="right-arm" x1="130" y1="100" x2="155" y2="120" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />,
+    <line
+      key="right-arm"
+      x1="130"
+      y1="100"
+      x2="155"
+      y2="120"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+    />,
     // 9: Pierna izquierda
-    <line key="left-leg" x1="130" y1="135" x2="105" y2="165" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />,
+    <line
+      key="left-leg"
+      x1="130"
+      y1="135"
+      x2="105"
+      y2="165"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+    />,
     // 10: Pierna derecha
-    <line key="right-leg" x1="130" y1="135" x2="155" y2="165" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />,
+    <line
+      key="right-leg"
+      x1="130"
+      y1="135"
+      x2="155"
+      y2="165"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+    />,
   ];
 
   // Mapear wrongCount a las partes visibles segun maxWrong

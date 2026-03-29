@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { WooCommerceProduct } from '@/src/types/woocommerce';
+import { type WooCommerceProduct } from '@/src/types/woocommerce';
 import { getRandomProducts } from '@/src/modules/shop/services/products_services';
 import ProductCard from '@/src/modules/shop/components/HomeShop/ProductCard';
 
@@ -41,7 +41,9 @@ export default function HomeNovedades() {
     );
   }
 
-  if (products.length === 0) return null;
+  if (products.length === 0) {
+    return null;
+  }
 
   return (
     <section>

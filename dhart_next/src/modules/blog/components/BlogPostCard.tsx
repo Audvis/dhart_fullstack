@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { WordPressPost } from '@/src/types/wordpress';
+import { type WordPressPost } from '@/src/types/wordpress';
 import { stripHTML, stripHTMLTags } from '@/src/lib/security/sanitize';
 import { Badge } from '@/src/shared/ui/atoms';
 import {
@@ -49,9 +49,7 @@ export default function BlogPostCard({ post }: BlogPostCardProps) {
       </Link>
       <div className="p-6">
         <div className="flex items-center gap-3 mb-3">
-          {categories[0] && (
-            <Badge className="text-primary">{categories[0].name}</Badge>
-          )}
+          {categories[0] && <Badge className="text-primary">{categories[0].name}</Badge>}
           <span className="text-xs text-gray-600 dark:text-gray-400">{date}</span>
         </div>
         <Link href={`/blog/${post.slug}`}>
@@ -63,7 +61,9 @@ export default function BlogPostCard({ post }: BlogPostCardProps) {
           {excerpt}
         </p>
         <div className="flex items-center justify-between">
-          <span className="text-xs text-gray-600 dark:text-gray-400">{readTime} min de lectura</span>
+          <span className="text-xs text-gray-600 dark:text-gray-400">
+            {readTime} min de lectura
+          </span>
           <Link
             href={`/blog/${post.slug}`}
             className="inline-flex items-center gap-1 text-primary font-bold text-sm group-hover:gap-2 transition-all"

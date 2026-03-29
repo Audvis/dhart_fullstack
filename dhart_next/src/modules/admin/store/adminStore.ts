@@ -20,7 +20,9 @@ export const useAdminStore = create<AdminStore>()(
     (set) => ({
       selectedStoreId: null,
       dateRange: {
-        from: new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0],
+        from: new Date(new Date().getFullYear(), new Date().getMonth(), 1)
+          .toISOString()
+          .split('T')[0],
         to: new Date().toISOString().split('T')[0],
       },
       sidebarCollapsed: false,
@@ -37,6 +39,6 @@ export const useAdminStore = create<AdminStore>()(
         dateRange: state.dateRange,
         sidebarCollapsed: state.sidebarCollapsed,
       }),
-    }
-  )
+    },
+  ),
 );

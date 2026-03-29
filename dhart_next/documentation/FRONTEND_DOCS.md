@@ -9,19 +9,19 @@ Integra WooCommerce para productos/ordenes, WordPress para blog/contenido, y un 
 
 ## Stack Tecnologico
 
-| Tecnologia | Version | Uso |
-|---|---|---|
-| Next.js | 14.2.33 | Framework principal (App Router) |
-| React | 18.3.1 | UI Library |
-| TypeScript | 5 | Tipado estatico |
-| Tailwind CSS | 3.4.16 | Estilos utilitarios |
-| Zustand | 4.5.2 | Estado global del cliente |
+| Tecnologia     | Version | Uso                                    |
+| -------------- | ------- | -------------------------------------- |
+| Next.js        | 14.2.33 | Framework principal (App Router)       |
+| React          | 18.3.1  | UI Library                             |
+| TypeScript     | 5       | Tipado estatico                        |
+| Tailwind CSS   | 3.4.16  | Estilos utilitarios                    |
+| Zustand        | 4.5.2   | Estado global del cliente              |
 | TanStack Query | 5.59.16 | Cache y fetching de datos del servidor |
-| DOMPurify | 3.3.0 | Sanitizacion HTML (prevencion XSS) |
-| Recharts | 3.8.0 | Graficas y visualizacion de datos |
-| Sonner | 2.0.7 | Notificaciones toast |
-| Sharp | 0.34.5 | Optimizacion de imagenes |
-| next-themes | 0.4.6 | Soporte dark mode |
+| DOMPurify      | 3.3.0   | Sanitizacion HTML (prevencion XSS)     |
+| Recharts       | 3.8.0   | Graficas y visualizacion de datos      |
+| Sonner         | 2.0.7   | Notificaciones toast                   |
+| Sharp          | 0.34.5  | Optimizacion de imagenes               |
+| next-themes    | 0.4.6   | Soporte dark mode                      |
 
 ---
 
@@ -99,14 +99,14 @@ modulo/
 
 ### Modulos Principales
 
-| Modulo | Descripcion | Componentes Clave |
-|---|---|---|
-| **auth** | Autenticacion y perfil | LoginForm, RegisterForm, UserMenu, UserProfile |
+| Modulo    | Descripcion             | Componentes Clave                                                                         |
+| --------- | ----------------------- | ----------------------------------------------------------------------------------------- |
+| **auth**  | Autenticacion y perfil  | LoginForm, RegisterForm, UserMenu, UserProfile                                            |
 | **admin** | Panel de administracion | DashboardScreen, StoresScreen, InventoryScreen, ExpensesScreen, IncomeScreen, SalesScreen |
-| **shop** | Catalogo y carrito | CartDrawer, CartIcon, Checkout |
-| **blog** | Blog WordPress | BlogPostCard, BlogPostDetail, BlogPageContent |
-| **home** | Homepage | HomeBlogSection, HomeNovedades |
-| **pages** | Paginas WordPress | WordPressPageContent |
+| **shop**  | Catalogo y carrito      | CartDrawer, CartIcon, Checkout                                                            |
+| **blog**  | Blog WordPress          | BlogPostCard, BlogPostDetail, BlogPageContent                                             |
+| **home**  | Homepage                | HomeBlogSection, HomeNovedades                                                            |
+| **pages** | Paginas WordPress       | WordPressPageContent                                                                      |
 
 ---
 
@@ -139,6 +139,7 @@ NODE_ENV=production
 ## API Routes (Proxy Layer)
 
 Next.js actua como **gateway seguro** entre el cliente y los backends. Esto permite:
+
 - Ocultar credenciales del servidor (WooCommerce keys, Flask API key)
 - Validar inputs antes de reenviar
 - Controlar cache por endpoint
@@ -146,44 +147,44 @@ Next.js actua como **gateway seguro** entre el cliente y los backends. Esto perm
 
 ### Endpoints de Autenticacion
 
-| Metodo | Ruta | Descripcion | Backend |
-|---|---|---|---|
-| POST | `/api/auth/login` | Login de usuario | WordPress custom endpoint |
-| POST | `/api/auth/me` | Validar sesion actual | WordPress custom endpoint |
-| POST | `/api/auth/register` | Registro de nuevo cliente | WooCommerce `/wc/v3/customers` |
-| PUT | `/api/auth/profile` | Actualizar perfil | WooCommerce `/wc/v3/customers/{id}` |
+| Metodo | Ruta                 | Descripcion               | Backend                             |
+| ------ | -------------------- | ------------------------- | ----------------------------------- |
+| POST   | `/api/auth/login`    | Login de usuario          | WordPress custom endpoint           |
+| POST   | `/api/auth/me`       | Validar sesion actual     | WordPress custom endpoint           |
+| POST   | `/api/auth/register` | Registro de nuevo cliente | WooCommerce `/wc/v3/customers`      |
+| PUT    | `/api/auth/profile`  | Actualizar perfil         | WooCommerce `/wc/v3/customers/{id}` |
 
 ### Endpoints Publicos (con cache)
 
-| Metodo | Ruta | Descripcion | Cache | Backend |
-|---|---|---|---|---|
-| GET | `/api/products` | Listar productos | 60s | WooCommerce |
-| GET | `/api/products/[id]` | Detalle de producto | 60s | WooCommerce |
-| GET | `/api/categories` | Listar categorias | 300s | WooCommerce |
-| GET | `/api/posts` | Listar posts del blog | 120s | WordPress |
-| GET | `/api/posts/[slug]` | Detalle de post | 120s | WordPress |
-| GET/POST | `/api/orders` | Listar/crear ordenes | - | WooCommerce |
-| GET | `/api/orders/[id]` | Detalle de orden | - | WooCommerce |
+| Metodo   | Ruta                 | Descripcion           | Cache | Backend     |
+| -------- | -------------------- | --------------------- | ----- | ----------- |
+| GET      | `/api/products`      | Listar productos      | 60s   | WooCommerce |
+| GET      | `/api/products/[id]` | Detalle de producto   | 60s   | WooCommerce |
+| GET      | `/api/categories`    | Listar categorias     | 300s  | WooCommerce |
+| GET      | `/api/posts`         | Listar posts del blog | 120s  | WordPress   |
+| GET      | `/api/posts/[slug]`  | Detalle de post       | 120s  | WordPress   |
+| GET/POST | `/api/orders`        | Listar/crear ordenes  | -     | WooCommerce |
+| GET      | `/api/orders/[id]`   | Detalle de orden      | -     | WooCommerce |
 
 ### Endpoints Admin (proxy a Flask, sin cache)
 
-| Metodo | Ruta | Descripcion |
-|---|---|---|
-| GET, POST | `/api/admin/stores` | Listar/crear tiendas |
-| GET, PUT, DELETE | `/api/admin/stores/[id]` | CRUD tienda individual |
-| GET, POST | `/api/admin/inventory` | Listar/crear items de inventario |
-| GET, PUT, DELETE | `/api/admin/inventory/[id]` | CRUD item de inventario |
-| GET, POST | `/api/admin/inventory/shipments` | Listar/crear envios |
-| GET, DELETE | `/api/admin/inventory/shipments/[id]` | Ver/eliminar envio |
-| GET | `/api/admin/inventory/stock-by-store` | Stock agrupado por tienda |
-| GET, POST | `/api/admin/expenses` | Listar/crear gastos |
-| GET, PUT, DELETE | `/api/admin/expenses/[id]` | CRUD gasto individual |
-| GET, POST | `/api/admin/income` | Listar/crear ingresos |
-| GET, PUT, DELETE | `/api/admin/income/[id]` | CRUD ingreso individual |
-| GET, POST | `/api/admin/sales` | Listar/crear ventas |
-| GET, PUT, DELETE | `/api/admin/sales/[id]` | CRUD venta individual |
-| GET | `/api/admin/dashboard/[...path]` | Analiticas del dashboard |
-| GET | `/api/admin/woocommerce/[...path]` | Proxy WooCommerce via Flask |
+| Metodo           | Ruta                                  | Descripcion                      |
+| ---------------- | ------------------------------------- | -------------------------------- |
+| GET, POST        | `/api/admin/stores`                   | Listar/crear tiendas             |
+| GET, PUT, DELETE | `/api/admin/stores/[id]`              | CRUD tienda individual           |
+| GET, POST        | `/api/admin/inventory`                | Listar/crear items de inventario |
+| GET, PUT, DELETE | `/api/admin/inventory/[id]`           | CRUD item de inventario          |
+| GET, POST        | `/api/admin/inventory/shipments`      | Listar/crear envios              |
+| GET, DELETE      | `/api/admin/inventory/shipments/[id]` | Ver/eliminar envio               |
+| GET              | `/api/admin/inventory/stock-by-store` | Stock agrupado por tienda        |
+| GET, POST        | `/api/admin/expenses`                 | Listar/crear gastos              |
+| GET, PUT, DELETE | `/api/admin/expenses/[id]`            | CRUD gasto individual            |
+| GET, POST        | `/api/admin/income`                   | Listar/crear ingresos            |
+| GET, PUT, DELETE | `/api/admin/income/[id]`              | CRUD ingreso individual          |
+| GET, POST        | `/api/admin/sales`                    | Listar/crear ventas              |
+| GET, PUT, DELETE | `/api/admin/sales/[id]`               | CRUD venta individual            |
+| GET              | `/api/admin/dashboard/[...path]`      | Analiticas del dashboard         |
+| GET              | `/api/admin/woocommerce/[...path]`    | Proxy WooCommerce via Flask      |
 
 ---
 
@@ -202,22 +203,25 @@ Next.js actua como **gateway seguro** entre el cliente y los backends. Esto perm
 ## Patrones de Llamadas API
 
 ### Endpoints Publicos (WooCommerce directo)
+
 ```typescript
 // src/lib/woocommerce.ts
 const products = await fetchWooCommerce<WooCommerceProduct[]>(
   'products',
   { page: 1, per_page: 20 },
-  { next: { revalidate: 60 } }
+  { next: { revalidate: 60 } },
 );
 ```
 
 ### Endpoints Admin (proxy a Flask)
+
 ```typescript
 // src/modules/admin/services/admin_api.ts
 const stores = await fetchAdminApi<Store[]>('stores');
 ```
 
 ### Patron de Services
+
 ```typescript
 // Cada modulo expone funciones de servicio que envuelven las llamadas
 export async function getStores(): Promise<Store[]> {
@@ -226,11 +230,12 @@ export async function getStores(): Promise<Store[]> {
 ```
 
 ### Hooks con TanStack Query
+
 ```typescript
 // Los hooks usan React Query para cache y refetch automatico
 const { data, isLoading, error } = useQuery({
   queryKey: ['stores'],
-  queryFn: getStores
+  queryFn: getStores,
 });
 ```
 
@@ -239,33 +244,35 @@ const { data, isLoading, error } = useQuery({
 ## Seguridad
 
 ### Middleware (`middleware.ts`)
+
 - **Proteccion CSRF**: Valida headers `Origin` en peticiones POST/PUT/DELETE/PATCH
 - **Headers de seguridad**: `X-Content-Type-Options: nosniff`
 - **Scope**: Todas las rutas excepto assets estaticos
 
 ### Validacion de Inputs (`src/lib/security/validation.ts`)
 
-| Funcion | Descripcion |
-|---|---|
-| `validateInteger()` | Limites min/max, manejo de NaN |
-| `validateFloat()` | Validacion decimal con restricciones |
-| `validateString()` | Limites de longitud, trimming |
-| `validateEmail()` | Regex RFC-compliant, max 254 chars |
-| `validatePassword()` | Min 12 chars, mayuscula, minuscula, numero, caracter especial |
-| `validateUsername()` | 3-30 chars, alfanumerico + guion/underscore |
-| `sanitizeSearchQuery()` | Remueve `<>` y comillas, max 100 chars |
-| `validateIntegerArray()` | Parsea IDs separados por coma, max 50 |
+| Funcion                  | Descripcion                                                   |
+| ------------------------ | ------------------------------------------------------------- |
+| `validateInteger()`      | Limites min/max, manejo de NaN                                |
+| `validateFloat()`        | Validacion decimal con restricciones                          |
+| `validateString()`       | Limites de longitud, trimming                                 |
+| `validateEmail()`        | Regex RFC-compliant, max 254 chars                            |
+| `validatePassword()`     | Min 12 chars, mayuscula, minuscula, numero, caracter especial |
+| `validateUsername()`     | 3-30 chars, alfanumerico + guion/underscore                   |
+| `sanitizeSearchQuery()`  | Remueve `<>` y comillas, max 100 chars                        |
+| `validateIntegerArray()` | Parsea IDs separados por coma, max 50                         |
 
 ### Sanitizacion HTML (`src/lib/security/sanitize.ts`)
 
-| Funcion | Uso |
-|---|---|
-| `sanitizeHTML()` | Allowlist completo (parrafos, imagenes, tablas) |
-| `sanitizeShortDescription()` | Restrictivo (p, br, strong, em, u, a) |
-| `sanitizeGutenbergHTML()` | Extendido para bloques WordPress |
-| `stripHTML()` | Elimina todo HTML, conserva texto |
+| Funcion                      | Uso                                             |
+| ---------------------------- | ----------------------------------------------- |
+| `sanitizeHTML()`             | Allowlist completo (parrafos, imagenes, tablas) |
+| `sanitizeShortDescription()` | Restrictivo (p, br, strong, em, u, a)           |
+| `sanitizeGutenbergHTML()`    | Extendido para bloques WordPress                |
+| `stripHTML()`                | Elimina todo HTML, conserva texto               |
 
 ### Headers de Seguridad (`next.config.mjs`)
+
 - Content-Security-Policy
 - Strict-Transport-Security
 - X-Frame-Options
@@ -276,13 +283,13 @@ const { data, isLoading, error } = useQuery({
 
 ## Estrategia de Cache
 
-| Tipo de Endpoint | Cache | Razon |
-|---|---|---|
-| Productos | 60 segundos | Datos publicos, cambios moderados |
-| Categorias | 300 segundos | Datos estables |
-| Posts del blog | 120 segundos | Contenido semi-estatico |
-| Admin (todos) | `no-store` | Datos en tiempo real para operaciones |
-| Autenticacion | Sin cache | Datos sensibles |
+| Tipo de Endpoint | Cache        | Razon                                 |
+| ---------------- | ------------ | ------------------------------------- |
+| Productos        | 60 segundos  | Datos publicos, cambios moderados     |
+| Categorias       | 300 segundos | Datos estables                        |
+| Posts del blog   | 120 segundos | Contenido semi-estatico               |
+| Admin (todos)    | `no-store`   | Datos en tiempo real para operaciones |
+| Autenticacion    | Sin cache    | Datos sensibles                       |
 
 ---
 

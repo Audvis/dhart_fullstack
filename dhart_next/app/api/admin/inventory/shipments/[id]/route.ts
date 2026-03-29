@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server';
 
 const FLASK_API_URL = process.env.FLASK_API_URL || 'http://localhost:5000';
 const FLASK_API_KEY = process.env.FLASK_API_KEY || '';
@@ -11,16 +11,24 @@ async function proxyToFlask(endpoint: string, options: RequestInit = {}) {
     cache: 'no-store',
   });
   const data = await response.json();
-  if (!response.ok) return NextResponse.json(data, { status: response.status });
+  if (!response.ok) {
+    return NextResponse.json(data, { status: response.status });
+  }
   return NextResponse.json(data);
 }
 
 export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
-  try { return proxyToFlask(`inventory/shipments/${params.id}`); }
-  catch { return NextResponse.json({ error: 'Failed to fetch shipment' }, { status: 500 }); }
+  try {
+    return proxyToFlask(`inventory/shipments/${params.id}`);
+  } catch {
+    return NextResponse.json({ error: 'Failed to fetch shipment' }, { status: 500 });
+  }
 }
 
 export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
-  try { return proxyToFlask(`inventory/shipments/${params.id}`, { method: 'DELETE' }); }
-  catch { return NextResponse.json({ error: 'Failed to delete shipment' }, { status: 500 }); }
+  try {
+    return proxyToFlask(`inventory/shipments/${params.id}`, { method: 'DELETE' });
+  } catch {
+    return NextResponse.json({ error: 'Failed to delete shipment' }, { status: 500 });
+  }
 }

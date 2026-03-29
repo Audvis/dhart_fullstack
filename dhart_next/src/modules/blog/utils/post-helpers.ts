@@ -1,4 +1,4 @@
-import { WordPressPost } from '@/src/types/wordpress';
+import { type WordPressPost } from '@/src/types/wordpress';
 import { stripHTML } from '@/src/lib/security/sanitize';
 
 export function getFeaturedImageUrl(post: WordPressPost): string | undefined {
@@ -15,19 +15,25 @@ export function getAuthorName(post: WordPressPost): string {
 
 export function getAuthorAvatar(post: WordPressPost): string | undefined {
   const avatarUrls = post._embedded?.author?.[0]?.avatar_urls;
-  if (!avatarUrls) return undefined;
+  if (!avatarUrls) {
+    return undefined;
+  }
   return avatarUrls['96'] || avatarUrls['48'] || avatarUrls['24'];
 }
 
 export function getCategories(post: WordPressPost) {
   const terms = post._embedded?.['wp:term'];
-  if (!terms || !terms[0]) return [];
+  if (!terms || !terms[0]) {
+    return [];
+  }
   return terms[0];
 }
 
 export function getTags(post: WordPressPost) {
   const terms = post._embedded?.['wp:term'];
-  if (!terms || !terms[1]) return [];
+  if (!terms || !terms[1]) {
+    return [];
+  }
   return terms[1];
 }
 

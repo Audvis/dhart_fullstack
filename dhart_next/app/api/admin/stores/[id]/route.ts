@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server';
 
 const FLASK_API_URL = process.env.FLASK_API_URL || 'http://localhost:5000';
 const FLASK_API_KEY = process.env.FLASK_API_KEY || '';
@@ -23,21 +23,15 @@ async function proxyToFlask(endpoint: string, options: RequestInit = {}) {
   return NextResponse.json(data);
 }
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
   try {
     return proxyToFlask(`stores/${params.id}`);
-  } catch (error) {
+  } catch (_error) {
     return NextResponse.json({ error: 'Failed to fetch store' }, { status: 500 });
   }
 }
 
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
   const contentLength = parseInt(request.headers.get('content-length') || '0', 10);
   if (contentLength > MAX_BODY_SIZE) {
     return NextResponse.json({ error: 'Request body too large' }, { status: 413 });
@@ -48,18 +42,15 @@ export async function PUT(
       method: 'PUT',
       body: JSON.stringify(body),
     });
-  } catch (error) {
+  } catch (_error) {
     return NextResponse.json({ error: 'Failed to update store' }, { status: 500 });
   }
 }
 
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
   try {
     return proxyToFlask(`stores/${params.id}`, { method: 'DELETE' });
-  } catch (error) {
+  } catch (_error) {
     return NextResponse.json({ error: 'Failed to delete store' }, { status: 500 });
   }
 }

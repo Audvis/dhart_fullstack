@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server';
 import { verifyAccessToken } from '@/src/lib/jwt';
 
 const FLASK_API_URL = process.env.FLASK_API_URL || 'http://localhost:5000';
@@ -6,7 +6,7 @@ const FLASK_API_KEY = process.env.FLASK_API_KEY || '';
 const WORDPRESS_URL = process.env.NEXT_PUBLIC_WORDPRESS_URL || '';
 
 function validatePath(segments: string[]): boolean {
-  return segments.every(s => /^[a-zA-Z0-9_-]+$/.test(s));
+  return segments.every((s) => /^[a-zA-Z0-9_-]+$/.test(s));
 }
 
 const MAX_BODY_SIZE = 1 * 1024 * 1024; // 1MB
@@ -16,7 +16,9 @@ const MAX_BODY_SIZE = 1 * 1024 * 1024; // 1MB
  * - JWT (tokens que empiezan con "eyJ") -> verifica localmente, extrae sub como userId
  * - Base64 legacy (username:password) -> valida contra WordPress
  */
-async function getUserIdFromToken(request: NextRequest): Promise<{ userId: number } | { error: string; status: number }> {
+async function getUserIdFromToken(
+  request: NextRequest,
+): Promise<{ userId: number } | { error: string; status: number }> {
   const authHeader = request.headers.get('authorization');
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return { error: 'Authentication required', status: 401 };
@@ -29,7 +31,9 @@ async function getUserIdFromToken(request: NextRequest): Promise<{ userId: numbe
     try {
       const payload = await verifyAccessToken(token);
       const userId = parseInt(payload.sub, 10);
-      if (isNaN(userId)) return { error: 'Invalid token payload', status: 401 };
+      if (isNaN(userId)) {
+        return { error: 'Invalid token payload', status: 401 };
+      }
       return { userId };
     } catch {
       return { error: 'Invalid or expired token', status: 401 };
@@ -43,7 +47,9 @@ async function getUserIdFromToken(request: NextRequest): Promise<{ userId: numbe
   try {
     const decoded = atob(token);
     const separatorIndex = decoded.indexOf(':');
-    if (separatorIndex === -1) return { error: 'Invalid token format', status: 401 };
+    if (separatorIndex === -1) {
+      return { error: 'Invalid token format', status: 401 };
+    }
     username = decoded.substring(0, separatorIndex);
     password = decoded.substring(separatorIndex + 1);
   } catch {
@@ -57,7 +63,9 @@ async function getUserIdFromToken(request: NextRequest): Promise<{ userId: numbe
       body: JSON.stringify({ username, password }),
     });
 
-    if (!wpResponse.ok) return { error: 'Invalid credentials', status: 401 };
+    if (!wpResponse.ok) {
+      return { error: 'Invalid credentials', status: 401 };
+    }
 
     const user = await wpResponse.json();
     return { userId: user.id || user.ID };
@@ -69,11 +77,7 @@ async function getUserIdFromToken(request: NextRequest): Promise<{ userId: numbe
 /**
  * Proxy generico a Flask con X-API-Key y X-WP-User-Id.
  */
-async function proxyToFlask(
-  request: NextRequest,
-  params: { path: string[] },
-  method: string,
-) {
+async function proxyToFlask(request: NextRequest, params: { path: string[] }, method: string) {
   if (!validatePath(params.path)) {
     return NextResponse.json({ error: 'Invalid path' }, { status: 400 });
   }
@@ -110,7 +114,9 @@ async function proxyToFlask(
   if (['POST', 'PUT', 'PATCH'].includes(method)) {
     try {
       const body = await request.text();
-      if (body) fetchOptions.body = body;
+      if (body) {
+        fetchOptions.body = body;
+      }
     } catch {
       // No body
     }
@@ -128,9 +134,11 @@ async function proxyToFlask(
     }
 
     const data = await response.json();
-    if (!response.ok) return NextResponse.json(data, { status: response.status });
+    if (!response.ok) {
+      return NextResponse.json(data, { status: response.status });
+    }
     return NextResponse.json(data);
-  } catch (error) {
+  } catch (_error) {
     return NextResponse.json({ error: 'Failed to fetch data from backend' }, { status: 500 });
   }
 }

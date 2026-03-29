@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server';
 
 const FLASK_API_URL = process.env.FLASK_API_URL || 'http://localhost:5000';
 const FLASK_API_KEY = process.env.FLASK_API_KEY || '';
@@ -29,11 +29,8 @@ export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams.toString();
     return proxyToFlask(`stores${searchParams ? `?${searchParams}` : ''}`);
-  } catch (error) {
-    return NextResponse.json(
-      { error: 'Failed to fetch stores' },
-      { status: 500 }
-    );
+  } catch (_error) {
+    return NextResponse.json({ error: 'Failed to fetch stores' }, { status: 500 });
   }
 }
 
@@ -48,10 +45,7 @@ export async function POST(request: NextRequest) {
       method: 'POST',
       body: JSON.stringify(body),
     });
-  } catch (error) {
-    return NextResponse.json(
-      { error: 'Failed to create store' },
-      { status: 500 }
-    );
+  } catch (_error) {
+    return NextResponse.json({ error: 'Failed to create store' }, { status: 500 });
   }
 }

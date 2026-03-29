@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
@@ -33,7 +33,9 @@ export default function UserMenu() {
     router.push('/');
   };
 
-  if (!user?.username) return null;
+  if (!user?.username) {
+    return null;
+  }
 
   return (
     <div className="relative" ref={menuRef}>
@@ -55,12 +57,7 @@ export default function UserMenu() {
           stroke="currentColor"
           viewBox="0 0 24 24"
         >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M19 9l-7 7-7-7"
-          />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
         </svg>
       </button>
 
@@ -70,9 +67,7 @@ export default function UserMenu() {
             <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
               {user.displayName || user.username}
             </p>
-            <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
-              {user.email}
-            </p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{user.email}</p>
           </div>
 
           <div className="py-1">

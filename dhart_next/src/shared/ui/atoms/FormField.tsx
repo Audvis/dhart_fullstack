@@ -1,4 +1,4 @@
-import { InputHTMLAttributes } from 'react';
+import { type InputHTMLAttributes } from 'react';
 
 interface FormFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange'> {
   label: string;
@@ -31,7 +31,8 @@ export default function FormField({
         htmlFor={fieldId}
         className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
       >
-        {label}{required && ' *'}
+        {label}
+        {required && ' *'}
       </label>
       <input
         type={type}

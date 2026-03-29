@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { useState, FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useAuthStore } from '../store/authStore';
 import { useRedirectIfAuthenticated } from '../hooks/useAuth';
 import { useRouter } from 'next/navigation';

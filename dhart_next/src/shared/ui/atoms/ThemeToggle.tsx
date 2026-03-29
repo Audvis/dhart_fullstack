@@ -8,16 +8,12 @@ export default function ThemeToggle() {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
+    const frame = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   if (!mounted) {
-    return (
-      <div
-        className="h-9 w-9 md:h-10 md:w-10 rounded-md bg-gray-800/50"
-        aria-hidden="true"
-      />
-    );
+    return <div className="h-9 w-9 md:h-10 md:w-10 rounded-md bg-gray-800/50" aria-hidden="true" />;
   }
 
   const isDark = resolvedTheme === 'dark';

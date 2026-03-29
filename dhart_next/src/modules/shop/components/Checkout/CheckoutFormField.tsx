@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 interface CheckoutFormFieldProps {
   label: string;
@@ -38,9 +38,10 @@ export default function CheckoutFormField({
         autoComplete={autoComplete}
         placeholder={placeholder}
         className={`w-full px-4 py-2.5 border rounded-lg bg-white dark:bg-gray-800 transition-colors
-          ${error
-            ? 'border-red-500 focus:ring-2 focus:ring-red-500/50'
-            : 'border-gray-300 dark:border-gray-700 focus:ring-2 focus:ring-primary/50 focus:border-primary'
+          ${
+            error
+              ? 'border-red-500 focus:ring-2 focus:ring-red-500/50'
+              : 'border-gray-300 dark:border-gray-700 focus:ring-2 focus:ring-primary/50 focus:border-primary'
           }
           outline-none`}
       />

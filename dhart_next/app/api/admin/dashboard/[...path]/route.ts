@@ -1,16 +1,13 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server';
 
 const FLASK_API_URL = process.env.FLASK_API_URL || 'http://localhost:5000';
 const FLASK_API_KEY = process.env.FLASK_API_KEY || '';
 
 function validatePath(segments: string[]): boolean {
-  return segments.every(s => /^[a-zA-Z0-9_-]+$/.test(s));
+  return segments.every((s) => /^[a-zA-Z0-9_-]+$/.test(s));
 }
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { path: string[] } }
-) {
+export async function GET(request: NextRequest, { params }: { params: { path: string[] } }) {
   try {
     if (!validatePath(params.path)) {
       return NextResponse.json({ error: 'Invalid path' }, { status: 400 });
@@ -29,9 +26,11 @@ export async function GET(
     });
 
     const data = await response.json();
-    if (!response.ok) return NextResponse.json(data, { status: response.status });
+    if (!response.ok) {
+      return NextResponse.json(data, { status: response.status });
+    }
     return NextResponse.json(data);
-  } catch (error) {
+  } catch (_error) {
     return NextResponse.json({ error: 'Failed to fetch dashboard data' }, { status: 500 });
   }
 }

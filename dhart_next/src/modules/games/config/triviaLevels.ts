@@ -16,18 +16,114 @@ export interface TriviaLevel {
 }
 
 export const TRIVIA_LEVELS: TriviaLevel[] = [
-  { level: 1,  name: 'Despertar',    difficulty: 'facil',   questionsPerRound: 5,  passingPercent: 60, pointsReward: 10,  timeLimitSeconds: 80  },
-  { level: 2,  name: 'Señal',        difficulty: 'facil',   questionsPerRound: 6,  passingPercent: 60, pointsReward: 20,  timeLimitSeconds: 90  },
-  { level: 3,  name: 'Vibración',    difficulty: 'facil',   questionsPerRound: 6,  passingPercent: 65, pointsReward: 30,  timeLimitSeconds: 90  },
-  { level: 4,  name: 'Chakra',       difficulty: 'medio',   questionsPerRound: 7,  passingPercent: 65, pointsReward: 50,  timeLimitSeconds: 100 },
-  { level: 5,  name: 'Frecuencia',   difficulty: 'medio',   questionsPerRound: 7,  passingPercent: 70, pointsReward: 70,  timeLimitSeconds: 100 },
-  { level: 6,  name: 'Portal',       difficulty: 'medio',   questionsPerRound: 8,  passingPercent: 70, pointsReward: 100, timeLimitSeconds: 110 },
-  { level: 7,  name: 'Sincronía',    difficulty: 'dificil', questionsPerRound: 8,  passingPercent: 70, pointsReward: 130, timeLimitSeconds: 115 },
-  { level: 8,  name: 'Akasha',       difficulty: 'dificil', questionsPerRound: 9,  passingPercent: 75, pointsReward: 170, timeLimitSeconds: 120 },
-  { level: 9,  name: 'Quantum',      difficulty: 'dificil', questionsPerRound: 9,  passingPercent: 75, pointsReward: 220, timeLimitSeconds: 130 },
-  { level: 10, name: 'Nexo',         difficulty: 'experto', questionsPerRound: 10, passingPercent: 75, pointsReward: 280, timeLimitSeconds: 140 },
-  { level: 11, name: 'Singularidad', difficulty: 'experto', questionsPerRound: 10, passingPercent: 80, pointsReward: 350, timeLimitSeconds: 150 },
-  { level: 12, name: 'Eternidad',    difficulty: 'experto', questionsPerRound: 12, passingPercent: 80, pointsReward: 500, timeLimitSeconds: 180 },
+  {
+    level: 1,
+    name: 'Despertar',
+    difficulty: 'facil',
+    questionsPerRound: 5,
+    passingPercent: 60,
+    pointsReward: 10,
+    timeLimitSeconds: 80,
+  },
+  {
+    level: 2,
+    name: 'Señal',
+    difficulty: 'facil',
+    questionsPerRound: 6,
+    passingPercent: 60,
+    pointsReward: 20,
+    timeLimitSeconds: 90,
+  },
+  {
+    level: 3,
+    name: 'Vibración',
+    difficulty: 'facil',
+    questionsPerRound: 6,
+    passingPercent: 65,
+    pointsReward: 30,
+    timeLimitSeconds: 90,
+  },
+  {
+    level: 4,
+    name: 'Chakra',
+    difficulty: 'medio',
+    questionsPerRound: 7,
+    passingPercent: 65,
+    pointsReward: 50,
+    timeLimitSeconds: 100,
+  },
+  {
+    level: 5,
+    name: 'Frecuencia',
+    difficulty: 'medio',
+    questionsPerRound: 7,
+    passingPercent: 70,
+    pointsReward: 70,
+    timeLimitSeconds: 100,
+  },
+  {
+    level: 6,
+    name: 'Portal',
+    difficulty: 'medio',
+    questionsPerRound: 8,
+    passingPercent: 70,
+    pointsReward: 100,
+    timeLimitSeconds: 110,
+  },
+  {
+    level: 7,
+    name: 'Sincronía',
+    difficulty: 'dificil',
+    questionsPerRound: 8,
+    passingPercent: 70,
+    pointsReward: 130,
+    timeLimitSeconds: 115,
+  },
+  {
+    level: 8,
+    name: 'Akasha',
+    difficulty: 'dificil',
+    questionsPerRound: 9,
+    passingPercent: 75,
+    pointsReward: 170,
+    timeLimitSeconds: 120,
+  },
+  {
+    level: 9,
+    name: 'Quantum',
+    difficulty: 'dificil',
+    questionsPerRound: 9,
+    passingPercent: 75,
+    pointsReward: 220,
+    timeLimitSeconds: 130,
+  },
+  {
+    level: 10,
+    name: 'Nexo',
+    difficulty: 'experto',
+    questionsPerRound: 10,
+    passingPercent: 75,
+    pointsReward: 280,
+    timeLimitSeconds: 140,
+  },
+  {
+    level: 11,
+    name: 'Singularidad',
+    difficulty: 'experto',
+    questionsPerRound: 10,
+    passingPercent: 80,
+    pointsReward: 350,
+    timeLimitSeconds: 150,
+  },
+  {
+    level: 12,
+    name: 'Eternidad',
+    difficulty: 'experto',
+    questionsPerRound: 12,
+    passingPercent: 80,
+    pointsReward: 500,
+    timeLimitSeconds: 180,
+  },
 ];
 
 // Pool de preguntas por dificultad — espiritualidad + tecnología
@@ -371,7 +467,8 @@ export const TRIVIA_QUESTIONS: Record<TriviaLevel['difficulty'], TriviaQuestion[
   dificil: [
     {
       id: 'd1',
-      question: '¿Qué conecta la noción de "observador" en mecánica cuántica con la espiritualidad?',
+      question:
+        '¿Qué conecta la noción de "observador" en mecánica cuántica con la espiritualidad?',
       options: [
         'Que los humanos pueden cambiar la realidad física solo mediante rituales precisos',
         'Que la conciencia del observador influye en el comportamiento de las partículas subatómicas',
@@ -506,7 +603,8 @@ export const TRIVIA_QUESTIONS: Record<TriviaLevel['difficulty'], TriviaQuestion[
   experto: [
     {
       id: 'x1',
-      question: '¿Qué propone la teoría de la información integrada (IIT) de Giulio Tononi sobre la conciencia?',
+      question:
+        '¿Qué propone la teoría de la información integrada (IIT) de Giulio Tononi sobre la conciencia?',
       options: [
         'Que la conciencia es un subproducto evolutivo accidental sin propósito funcional',
         'Que la conciencia equivale a la cantidad de información integrada (Φ) en un sistema',
@@ -561,7 +659,8 @@ export const TRIVIA_QUESTIONS: Record<TriviaLevel['difficulty'], TriviaQuestion[
     },
     {
       id: 'x6',
-      question: '¿Qué es la función de onda en mecánica cuántica y cómo se relaciona filosóficamente?',
+      question:
+        '¿Qué es la función de onda en mecánica cuántica y cómo se relaciona filosóficamente?',
       options: [
         'Una ecuación que predice con certeza absoluta la posición futura de las partículas',
         'Una descripción de la realidad solo como potencialidades hasta el momento de la observación',
@@ -572,7 +671,8 @@ export const TRIVIA_QUESTIONS: Record<TriviaLevel['difficulty'], TriviaQuestion[
     },
     {
       id: 'x7',
-      question: '¿Qué implica la teoría de los mundos múltiples (Many-Worlds) de Everett para la espiritualidad?',
+      question:
+        '¿Qué implica la teoría de los mundos múltiples (Many-Worlds) de Everett para la espiritualidad?',
       options: [
         'Que existe un universo espiritual paralelo habitado por las almas de los difuntos',
         'Que cada decisión moral crea una bifurcación determinando nuestro karma futuro',
@@ -594,7 +694,8 @@ export const TRIVIA_QUESTIONS: Record<TriviaLevel['difficulty'], TriviaQuestion[
     },
     {
       id: 'x9',
-      question: '¿Qué relación existe entre la entropía termodinámica y el concepto espiritual de orden?',
+      question:
+        '¿Qué relación existe entre la entropía termodinámica y el concepto espiritual de orden?',
       options: [
         'La entropía confirma que el universo tiende hacia un estado de caos sin posibilidad de orden',
         'La vida y la conciencia crean orden local temporal a costa de aumentar la entropía total del universo',
@@ -605,7 +706,8 @@ export const TRIVIA_QUESTIONS: Record<TriviaLevel['difficulty'], TriviaQuestion[
     },
     {
       id: 'x10',
-      question: '¿Qué es la emergencia en sistemas complejos y cómo se relaciona con la conciencia?',
+      question:
+        '¿Qué es la emergencia en sistemas complejos y cómo se relaciona con la conciencia?',
       options: [
         'El proceso por el cual la meditación hace emerger habilidades psíquicas latentes en el individuo',
         'La teoría de que la conciencia emerge súbitamente cuando el cerebro alcanza cierto umbral de complejidad',
@@ -616,7 +718,8 @@ export const TRIVIA_QUESTIONS: Record<TriviaLevel['difficulty'], TriviaQuestion[
     },
     {
       id: 'x11',
-      question: '¿Qué plantea el experimento de la doble rendija sobre la naturaleza de la realidad?',
+      question:
+        '¿Qué plantea el experimento de la doble rendija sobre la naturaleza de la realidad?',
       options: [
         'Que la luz puede comportarse simultáneamente como onda y partícula según el observador',
         'Que sin un observador consciente, la materia no colapsa en estados definidos de realidad',
@@ -627,7 +730,8 @@ export const TRIVIA_QUESTIONS: Record<TriviaLevel['difficulty'], TriviaQuestion[
     },
     {
       id: 'x12',
-      question: '¿Qué es la "muerte del ego" en el contexto de la neurociencia y la espiritualidad?',
+      question:
+        '¿Qué es la "muerte del ego" en el contexto de la neurociencia y la espiritualidad?',
       options: [
         'La destrucción permanente de la personalidad causada por el uso prolongado de psicodélicos',
         'El cese temporal de la actividad en la red neuronal por defecto, disolviendo el sentido del yo',
@@ -649,7 +753,8 @@ export const TRIVIA_QUESTIONS: Record<TriviaLevel['difficulty'], TriviaQuestion[
     },
     {
       id: 'x14',
-      question: '¿Qué es el "Efecto Mariposa" y cómo conecta con la idea espiritual de interconexión?',
+      question:
+        '¿Qué es el "Efecto Mariposa" y cómo conecta con la idea espiritual de interconexión?',
       options: [
         'Un fenómeno espiritual donde la intención meditativa genera cambios globales measurables',
         'La teoría matemática que demuestra que los sistemas caóticos son en realidad perfectamente predecibles',

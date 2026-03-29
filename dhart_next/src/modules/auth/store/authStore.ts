@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { User, LoginCredentials, RegisterCredentials } from '../types/auth';
+import { type User, type LoginCredentials, type RegisterCredentials } from '../types/auth';
 import * as authService from '../services/auth_service';
 
 interface AuthStore {
@@ -98,7 +98,9 @@ export const useAuthStore = create<AuthStore>()(
 
       refreshUser: async () => {
         const { token } = get();
-        if (!token) return;
+        if (!token) {
+          return;
+        }
 
         set({ isLoading: true });
         try {
@@ -176,6 +178,6 @@ export const useAuthStore = create<AuthStore>()(
         user: state.user,
         isAuthenticated: state.isAuthenticated,
       }),
-    }
-  )
+    },
+  ),
 );

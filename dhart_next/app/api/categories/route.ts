@@ -1,9 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server';
 import { fetchWooCommerce } from '@/src/lib/woocommerce';
-import {
-  WooCommerceCategoryFull,
-  CategoriesQueryParams,
-} from '@/src/types/woocommerce';
+import { type WooCommerceCategoryFull, type CategoriesQueryParams } from '@/src/types/woocommerce';
 import { validateInteger, sanitizeSearchQuery } from '@/src/lib/security/validation';
 
 /**
@@ -32,11 +29,7 @@ export async function GET(request: NextRequest) {
     }
 
     if (searchParams.get('orderby')) {
-      params.orderby = searchParams.get('orderby') as
-        | 'id'
-        | 'name'
-        | 'slug'
-        | 'count';
+      params.orderby = searchParams.get('orderby') as 'id' | 'name' | 'slug' | 'count';
     }
 
     if (searchParams.get('order')) {
@@ -49,15 +42,12 @@ export async function GET(request: NextRequest) {
       params as Record<string, string | number>,
       {
         next: { revalidate: 300 }, // Cache for 5 minutes
-      }
+      },
     );
 
     return NextResponse.json(categories);
   } catch (error) {
     console.error('Error fetching categories:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch categories' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to fetch categories' }, { status: 500 });
   }
 }

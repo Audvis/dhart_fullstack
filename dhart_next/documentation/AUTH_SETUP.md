@@ -72,36 +72,41 @@ Asegúrate de que los siguientes endpoints estén disponibles:
 ### Componentes Disponibles
 
 #### LoginForm
+
 ```tsx
 import { LoginForm } from '@/src/modules/auth';
 
-<LoginForm />
+<LoginForm />;
 ```
 
 #### RegisterForm
+
 ```tsx
 import { RegisterForm } from '@/src/modules/auth';
 
-<RegisterForm />
+<RegisterForm />;
 ```
 
 #### UserMenu
+
 ```tsx
 import UserMenu from '@/src/modules/auth/components/UserMenu';
 
-<UserMenu />
+<UserMenu />;
 ```
 
 #### UserProfile
+
 ```tsx
 import UserProfile from '@/src/modules/auth/components/UserProfile';
 
-<UserProfile />
+<UserProfile />;
 ```
 
 ### Hooks
 
 #### useAuth
+
 ```tsx
 import { useAuth } from '@/src/modules/auth/hooks/useAuth';
 
@@ -113,6 +118,7 @@ function MyComponent() {
 ```
 
 #### useRequireAuth
+
 ```tsx
 import { useRequireAuth } from '@/src/modules/auth/hooks/useAuth';
 
@@ -126,6 +132,7 @@ function ProtectedPage() {
 ```
 
 #### useRedirectIfAuthenticated
+
 ```tsx
 import { useRedirectIfAuthenticated } from '@/src/modules/auth/hooks/useAuth';
 
@@ -142,9 +149,9 @@ function LoginPage() {
 import { useAuthStore } from '@/src/modules/auth/store/authStore';
 
 function MyComponent() {
-  const user = useAuthStore(state => state.user);
-  const login = useAuthStore(state => state.login);
-  const logout = useAuthStore(state => state.logout);
+  const user = useAuthStore((state) => state.user);
+  const login = useAuthStore((state) => state.login);
+  const logout = useAuthStore((state) => state.logout);
 
   // Tu código aquí
 }

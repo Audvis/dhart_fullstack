@@ -1,7 +1,8 @@
-"use client";
+'use client';
+import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { WooCommerceOrder } from '@/src/types/woocommerce';
+import { type WooCommerceOrder } from '@/src/types/woocommerce';
 import { buttonVariants, Card, Spinner } from '@/src/shared/ui/atoms';
 import { EmptyState } from '@/src/shared/ui/molecules';
 import { getOrderByIdService } from '../services/orders_services';
@@ -53,7 +54,9 @@ export default function OrderConfirmationScreen({ orderId }: OrderConfirmationSc
       {/* Success header */}
       <div className="text-center mb-10">
         <div className="w-20 h-20 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-          <span className="material-symbols-outlined text-green-600 dark:text-green-400 text-4xl">check_circle</span>
+          <span className="material-symbols-outlined text-green-600 dark:text-green-400 text-4xl">
+            check_circle
+          </span>
         </div>
         <h1 className="text-3xl font-black mb-2">Pedido Confirmado</h1>
         <p className="text-gray-600 dark:text-gray-400">
@@ -91,7 +94,14 @@ export default function OrderConfirmationScreen({ orderId }: OrderConfirmationSc
             <div key={item.id} className="flex justify-between items-center">
               <div className="flex items-center gap-3">
                 {item.image?.src && (
-                  <img src={item.image.src} alt={item.name} className="w-12 h-12 object-cover rounded-lg" />
+                  <Image
+                    src={item.image.src}
+                    alt={item.name}
+                    width={48}
+                    height={48}
+                    unoptimized
+                    className="w-12 h-12 object-cover rounded-lg"
+                  />
                 )}
                 <div>
                   <p className="font-medium">{item.name}</p>
@@ -123,10 +133,18 @@ export default function OrderConfirmationScreen({ orderId }: OrderConfirmationSc
             Dirección de Envío
           </h3>
           <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
-            {order.shipping.first_name} {order.shipping.last_name}<br />
-            {order.shipping.address_1}<br />
-            {order.shipping.address_2 && <>{order.shipping.address_2}<br /></>}
-            {order.shipping.city}, {order.shipping.state} {order.shipping.postcode}<br />
+            {order.shipping.first_name} {order.shipping.last_name}
+            <br />
+            {order.shipping.address_1}
+            <br />
+            {order.shipping.address_2 && (
+              <>
+                {order.shipping.address_2}
+                <br />
+              </>
+            )}
+            {order.shipping.city}, {order.shipping.state} {order.shipping.postcode}
+            <br />
             {order.shipping.country}
           </p>
         </Card>

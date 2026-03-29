@@ -1,4 +1,4 @@
-import { WordPressPost } from '@/src/types/wordpress';
+import { type WordPressPost } from '@/src/types/wordpress';
 
 export interface GetPostsParams {
   search?: string;
@@ -10,9 +10,7 @@ export interface GetPostsParams {
   per_page?: number;
 }
 
-export const getPostsServices = async (
-  params: GetPostsParams = {}
-): Promise<WordPressPost[]> => {
+export const getPostsServices = async (params: GetPostsParams = {}): Promise<WordPressPost[]> => {
   // Build query string from parameters
   const queryParams = new URLSearchParams();
 
@@ -42,9 +40,7 @@ export const getPostsServices = async (
   return data;
 };
 
-export const getPostBySlugService = async (
-  slug: string
-): Promise<WordPressPost> => {
+export const getPostBySlugService = async (slug: string): Promise<WordPressPost> => {
   const response = await fetch(`/api/posts/${slug}`, {
     cache: 'no-store',
   });

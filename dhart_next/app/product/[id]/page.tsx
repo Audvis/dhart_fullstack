@@ -1,13 +1,17 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
-import { getProductByIdService, getProductsServices } from "@/src/modules/shop/services/products_services";
-import { sanitizeHTML, sanitizeShortDescription } from "@/src/lib/security/sanitize";
-import { Button, buttonVariants, Badge } from "@/src/shared/ui/atoms";
-import { Breadcrumbs, EmptyState } from "@/src/shared/ui/molecules";
-import ProductDetailLoader from "@/src/modules/shop/components/ProductDetailLoader";
+import { useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
+import {
+  getProductByIdService,
+  getProductsServices,
+} from '@/src/modules/shop/services/products_services';
+import { sanitizeHTML, sanitizeShortDescription } from '@/src/lib/security/sanitize';
+import { Button, Badge } from '@/src/shared/ui/atoms';
+import { Breadcrumbs, EmptyState } from '@/src/shared/ui/molecules';
+import ProductDetailLoader from '@/src/modules/shop/components/ProductDetailLoader';
 
 interface ProductDetailPageProps {
   params: {
@@ -20,7 +24,11 @@ export default function ProductoDetalle({ params }: ProductDetailPageProps) {
   const [selectedImage, setSelectedImage] = useState(0);
 
   // Fetch product data from WooCommerce API
-  const { data: product, isLoading, error } = useQuery({
+  const {
+    data: product,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ['product', params.id],
     queryFn: () => getProductByIdService(params.id),
   });
@@ -28,12 +36,13 @@ export default function ProductoDetalle({ params }: ProductDetailPageProps) {
   // Fetch related products from the same category
   const { data: relatedProducts } = useQuery({
     queryKey: ['relatedProducts', product?.categories?.[0]?.id, params.id],
-    queryFn: () => getProductsServices({
-      category: product!.categories[0].id,
-      per_page: 5,
-    }),
+    queryFn: () =>
+      getProductsServices({
+        category: product!.categories[0].id,
+        per_page: 5,
+      }),
     enabled: !!product?.categories?.[0]?.id,
-    select: (products) => products.filter(p => p.id !== product!.id).slice(0, 4),
+    select: (products) => products.filter((p) => p.id !== product!.id).slice(0, 4),
   });
 
   // Loading state
@@ -50,7 +59,9 @@ export default function ProductoDetalle({ params }: ProductDetailPageProps) {
             <EmptyState
               icon="error"
               title="Error al cargar el producto"
-              description={error instanceof Error ? error.message : 'Ha ocurrido un error desconocido'}
+              description={
+                error instanceof Error ? error.message : 'Ha ocurrido un error desconocido'
+              }
               iconColor="text-red-500"
               action={{ label: 'Volver a la tienda', href: '/shop' }}
             />
@@ -79,34 +90,45 @@ export default function ProductoDetalle({ params }: ProductDetailPageProps) {
   }
 
   // Get product images or use a placeholder
-  const productImages = product.images && product.images.length > 0
-    ? product.images
-    : [{ id: 0, src: 'https://via.placeholder.com/600', name: product.name, alt: product.name }];
+  const productImages =
+    product.images && product.images.length > 0
+      ? product.images
+      : [{ id: 0, src: 'https://via.placeholder.com/600', name: product.name, alt: product.name }];
 
   // Calculate discount percentage
-  const discountPercentage = product.on_sale && product.regular_price && product.sale_price
-    ? Math.round(((parseFloat(product.regular_price) - parseFloat(product.sale_price)) / parseFloat(product.regular_price)) * 100)
-    : 0;
+  const discountPercentage =
+    product.on_sale && product.regular_price && product.sale_price
+      ? Math.round(
+          ((parseFloat(product.regular_price) - parseFloat(product.sale_price)) /
+            parseFloat(product.regular_price)) *
+            100,
+        )
+      : 0;
 
   return (
     <div className="relative flex min-h-screen w-full flex-col">
       {/* Header global en layout */}
       {/* Main Content */}
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <Breadcrumbs items={[
-          { label: 'Home', href: '/' },
-          { label: 'Tienda', href: '/shop' },
-          { label: product.name },
-        ]} />
+        <Breadcrumbs
+          items={[
+            { label: 'Home', href: '/' },
+            { label: 'Tienda', href: '/shop' },
+            { label: product.name },
+          ]}
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
           {/* Product Images */}
           <div className="space-y-4">
             {/* Main Image */}
             <div className="aspect-square overflow-hidden rounded-2xl bg-gray-100 dark:bg-gray-800">
-              <img
+              <Image
                 src={productImages[selectedImage].src}
                 alt={productImages[selectedImage].alt || product.name}
+                width={800}
+                height={800}
+                unoptimized
                 className="w-full h-full object-cover"
               />
             </div>
@@ -118,14 +140,18 @@ export default function ProductoDetalle({ params }: ProductDetailPageProps) {
                   <button
                     key={image.id}
                     onClick={() => setSelectedImage(index)}
-                    className={`aspect-square overflow-hidden rounded-lg border-2 transition-all ${selectedImage === index
+                    className={`aspect-square overflow-hidden rounded-lg border-2 transition-all ${
+                      selectedImage === index
                         ? 'border-primary ring-2 ring-primary/20'
                         : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
-                      }`}
+                    }`}
                   >
-                    <img
+                    <Image
                       src={image.src}
                       alt={image.alt || `Vista ${index + 1}`}
+                      width={240}
+                      height={240}
+                      unoptimized
                       className="w-full h-full object-cover"
                     />
                   </button>
@@ -142,9 +168,7 @@ export default function ProductoDetalle({ params }: ProductDetailPageProps) {
                 {product.name}
               </h1>
               <div className="flex items-center gap-4">
-                <p className="text-3xl font-bold text-primary">
-                  ${product.price}
-                </p>
+                <p className="text-3xl font-bold text-primary">${product.price}</p>
                 {product.on_sale && product.regular_price && (
                   <>
                     <span className="text-sm text-gray-500 dark:text-gray-400 line-through">
@@ -189,13 +213,17 @@ export default function ProductoDetalle({ params }: ProductDetailPageProps) {
             {product.short_description && (
               <div
                 className="text-gray-600 dark:text-gray-400 text-base leading-relaxed"
-                dangerouslySetInnerHTML={{ __html: sanitizeShortDescription(product.short_description) }}
+                dangerouslySetInnerHTML={{
+                  __html: sanitizeShortDescription(product.short_description),
+                }}
               />
             )}
 
             {/* Quantity Selector */}
             <div>
-              <label className="text-sm font-bold text-gray-900 dark:text-gray-100 mb-3 block">Cantidad</label>
+              <label className="text-sm font-bold text-gray-900 dark:text-gray-100 mb-3 block">
+                Cantidad
+              </label>
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}
@@ -228,24 +256,32 @@ export default function ProductoDetalle({ params }: ProductDetailPageProps) {
             {/* Product Features */}
             <div className="border-t border-gray-200 dark:border-gray-800 pt-6 space-y-4">
               <div className="flex items-start gap-3">
-                <span className="material-symbols-outlined text-primary text-2xl">local_shipping</span>
+                <span className="material-symbols-outlined text-primary text-2xl">
+                  local_shipping
+                </span>
                 <div>
                   <p className="font-bold text-sm">Envío gratis</p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">En compras mayores a $50</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                    En compras mayores a $50
+                  </p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <span className="material-symbols-outlined text-primary text-2xl">autorenew</span>
                 <div>
                   <p className="font-bold text-sm">Devoluciones gratis</p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">30 días para devolver tu producto</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                    30 días para devolver tu producto
+                  </p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <span className="material-symbols-outlined text-primary text-2xl">verified</span>
                 <div>
                   <p className="font-bold text-sm">Garantía de calidad</p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">100% algodón orgánico certificado</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                    100% algodón orgánico certificado
+                  </p>
                 </div>
               </div>
             </div>
@@ -257,7 +293,9 @@ export default function ProductoDetalle({ params }: ProductDetailPageProps) {
           <div className="mt-16">
             <div className="border-b border-gray-200 dark:border-gray-800">
               <div className="flex gap-8">
-                <button className="pb-4 border-b-2 border-primary text-primary font-bold">Descripción</button>
+                <button className="pb-4 border-b-2 border-primary text-primary font-bold">
+                  Descripción
+                </button>
               </div>
             </div>
             <div className="py-8 prose dark:prose-invert max-w-none">
@@ -276,15 +314,24 @@ export default function ProductoDetalle({ params }: ProductDetailPageProps) {
             <h2 className="text-3xl font-black mb-8">También te puede gustar</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {relatedProducts.map((relProduct) => (
-                <Link key={relProduct.id} href={`/product/${relProduct.id}`} className="group cursor-pointer">
+                <Link
+                  key={relProduct.id}
+                  href={`/product/${relProduct.id}`}
+                  className="group cursor-pointer"
+                >
                   <div className="aspect-square overflow-hidden rounded-xl bg-gray-100 dark:bg-gray-800 mb-4">
-                    <img
+                    <Image
                       src={relProduct.images?.[0]?.src || 'https://via.placeholder.com/600'}
                       alt={relProduct.images?.[0]?.alt || relProduct.name}
+                      width={600}
+                      height={600}
+                      unoptimized
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                   </div>
-                  <h3 className="font-bold text-base mb-2 group-hover:text-primary transition-colors">{relProduct.name}</h3>
+                  <h3 className="font-bold text-base mb-2 group-hover:text-primary transition-colors">
+                    {relProduct.name}
+                  </h3>
                   <p className="text-primary font-bold">${relProduct.price}</p>
                 </Link>
               ))}

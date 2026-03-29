@@ -1,3 +1,5 @@
+const CONTENT_LINE_WIDTHS = ['100%', '92%', '84%', '97%', '88%', '94%', '81%', '90%'];
+
 export default function BlogDetailLoader() {
   return (
     <div className="relative flex min-h-screen w-full flex-col bg-background-light dark:bg-background-dark">
@@ -60,11 +62,11 @@ export default function BlogDetailLoader() {
 
         {/* Content skeleton */}
         <div className="space-y-4">
-          {Array.from({ length: 8 }).map((_, i) => (
+          {CONTENT_LINE_WIDTHS.map((width, i) => (
             <div
               key={i}
               className="h-4 bg-gray-200 dark:bg-gray-800 rounded relative overflow-hidden"
-              style={{ width: `${75 + Math.random() * 25}%` }}
+              style={{ width }}
             >
               <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer" />
             </div>

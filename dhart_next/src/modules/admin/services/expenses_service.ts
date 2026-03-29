@@ -1,4 +1,4 @@
-import { Expense } from '../types/admin';
+import { type Expense } from '../types/admin';
 import { fetchAdminApi } from './admin_api';
 
 export async function getExpenses(params?: {
@@ -8,10 +8,18 @@ export async function getExpenses(params?: {
   store_id?: number;
 }): Promise<Expense[]> {
   const searchParams = new URLSearchParams();
-  if (params?.category) searchParams.set('category', params.category);
-  if (params?.store_id) searchParams.set('store_id', String(params.store_id));
-  if (params?.date_from) searchParams.set('date_from', params.date_from);
-  if (params?.date_to) searchParams.set('date_to', params.date_to);
+  if (params?.category) {
+    searchParams.set('category', params.category);
+  }
+  if (params?.store_id) {
+    searchParams.set('store_id', String(params.store_id));
+  }
+  if (params?.date_from) {
+    searchParams.set('date_from', params.date_from);
+  }
+  if (params?.date_to) {
+    searchParams.set('date_to', params.date_to);
+  }
   const query = searchParams.toString();
   return fetchAdminApi<Expense[]>(`expenses${query ? `?${query}` : ''}`);
 }

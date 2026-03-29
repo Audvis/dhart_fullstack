@@ -1,8 +1,8 @@
 import { create } from 'zustand';
 import {
-  CheckoutFormData,
-  CheckoutFormErrors,
-  CheckoutAddress,
+  type CheckoutFormData,
+  type CheckoutFormErrors,
+  type CheckoutAddress,
   INITIAL_CHECKOUT_FORM,
   EMPTY_ADDRESS,
 } from '../types/checkout';
@@ -25,7 +25,11 @@ interface CheckoutStore {
 }
 
 export const useCheckoutStore = create<CheckoutStore>()((set) => ({
-  formData: { ...INITIAL_CHECKOUT_FORM, shipping: { ...EMPTY_ADDRESS }, billing: { ...EMPTY_ADDRESS } },
+  formData: {
+    ...INITIAL_CHECKOUT_FORM,
+    shipping: { ...EMPTY_ADDRESS },
+    billing: { ...EMPTY_ADDRESS },
+  },
   errors: {},
   isSubmitting: false,
 
@@ -51,9 +55,7 @@ export const useCheckoutStore = create<CheckoutStore>()((set) => ({
       },
       errors: {
         ...state.errors,
-        billing: state.errors.billing
-          ? { ...state.errors.billing, [field]: undefined }
-          : undefined,
+        billing: state.errors.billing ? { ...state.errors.billing, [field]: undefined } : undefined,
       },
     })),
 
@@ -96,7 +98,11 @@ export const useCheckoutStore = create<CheckoutStore>()((set) => ({
 
   resetForm: () =>
     set({
-      formData: { ...INITIAL_CHECKOUT_FORM, shipping: { ...EMPTY_ADDRESS }, billing: { ...EMPTY_ADDRESS } },
+      formData: {
+        ...INITIAL_CHECKOUT_FORM,
+        shipping: { ...EMPTY_ADDRESS },
+        billing: { ...EMPTY_ADDRESS },
+      },
       errors: {},
       isSubmitting: false,
     }),

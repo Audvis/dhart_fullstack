@@ -1,5 +1,5 @@
-"use client";
-import { CheckoutAddress, CheckoutFormErrors, MEXICO_STATES } from '../../types/checkout';
+'use client';
+import { type CheckoutAddress, type CheckoutFormErrors, MEXICO_STATES } from '../../types/checkout';
 import CheckoutFormField from './CheckoutFormField';
 
 interface CheckoutShippingFormProps {
@@ -109,14 +109,17 @@ export default function CheckoutShippingForm({
             onChange={(e) => onFieldChange('state', e.target.value)}
             autoComplete="shipping address-level1"
             className={`w-full px-4 py-2.5 border rounded-lg bg-white dark:bg-gray-800 transition-colors outline-none
-              ${errors?.state
-                ? 'border-red-500 focus:ring-2 focus:ring-red-500/50'
-                : 'border-gray-300 dark:border-gray-700 focus:ring-2 focus:ring-primary/50 focus:border-primary'
+              ${
+                errors?.state
+                  ? 'border-red-500 focus:ring-2 focus:ring-red-500/50'
+                  : 'border-gray-300 dark:border-gray-700 focus:ring-2 focus:ring-primary/50 focus:border-primary'
               }`}
           >
             <option value="">Seleccionar estado</option>
             {Object.entries(MEXICO_STATES).map(([code, name]) => (
-              <option key={code} value={code}>{name}</option>
+              <option key={code} value={code}>
+                {name}
+              </option>
             ))}
           </select>
           {errors?.state && <p className="mt-1 text-sm text-red-500">{errors.state}</p>}
