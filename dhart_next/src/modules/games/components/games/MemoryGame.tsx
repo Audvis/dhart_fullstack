@@ -7,6 +7,10 @@ import { GameConfig } from '../../types/games';
 const DEFAULT_SYMBOLS = [
   '🌙', '⭐', '🔮', '🃏', '♠️', '🌿',
   '🦋', '💀', '👁️', '🐍', '🌹', '♦️',
+  '🔥', '💎', '🌊', '⚡', '🍃', '❄️',
+  '☀️', '🌈', '💫', '🎭', '🕯️', '🗝️',
+  '🦅', '🐺', '🌸', '🎴', '🧿', '⚔️',
+  '🏔️', '🌀',
 ];
 
 interface MemoryCard {
@@ -18,12 +22,15 @@ interface MemoryCard {
 
 interface MemoryGameProps {
   config: GameConfig;
+  totalPairsOverride?: number;
+  timeLimitSeconds?: number;
   onComplete: (result: { score: number; result: 'win' | 'lose'; game_data: Record<string, unknown> }) => void;
 }
 
-export default function MemoryGame({ config, onComplete }: MemoryGameProps) {
-  const gridSize = config.grid_size || 4;
-  const totalPairs = (gridSize * gridSize) / 2;
+export default function MemoryGame({ config, totalPairsOverride, timeLimitSeconds, onComplete }: MemoryGameProps) {
+  const totalPairs = totalPairsOverride || (((config.grid_size || 4) * (config.grid_size || 4)) / 2);
+  const totalCards = totalPairs * 2;
+  const cols = Math.ceil(Math.sqrt(totalCards));
   const symbols = (config.card_images as string[] | undefined)?.slice(0, totalPairs) ||
     DEFAULT_SYMBOLS.slice(0, totalPairs);
 
@@ -34,7 +41,9 @@ export default function MemoryGame({ config, onComplete }: MemoryGameProps) {
   const [isLocked, setIsLocked] = useState(false);
   const [startTime] = useState(Date.now());
   const [elapsedTime, setElapsedTime] = useState(0);
+  const [timeUp, setTimeUp] = useState(false);
   const timerRef = useRef<NodeJS.Timeout>();
+  const completedRef = useRef(false);
 
   // Inicializar tablero
   useEffect(() => {
@@ -49,20 +58,38 @@ export default function MemoryGame({ config, onComplete }: MemoryGameProps) {
     setCards(deck);
   }, []);  // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Timer
+  // Timer con cuenta regresiva
   useEffect(() => {
     timerRef.current = setInterval(() => {
-      setElapsedTime(Math.floor((Date.now() - startTime) / 1000));
+      const elapsed = Math.floor((Date.now() - startTime) / 1000);
+      setElapsedTime(elapsed);
+
+      // Tiempo agotado
+      if (timeLimitSeconds && elapsed >= timeLimitSeconds && !completedRef.current) {
+        completedRef.current = true;
+        clearInterval(timerRef.current);
+        setTimeUp(true);
+        onComplete({
+          score: 0,
+          result: 'lose',
+          game_data: {
+            moves,
+            time_seconds: elapsed,
+            total_pairs: totalPairs,
+            reason: 'time_up',
+          },
+        });
+      }
     }, 1000);
     return () => clearInterval(timerRef.current);
-  }, [startTime]);
+  }, [startTime, timeLimitSeconds]);  // eslint-disable-line react-hooks/exhaustive-deps
 
   // Verificar victoria
   useEffect(() => {
-    if (matches === totalPairs && matches > 0) {
+    if (matches === totalPairs && matches > 0 && !completedRef.current) {
+      completedRef.current = true;
       clearInterval(timerRef.current);
       const timeSeconds = Math.floor((Date.now() - startTime) / 1000);
-      // Score: mas rapido y menos movimientos = mejor score
       const maxScore = config.max_possible_score || 1000;
       const movesPenalty = Math.max(0, moves - totalPairs) * 10;
       const timePenalty = timeSeconds * 2;
@@ -133,17 +160,31 @@ export default function MemoryGame({ config, onComplete }: MemoryGameProps) {
     return `${m}:${s.toString().padStart(2, '0')}`;
   };
 
+  const remaining = timeLimitSeconds ? Math.max(0, timeLimitSeconds - elapsedTime) : null;
+  const isLowTime = remaining !== null && remaining <= 10;
+
   return (
-    <div className="flex flex-col items-center gap-6">
+    <div className="flex flex-col items-center gap-6 relative">
+      {/* Time's up overlay */}
+      {timeUp && (
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/60 rounded-2xl">
+          <p className="text-2xl font-black text-red-400">Tiempo agotado</p>
+        </div>
+      )}
+
       {/* Stats */}
-      <div className="flex items-center gap-6 text-sm">
+      <div className="flex flex-wrap items-center justify-center gap-4 text-sm">
         <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-800">
           <span className="text-gray-500 dark:text-gray-400">Movimientos</span>
           <span className="font-bold text-gray-900 dark:text-white">{moves}</span>
         </div>
-        <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-800">
-          <span className="text-gray-500 dark:text-gray-400">Tiempo</span>
-          <span className="font-bold text-gray-900 dark:text-white">{formatTime(elapsedTime)}</span>
+        <div className={`flex items-center gap-2 px-4 py-2 rounded-lg ${isLowTime ? 'bg-red-100 dark:bg-red-900/30' : 'bg-gray-100 dark:bg-gray-800'}`}>
+          <span className={isLowTime ? 'text-red-500' : 'text-gray-500 dark:text-gray-400'}>
+            {remaining !== null ? 'Restante' : 'Tiempo'}
+          </span>
+          <span className={`font-bold ${isLowTime ? 'text-red-500 animate-pulse' : 'text-gray-900 dark:text-white'}`}>
+            {formatTime(remaining !== null ? remaining : elapsedTime)}
+          </span>
         </div>
         <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-800">
           <span className="text-gray-500 dark:text-gray-400">Pares</span>
@@ -154,7 +195,7 @@ export default function MemoryGame({ config, onComplete }: MemoryGameProps) {
       {/* Grid */}
       <div
         className="grid gap-3 w-full max-w-lg"
-        style={{ gridTemplateColumns: `repeat(${gridSize}, 1fr)` }}
+        style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}
       >
         {cards.map((card) => (
           <button
