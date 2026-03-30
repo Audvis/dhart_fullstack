@@ -5,9 +5,9 @@
 Esta carpeta `docs/` está preparada para usarse como bóveda de Obsidian.
 
 Puntos de entrada principales:
-- [[01_Arquitectura/Monorepo]]
-- [[02_Frontend/README]]
-- [[03_Backend/README]]
+- [[README Frontend]]
+- [[README Backend]]
+- [[README Devops]]
 
 ---
 
@@ -31,39 +31,39 @@ Puntos de entrada principales:
 > [!abstract] 🟦 <span style="color:#3b82f6; font-size:1.2em">**FRONTEND**</span> (Next.js / TypeScript)
 > 
 > **📦 Módulos Frontend**
-> <span style="color:#60a5fa;">■</span> [[02_Frontend/Modulos/Auth]]
-> <span style="color:#60a5fa;">■</span> [[02_Frontend/Modulos/Shop]]
-> <span style="color:#60a5fa;">■</span> [[02_Frontend/Modulos/Content]]
-> <span style="color:#60a5fa;">■</span> [[02_Frontend/Modulos/Economy-Rewards]]
-> <span style="color:#60a5fa;">■</span> [[02_Frontend/Modulos/Games-Readings]]
-> <span style="color:#60a5fa;">■</span> [[02_Frontend/Modulos/Admin]]
+> <span style="color:#60a5fa;">■</span> [[Auth]]
+> <span style="color:#60a5fa;">■</span> [[Shop]]
+> <span style="color:#60a5fa;">■</span> [[Content]]
+> <span style="color:#60a5fa;">■</span> [[Economy-Rewards]]
+> <span style="color:#60a5fa;">■</span> [[Games-Readings]]
+> <span style="color:#60a5fa;">■</span> [[01_Frontend/Modulos/Admin]]
 > 
 > **🎨 UI & Estados**
-> <span style="color:#93c5fd;">■</span> [[02_Frontend/Routes|Navegación]]
-> <span style="color:#93c5fd;">■</span> [[02_Frontend/Shared-UI|Componentes Comunes]]
-> <span style="color:#93c5fd;">■</span> [[02_Frontend/Stores|Zustand Stores]]
-> <span style="color:#93c5fd;">■</span> [[02_Frontend/UI|Componentes de UI]]
+> <span style="color:#93c5fd;">■</span> [[Routes|Navegación]]
+> <span style="color:#93c5fd;">■</span> [[Shared-UI|Componentes Comunes]]
+> <span style="color:#93c5fd;">■</span> [[Stores|Zustand Stores]]
+> <span style="color:#93c5fd;">■</span> [[UI|Componentes de UI]]
 > 
 > **⚙️ Integración**
-> <span style="color:#bfdbfe;">■</span> [[02_Frontend/BFF|Capa Backend-for-Frontend]]
+> <span style="color:#bfdbfe;">■</span> [[BFF|Capa Backend-for-Frontend]]
 
 ---
 
 > [!success] 🟩 <span style="color:#10b981; font-size:1.2em">**BACKEND**</span> (Flask / Python)
 > 
 > **📦 Módulos Backend funcionales**
-> <span style="color:#34d399;">■</span> [[03_Backend/Modulos/Economy]]
-> <span style="color:#34d399;">■</span> [[03_Backend/Modulos/Games]]
-> <span style="color:#34d399;">■</span> [[03_Backend/Modulos/Readings]]
-> <span style="color:#34d399;">■</span> [[03_Backend/Modulos/Admin]]
+> <span style="color:#34d399;">■</span> [[Economy]]
+> <span style="color:#34d399;">■</span> [[Games]]
+> <span style="color:#34d399;">■</span> [[Readings]]
+> <span style="color:#34d399;">■</span> [[02_Backend/Modulos/Admin]]
 > 
 > **🛠️ Funciones transversales**
-> <span style="color:#6ee7b7;">■</span> [[03_Backend/Modulos/Shared|Shared (Auth, Errors, Paginación)]]
+> <span style="color:#6ee7b7;">■</span> [[Shared|Shared (Auth, Errors, Paginación)]]
 
 ---
 
 > [!warning] 🟧 <span style="color:#f59e0b; font-size:1.2em">**ARQUITECTURA & DEVOPS**</span>
 > 
 > **Reglas, Entorno y Contratos**
-> <span style="color:#fbbf24;">■</span> [[01_Arquitectura/Contract-Accuracy|Exactitud de los Contratos (APIs)]]
-> <span style="color:#fbbf24;">■</span> [[01_Arquitectura/Monorepo|Guía y Gestión del Monorepo]]
+> <span style="color:#fbbf24;">■</span> [[03_DevOps/Contract-Accuracy|Exactitud de los Contratos (APIs)]]
+> <span style="color:#fbbf24;">■</span> [[03_DevOps/Monorepo|Guía y Gestión del Monorepo]]

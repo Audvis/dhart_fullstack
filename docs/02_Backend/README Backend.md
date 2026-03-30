@@ -1,4 +1,4 @@
-﻿# Backend
+# Index Backend
 
 ## Vista general
 
@@ -29,11 +29,11 @@ Prefijos registrados:
 
 ## Modulos
 
-- [[Modulos/Economy]]
-- [[Modulos/Games]]
-- [[Modulos/Readings]]
-- [[Modulos/Admin]]
+- [[Economy]]
+- [[Games]]
+- [[Readings]]
+- [[02_Backend/Modulos/Admin]]
 
 ## Modelos
 
-- [[Models]]
+- [[02_Backend/Models]]

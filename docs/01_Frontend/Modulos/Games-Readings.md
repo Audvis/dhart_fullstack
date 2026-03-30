@@ -1,4 +1,4 @@
-﻿# Frontend Games and Readings
+# Frontend Games and Readings
 
 ## Games
 
