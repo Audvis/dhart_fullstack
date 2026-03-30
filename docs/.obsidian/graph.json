@@ -8,101 +8,38 @@
   "collapse-color-groups": false,
   "colorGroups": [
     {
-      "query": "path:02_Frontend/Modulos/Auth",
+      "query": "path:01_Frontend  ",
       "color": {
         "a": 1,
-        "rgb": 3899638
+        "rgb": 7193576
       }
     },
     {
-      "query": "path:02_Frontend/Modulos/Shop",
+      "query": "path:01_Frontend/Modulos  ",
       "color": {
         "a": 1,
-        "rgb": 2450411
+        "rgb": 5352161
       }
     },
     {
-      "query": "path:02_Frontend/Modulos/Content",
+      "query": "path:02_Backend  ",
       "color": {
         "a": 1,
-        "rgb": 959977
+        "rgb": 10837206
       }
     },
     {
-      "query": "path:02_Frontend/Modulos/Economy-Rewards",
+      "query": "path:02_Backend/Modulos  ",
       "color": {
         "a": 1,
-        "rgb": 165063
+        "rgb": 13524182
       }
     },
     {
-      "query": "path:02_Frontend/Modulos/Games-Readings",
+      "query": "path:03_DevOps  ",
       "color": {
         "a": 1,
-        "rgb": 6596850
-      }
-    },
-    {
-      "query": "path:02_Frontend/Modulos/Admin",
-      "color": {
-        "a": 1,
-        "rgb": 5026790
-      }
-    },
-    {
-      "query": "path:02_Frontend",
-      "color": {
-        "a": 1,
-        "rgb": 9684189
-      }
-    },
-    {
-      "query": "path:03_Backend/Modulos/Economy",
-      "color": {
-        "a": 1,
-        "rgb": 12678910
-      }
-    },
-    {
-      "query": "path:03_Backend/Modulos/Games",
-      "color": {
-        "a": 1,
-        "rgb": 11621119
-      }
-    },
-    {
-      "query": "path:03_Backend/Modulos/Readings",
-      "color": {
-        "a": 1,
-        "rgb": 6031535
-      }
-    },
-    {
-      "query": "path:03_Backend/Modulos/Admin",
-      "color": {
-        "a": 1,
-        "rgb": 10648319
-      }
-    },
-    {
-      "query": "path:03_Backend/Modulos/Shared",
-      "color": {
-        "a": 1,
-        "rgb": 8858615
-      }
-    },
-    {
-      "query": "path:03_Backend",
-      "color": {
-        "a": 1,
-        "rgb": 7475688
-      }
-    },
-    {
-      "query": "path:01_Arquitectura",
-      "color": {
-        "a": 1,
-        "rgb": 2609962
+        "rgb": 4315274
       }
     }
   ],
@@ -116,6 +53,6 @@
   "repelStrength": 10,
   "linkStrength": 1,
   "linkDistance": 250,
-  "scale": 0.3628873693012104,
+  "scale": 0.36288736930120624,
   "close": false
 }

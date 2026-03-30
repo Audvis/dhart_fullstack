@@ -36,7 +36,7 @@
             "state": {
               "type": "file-explorer",
               "state": {
-                "sortOrder": "alphabetical",
+                "sortOrder": "alphabeticalReverse",
                 "autoReveal": false
               },
               "icon": "lucide-folder-closed",
@@ -90,6 +90,7 @@
             "state": {
               "type": "backlink",
               "state": {
+                "file": "02_Frontend/Routes.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -99,7 +100,7 @@
                 "unlinkedCollapsed": true
               },
               "icon": "links-coming-in",
-              "title": "Enlaces entrantes"
+              "title": "Enlaces entrantes de Routes"
             }
           },
           {
@@ -108,11 +109,12 @@
             "state": {
               "type": "outgoing-link",
               "state": {
+                "file": "02_Frontend/Routes.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               },
               "icon": "links-going-out",
-              "title": "Enlaces salientes"
+              "title": "Enlaces salientes de Routes"
             }
           },
           {
@@ -150,12 +152,13 @@
             "state": {
               "type": "outline",
               "state": {
+                "file": "02_Frontend/Routes.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
               },
               "icon": "lucide-list",
-              "title": "Esquema"
+              "title": "Esquema de Routes"
             }
           }
         ]
@@ -178,8 +181,36 @@
   },
   "active": "66d73adaccf37712",
   "lastOpenFiles": [
-    "DOC_SYNC.json",
-    "02_Frontend/README.md",
-    "03_Backend/Modulos/Shared.md"
+    "03_DevOps/README Devops.md",
+    "00_Home.md",
+    "01_Frontend/Modulos/Games-Readings.md",
+    "02_Backend/Modulos/Economy.md",
+    "01_Frontend/README Frontend.md",
+    "02_Backend/README Backend.md",
+    "01_Arquitectura/Monorepo.md",
+    "03_DevOps/Monorepo.md",
+    "03_DevOps/Contract-Accuracy.md",
+    "api/backend/redemptions_list_redemptions.md",
+    "03_DevOps",
+    "api/backend/stores_delete_store.md",
+    "api/index_devops.md",
+    "api/backend/inventory_get_shipments.md",
+    "api/index_api_front.md",
+    "api/index_api_back.md",
+    "api/backend/woocommerce_get_products.md",
+    "api/backend/stores_update_store.md",
+    "api/backend/woocommerce_get_product.md",
+    "api/backend/stores_get_stores.md",
+    "api/backend/stores_get_store.md",
+    "api/backend/stores_create_store.md",
+    "api/backend/sales_update_sale.md",
+    "api/backend/sales_get_sales.md",
+    "api/backend/sales_get_sale.md",
+    "api/backend/sales_delete_sale.md",
+    "api/backend/sales_create_sale.md",
+    "api/frontend",
+    "api/backend",
+    "api",
+    "DOC_SYNC.json"
   ]
 }

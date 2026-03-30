@@ -1,4 +1,4 @@
-# Frontend
+# Index Frontend
 
 ## Vista general
 
@@ -19,12 +19,12 @@ Capas principales:
 
 ## Modulos
 
-- [[Modulos/Auth]]
-- [[Modulos/Shop]]
-- [[Modulos/Content]]
-- [[Modulos/Economy-Rewards]]
-- [[Modulos/Games-Readings]]
-- [[Modulos/Admin]]
+- [[Auth]]
+- [[Shop]]
+- [[Content]]
+- [[Economy-Rewards]]
+- [[Games-Readings]]
+- [[01_Frontend/Modulos/Admin]]
 
 ## Modulos sin API propia
 
@@ -36,7 +36,7 @@ Estos modulos existen en UI pero no exponen contratos HTTP propios:
 
 ## Modelos
 
-- [[Models]]
+- [[01_Frontend/Models]]
 
 ## BFF
 
