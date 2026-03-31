@@ -1,10 +1,10 @@
-# 🛒 Endpoints y Optimización de la API de WooCommerce
+# Endpoints y Optimizacion de la API de WooCommerce
 
-**Fecha:** 2025-10-26
+**Fecha de referencia:** 2025-10-26
 
 ---
 
-## 📘 Endpoints Principales de WooCommerce
+## Endpoints Principales de WooCommerce
 
 Base URL:
 
@@ -12,80 +12,80 @@ Base URL:
 https://tusitio.com/wp-json/wc/v3/
 ```
 
-### 📦 Productos
+### Productos
 
-| Descripción                                     | Endpoint                                   | Métodos          |
+| Descripcion                                     | Endpoint                                   | Metodos          |
 | ----------------------------------------------- | ------------------------------------------ | ---------------- |
 | Listar / crear productos                        | `/products`                                | GET, POST        |
-| Ver / actualizar / eliminar producto específico | `/products/{id}`                           | GET, PUT, DELETE |
+| Ver / actualizar / eliminar producto especifico | `/products/{id}`                           | GET, PUT, DELETE |
 | Variaciones de producto                         | `/products/{id}/variations`                | GET, POST        |
-| Variación específica                            | `/products/{id}/variations/{variation_id}` | GET, PUT, DELETE |
-| Categorías                                      | `/products/categories`                     | GET, POST        |
+| Variacion especifica                            | `/products/{id}/variations/{variation_id}` | GET, PUT, DELETE |
+| Categorias                                      | `/products/categories`                     | GET, POST        |
 | Etiquetas                                       | `/products/tags`                           | GET, POST        |
 | Atributos                                       | `/products/attributes`                     | GET, POST        |
 | Revisiones                                      | `/products/reviews`                        | GET, POST        |
 
-### 🧾 Pedidos
+### Pedidos
 
-| Descripción            | Endpoint               | Métodos          |
+| Descripcion            | Endpoint               | Metodos          |
 | ---------------------- | ---------------------- | ---------------- |
 | Listar / crear pedidos | `/orders`              | GET, POST        |
-| Pedido específico      | `/orders/{id}`         | GET, PUT, DELETE |
+| Pedido especifico      | `/orders/{id}`         | GET, PUT, DELETE |
 | Notas del pedido       | `/orders/{id}/notes`   | GET, POST        |
 | Reembolsos             | `/orders/{id}/refunds` | GET, POST        |
 
-### 👤 Clientes
+### Clientes
 
-| Descripción             | Endpoint          | Métodos          |
+| Descripcion             | Endpoint          | Metodos          |
 | ----------------------- | ----------------- | ---------------- |
 | Listar / crear clientes | `/customers`      | GET, POST        |
-| Cliente específico      | `/customers/{id}` | GET, PUT, DELETE |
+| Cliente especifico      | `/customers/{id}` | GET, PUT, DELETE |
 
-### 🎟️ Cupones
+### Cupones
 
-| Descripción            | Endpoint        | Métodos          |
+| Descripcion            | Endpoint        | Metodos          |
 | ---------------------- | --------------- | ---------------- |
 | Listar / crear cupones | `/coupons`      | GET, POST        |
-| Cupón específico       | `/coupons/{id}` | GET, PUT, DELETE |
+| Cupon especifico       | `/coupons/{id}` | GET, PUT, DELETE |
 
-### 🚚 Envíos
+### Envios
 
-| Descripción     | Endpoint            | Métodos   |
+| Descripcion     | Endpoint            | Metodos   |
 | --------------- | ------------------- | --------- |
-| Zonas de envío  | `/shipping/zones`   | GET, POST |
-| Clases de envío | `/shipping/classes` | GET, POST |
+| Zonas de envio  | `/shipping/zones`   | GET, POST |
+| Clases de envio | `/shipping/classes` | GET, POST |
 
-### 💳 Pagos
+### Pagos
 
-| Descripción         | Endpoint                 | Métodos  |
+| Descripcion         | Endpoint                 | Metodos  |
 | ------------------- | ------------------------ | -------- |
 | Pasarelas de pago   | `/payment_gateways`      | GET      |
-| Pasarela específica | `/payment_gateways/{id}` | GET, PUT |
+| Pasarela especifica | `/payment_gateways/{id}` | GET, PUT |
 
-### 📈 Reportes
+### Reportes
 
-| Descripción        | Endpoint         | Métodos |
+| Descripcion        | Endpoint         | Metodos |
 | ------------------ | ---------------- | ------- |
 | Reportes generales | `/reports`       | GET     |
 | Reporte de ventas  | `/reports/sales` | GET     |
 
-### 🔔 Webhooks
+### Webhooks
 
-| Descripción             | Endpoint         | Métodos          |
+| Descripcion             | Endpoint         | Metodos          |
 | ----------------------- | ---------------- | ---------------- |
 | Listar / crear webhooks | `/webhooks`      | GET, POST        |
-| Webhook específico      | `/webhooks/{id}` | GET, PUT, DELETE |
+| Webhook especifico      | `/webhooks/{id}` | GET, PUT, DELETE |
 
-### ⚙️ Configuración y Estado
+### Configuracion y Estado
 
-| Descripción           | Endpoint         | Métodos |
+| Descripcion           | Endpoint         | Metodos |
 | --------------------- | ---------------- | ------- |
-| Configuración general | `/settings`      | GET     |
+| Configuracion general | `/settings`      | GET     |
 | Estado del sistema    | `/system_status` | GET     |
 
 ---
 
-## ⚙️ Autenticación
+## Autenticacion
 
 Puedes usar **Basic Auth** o **OAuth1.0a**, por ejemplo:
 
@@ -93,7 +93,7 @@ Puedes usar **Basic Auth** o **OAuth1.0a**, por ejemplo:
 GET /wp-json/wc/v3/products?consumer_key=ck_xxx&consumer_secret=cs_xxx
 ```
 
-O vía headers:
+O via headers:
 
 ```
 Authorization: Basic base64_encode("ck_xxx:cs_xxx")
@@ -101,12 +101,12 @@ Authorization: Basic base64_encode("ck_xxx:cs_xxx")
 
 ---
 
-## ⚡ Optimización de la Información Devuelta
+## Optimizacion de la Informacion Devuelta
 
-WooCommerce devuelve muchos campos por producto.  
-Puedes reducirlos usando el parámetro `_fields` (de WordPress REST API).
+WooCommerce devuelve muchos campos por producto.
+Puedes reducirlos usando el parametro `_fields` (de WordPress REST API).
 
-### 🔹 Incluir solo ciertos campos
+### Incluir solo ciertos campos
 
 ```bash
 GET /wp-json/wc/v3/products?_fields=id,name,price
@@ -116,18 +116,18 @@ GET /wp-json/wc/v3/products?_fields=id,name,price
 
 ```json
 [
-  { "id": 12, "name": "Maceta Geométrica", "price": "350" },
-  { "id": 15, "name": "Llavero Cámara 3D", "price": "120" }
+  { "id": 12, "name": "Maceta Geometrica", "price": "350" },
+  { "id": 15, "name": "Llavero Camara 3D", "price": "120" }
 ]
 ```
 
-### 🔹 Excluir campos pesados
+### Excluir campos pesados
 
 ```bash
 GET /wp-json/wc/v3/products?_fields=-meta_data,-images,-attributes
 ```
 
-### 🔹 Combinar filtros
+### Combinar filtros
 
 ```bash
 GET /wp-json/wc/v3/products?per_page=10&_fields=id,name,price,images
@@ -135,19 +135,19 @@ GET /wp-json/wc/v3/products?per_page=10&_fields=id,name,price,images
 
 ---
 
-## 🧠 Campos pesados que conviene excluir
+## Campos pesados que conviene excluir
 
-| Campo         | Descripción                        | Motivo                                 |
+| Campo         | Descripcion                        | Motivo                                 |
 | ------------- | ---------------------------------- | -------------------------------------- |
 | `meta_data`   | Datos personalizados y extensiones | Muy grande y casi siempre innecesario  |
 | `attributes`  | Tallas, colores, etc.              | Puede ser muy extenso                  |
 | `variations`  | Variantes de producto              | Carga adicional si no usas variaciones |
 | `related_ids` | Productos relacionados             | No siempre necesarios                  |
-| `images`      | URLs y metadatos de imágenes       | Reduce el tamaño si no las necesitas   |
+| `images`      | URLs y metadatos de imagenes       | Reduce el tamano si no las necesitas   |
 
 ---
 
-## 🧩 Ejemplo con `fetch` (JavaScript)
+## Ejemplo con fetch (JavaScript)
 
 ```js
 const response = await fetch('https://tusitio.com/wp-json/wc/v3/products?_fields=id,name,price', {
@@ -156,17 +156,14 @@ const response = await fetch('https://tusitio.com/wp-json/wc/v3/products?_fields
   },
 });
 const productos = await response.json();
-console.log(productos);
 ```
 
 ---
 
-## ✅ Resumen rápido
+## Resumen rapido
 
-| Necesitas                     | Solución                             |
+| Necesitas                     | Solucion                             |
 | ----------------------------- | ------------------------------------ |
 | Solo algunos campos           | `?_fields=id,name,price`             |
 | Excluir campos pesados        | `?_fields=-meta_data,-images`        |
 | Menos datos + menos productos | `?per_page=10&_fields=id,name,price` |
-
----

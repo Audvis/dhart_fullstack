@@ -57,3 +57,8 @@ Estos modulos existen en UI pero no exponen contratos HTTP propios:
 ## Stores
 
 - [[Stores]]
+
+## Referencia
+
+- [[Frontend-Overview]]
+- [[Integracion-WooCommerce]]
