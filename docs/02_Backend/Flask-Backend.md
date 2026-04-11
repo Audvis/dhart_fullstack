@@ -108,127 +108,6 @@ curl -H "X-API-Key: tu_api_key" http://localhost:5000/api/stores
 
 ---
 
-## Modelos de Base de Datos
-
-### Store (Tienda)
-**Tabla:** `stores`
-
-| Campo | Tipo | Requerido | Default | Descripcion |
-|---|---|---|---|---|
-| id | Integer | PK | Auto | Identificador unico |
-| name | String(200) | Si | - | Nombre de la tienda |
-| address | String(500) | No | - | Direccion |
-| city | String(100) | No | - | Ciudad |
-| phone | String(50) | No | - | Telefono |
-| is_active | Boolean | No | True | Estado activo/inactivo |
-| created_at | DateTime | No | now() | Fecha de creacion |
-| updated_at | DateTime | No | now() | Ultima actualizacion |
-
-**Relaciones:** inventory (1:N), sales (1:N), shipments (1:N), expenses (1:N), incomes (1:N)
-
----
-
-### StoreInventory (Inventario)
-**Tabla:** `store_inventory`
-
-| Campo | Tipo | Requerido | Default | Descripcion |
-|---|---|---|---|---|
-| id | Integer | PK | Auto | Identificador unico |
-| store_id | Integer (FK) | Si | - | Tienda asociada |
-| shipment_id | Integer (FK) | No | - | Envio asociado |
-| woo_product_id | Integer | No | - | ID producto WooCommerce |
-| product_name | String(300) | Si | - | Nombre del producto |
-| product_sku | String(100) | No | - | SKU del producto |
-| product_price | Float | No | 0 | Precio del producto |
-| quantity_sent | Integer | No | 0 | Cantidad enviada |
-| quantity_remaining | Integer | No | 0 | Cantidad disponible |
-| shipment_date | Date | No | - | Fecha de envio |
-| notes | Text | No | - | Notas |
-| created_at | DateTime | No | now() | Fecha de creacion |
-
-**Relaciones:** store (N:1), shipment (N:1), sales (1:N)
-
----
-
-### StoreSale (Venta)
-**Tabla:** `store_sales`
-
-| Campo | Tipo | Requerido | Default | Descripcion |
-|---|---|---|---|---|
-| id | Integer | PK | Auto | Identificador unico |
-| store_id | Integer (FK) | Si | - | Tienda donde se vendio |
-| inventory_id | Integer (FK) | No | - | Item de inventario vinculado |
-| woo_product_id | Integer | No | - | ID producto WooCommerce |
-| product_name | String(300) | Si | - | Nombre del producto |
-| quantity | Integer | No | 1 | Cantidad vendida |
-| unit_price | Float | Si | - | Precio unitario |
-| total_price | Float | Si | - | Precio total |
-| payment_method | String(50) | No | 'cash' | Metodo de pago |
-| customer_name | String(200) | No | - | Nombre del cliente |
-| sale_date | Date | No | hoy | Fecha de venta |
-| notes | Text | No | - | Notas |
-| created_at | DateTime | No | now() | Fecha de creacion |
-
-**Comportamiento especial:**
-- Al crear una venta se genera automaticamente un registro de `Income` con `source='venta_tienda'`
-- Si tiene `inventory_id`, se descuenta `quantity_remaining` del inventario
-- Al eliminar una venta, se elimina el ingreso vinculado y se restaura el inventario
-
----
-
-### Expense (Gasto)
-**Tabla:** `expenses`
-
-| Campo | Tipo | Requerido | Default | Descripcion |
-|---|---|---|---|---|
-| id | Integer | PK | Auto | Identificador unico |
-| category | String(100) | Si | - | Categoria del gasto |
-| description | String(500) | Si | - | Descripcion |
-| amount | Float | Si | - | Monto |
-| expense_date | Date | No | hoy | Fecha del gasto |
-| store_id | Integer (FK) | No | - | Tienda asociada (opcional) |
-| receipt_url | String(500) | No | - | URL del recibo |
-| notes | Text | No | - | Notas |
-| created_at | DateTime | No | now() | Fecha de creacion |
-
----
-
-### Income (Ingreso)
-**Tabla:** `incomes`
-
-| Campo | Tipo | Requerido | Default | Descripcion |
-|---|---|---|---|---|
-| id | Integer | PK | Auto | Identificador unico |
-| source | String(100) | Si | - | Fuente del ingreso |
-| description | String(500) | Si | - | Descripcion |
-| amount | Float | Si | - | Monto |
-| income_date | Date | No | hoy | Fecha del ingreso |
-| store_id | Integer (FK) | No | - | Tienda asociada (opcional) |
-| reference_id | String(100) | No | - | Referencia (ej: 'sale_123') |
-| notes | Text | No | - | Notas |
-| created_at | DateTime | No | now() | Fecha de creacion |
-
-> Los ingresos con `source='venta_tienda'` y `reference_id='sale_{id}'` son creados automaticamente al registrar una venta.
-
----
-
-### Shipment (Envio)
-**Tabla:** `shipments`
-
-| Campo | Tipo | Requerido | Default | Descripcion |
-|---|---|---|---|---|
-| id | Integer | PK | Auto | Identificador unico |
-| store_id | Integer (FK) | Si | - | Tienda destino |
-| shipment_date | Date | No | hoy | Fecha del envio |
-| notes | Text | No | - | Notas |
-| created_at | DateTime | No | now() | Fecha de creacion |
-
-**Campos calculados en `to_dict()`:** `item_count`, `total_units`, `total_remaining`
-
-**Relaciones:** store (N:1), items (1:N -> StoreInventory)
-
----
-
 ## Endpoints API
 
 ### Tiendas (`/api/stores`)
@@ -340,23 +219,6 @@ curl -H "X-API-Key: tu_api_key" http://localhost:5000/api/stores
 
 > `net_profit = total_store_sales + total_income - total_expenses`
 
-#### Respuesta de `/api/dashboard/inventory-status`
-```json
-{
-  "total_items": 150,
-  "low_stock_count": 8,
-  "out_of_stock_count": 3,
-  "low_stock_items": [
-    {
-      "id": 42,
-      "product_name": "Camiseta DHART",
-      "quantity_remaining": 2,
-      "store_name": "Tienda Centro"
-    }
-  ]
-}
-```
-
 ---
 
 ### WooCommerce (`/api/woocommerce`)
@@ -365,31 +227,6 @@ curl -H "X-API-Key: tu_api_key" http://localhost:5000/api/stores
 |---|---|---|---|
 | GET | `/api/woocommerce/products` | Listar productos WC | `per_page` (20), `page` (1), `search` |
 | GET | `/api/woocommerce/products/<id>` | Detalle producto WC | `id` (path) |
-
----
-
-## Servicios
-
-### DashboardService
-Metodos estaticos para calculos de analiticas:
-
-| Metodo | Descripcion |
-|---|---|
-| `get_summary(date_from, date_to)` | Resumen financiero del periodo |
-| `get_sales_by_store(date_from, date_to)` | Desglose de ventas por tienda |
-| `get_monthly_trend(months)` | Tendencia historica mensual |
-| `get_inventory_status(threshold)` | Estado de salud del inventario |
-
-### WooCommerceService
-Cliente HTTP para la API de WooCommerce:
-
-| Metodo | Descripcion |
-|---|---|
-| `get_products(params)` | Obtener productos |
-| `get_product(product_id)` | Obtener un producto |
-| `get_orders(params)` | Obtener ordenes |
-
-Autenticacion: Basic Auth con `consumer_key` y `consumer_secret`.
 
 ---
 
@@ -473,27 +310,3 @@ flask db downgrade
 | 401 | Unauthorized | API key faltante o invalida |
 | 404 | Not Found | Recurso no encontrado |
 | 500 | Server Error | Error interno del servidor |
-
----
-
-## Diagrama de Relaciones
-
-```
-┌──────────┐
-│  Store   │
-└────┬─────┘
-     │ 1:N
-     ├──────────────┬───────────────┬──────────────┬──────────────┐
-     │              │               │              │              │
-┌────▼─────┐  ┌─────▼─────┐  ┌─────▼─────┐  ┌────▼─────┐  ┌────▼─────┐
-│ Shipment │  │ StoreSale │  │  Expense  │  │  Income  │  │StoreInv. │
-└────┬─────┘  └───────────┘  └───────────┘  └──────────┘  └──────────┘
-     │ 1:N                                                      ▲
-     │                                                          │
-     └──────────────────────────────────────────────────────────┘
-                        (shipment_id FK)
-```
-
-- **Store** es la entidad central, todas las demas dependen de ella
-- **Shipment** agrupa multiples **StoreInventory** items
-- **StoreSale** puede vincularse a **StoreInventory** y genera **Income** automaticamente

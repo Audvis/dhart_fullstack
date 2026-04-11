@@ -83,33 +83,6 @@ dhart_next/
 
 ---
 
-## Arquitectura Modular
-
-Cada modulo en `src/modules/` sigue esta estructura:
-
-```
-modulo/
-├── components/     # Componentes React del modulo
-├── hooks/          # Custom hooks (logica de negocio)
-├── services/       # Llamadas a API
-├── store/          # Estado Zustand
-├── screens/        # Pantallas/vistas completas
-└── types/          # Tipos TypeScript del modulo
-```
-
-### Modulos Principales
-
-| Modulo    | Descripcion             | Componentes Clave                                                                         |
-| --------- | ----------------------- | ----------------------------------------------------------------------------------------- |
-| **auth**  | Autenticacion y perfil  | LoginForm, RegisterForm, UserMenu, UserProfile                                            |
-| **admin** | Panel de administracion | DashboardScreen, StoresScreen, InventoryScreen, ExpensesScreen, IncomeScreen, SalesScreen |
-| **shop**  | Catalogo y carrito      | CartDrawer, CartIcon, Checkout                                                            |
-| **blog**  | Blog WordPress          | BlogPostCard, BlogPostDetail, BlogPageContent                                             |
-| **home**  | Homepage                | HomeBlogSection, HomeNovedades                                                            |
-| **pages** | Paginas WordPress       | WordPressPageContent                                                                      |
-
----
-
 ## Variables de Entorno
 
 ```env
@@ -188,59 +161,6 @@ Next.js actua como **gateway seguro** entre el cliente y los backends. Esto perm
 
 ---
 
-## Flujo de Autenticacion
-
-1. Usuario ingresa credenciales en `LoginForm`
-2. `POST /api/auth/login` valida contra WordPress
-3. Se genera un token (Base64 de `username:password`)
-4. Token se almacena en `localStorage` via Zustand store
-5. Peticiones subsiguientes usan `/api/auth/me` para verificar sesion
-6. Hook `useAdminAuth()` verifica rol `administrator` para rutas admin
-7. Redireccion automatica: a login si no autenticado, a home si no es admin
-
----
-
-## Patrones de Llamadas API
-
-### Endpoints Publicos (WooCommerce directo)
-
-```typescript
-// src/lib/woocommerce.ts
-const products = await fetchWooCommerce<WooCommerceProduct[]>(
-  'products',
-  { page: 1, per_page: 20 },
-  { next: { revalidate: 60 } },
-);
-```
-
-### Endpoints Admin (proxy a Flask)
-
-```typescript
-// src/modules/admin/services/admin_api.ts
-const stores = await fetchAdminApi<Store[]>('stores');
-```
-
-### Patron de Services
-
-```typescript
-// Cada modulo expone funciones de servicio que envuelven las llamadas
-export async function getStores(): Promise<Store[]> {
-  return fetchAdminApi<Store[]>('stores');
-}
-```
-
-### Hooks con TanStack Query
-
-```typescript
-// Los hooks usan React Query para cache y refetch automatico
-const { data, isLoading, error } = useQuery({
-  queryKey: ['stores'],
-  queryFn: getStores,
-});
-```
-
----
-
 ## Seguridad
 
 ### Middleware (`middleware.ts`)
@@ -261,15 +181,6 @@ const { data, isLoading, error } = useQuery({
 | `validateUsername()`     | 3-30 chars, alfanumerico + guion/underscore                   |
 | `sanitizeSearchQuery()`  | Remueve `<>` y comillas, max 100 chars                        |
 | `validateIntegerArray()` | Parsea IDs separados por coma, max 50                         |
-
-### Sanitizacion HTML (`src/lib/security/sanitize.ts`)
-
-| Funcion                      | Uso                                             |
-| ---------------------------- | ----------------------------------------------- |
-| `sanitizeHTML()`             | Allowlist completo (parrafos, imagenes, tablas) |
-| `sanitizeShortDescription()` | Restrictivo (p, br, strong, em, u, a)           |
-| `sanitizeGutenbergHTML()`    | Extendido para bloques WordPress                |
-| `stripHTML()`                | Elimina todo HTML, conserva texto               |
 
 ### Headers de Seguridad (`next.config.mjs`)
 
