@@ -67,23 +67,6 @@ Mapa de rutas App Router bajo `dhart_next/app`.
   - historial de pedidos
   - usa `OrderHistoryScreen`
 
-## Admin routes
-
-- `/admin`
-  - entry point admin
-- `/admin/dashboard`
-  - dashboard de gestion
-- `/admin/stores`
-  - CRUD de tiendas
-- `/admin/inventory`
-  - stock y envios
-- `/admin/sales`
-  - ventas en tienda
-- `/admin/expenses`
-  - gastos
-- `/admin/income`
-  - ingresos
-
 ## Route groups observados
 
 ### CMS and content
@@ -97,8 +80,3 @@ Mapa de rutas App Router bajo `dhart_next/app`.
 ### Experience layer
 
 - games, readings, rewards y wallet dependen del backend Flask via BFF autenticado
-
-### Admin
-
-- depende del BFF `/api/admin/*`
-- protegido por `middleware.ts` y `useAdminAuth()`

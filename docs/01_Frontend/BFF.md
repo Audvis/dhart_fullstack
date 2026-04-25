@@ -115,86 +115,14 @@ Subrutas funcionales que hoy pasan por aqui:
 - `/api/user/games/*`
 - `/api/user/readings/*`
 
-## Admin BFF
-
-### Dashboard proxy
-
-Ruta:
-
-- `GET /api/admin/dashboard/:path*`
-
-Destino:
-
-- Flask `/api/dashboard/:path*`
-
-Headers:
-
-```json
-{
-  "X-API-Key": "server-side-secret"
-}
-```
-
-Validaciones:
-
-- segmentos de path validados con regex
-
-### WooCommerce admin proxy
-
-Ruta:
-
-- `GET /api/admin/woocommerce/:path*`
-
-Destino:
-
-- Flask `/api/woocommerce/:path*`
-
-### CRUD admin directos
-
-Rutas:
-
-- `GET|POST /api/admin/stores`
-- `GET|PUT|DELETE /api/admin/stores/:id`
-- `GET|POST /api/admin/inventory`
-- `GET|PUT|DELETE /api/admin/inventory/:id`
-- `GET /api/admin/inventory/stock-by-store`
-- `GET|POST /api/admin/inventory/shipments`
-- `GET|DELETE /api/admin/inventory/shipments/:id`
-- `GET|POST /api/admin/sales`
-- `GET|PUT|DELETE /api/admin/sales/:id`
-- `GET|POST /api/admin/expenses`
-- `GET|PUT|DELETE /api/admin/expenses/:id`
-- `GET|POST /api/admin/income`
-- `GET|PUT|DELETE /api/admin/income/:id`
-
-Destino:
-
-- Flask con prefijos `/api/stores`, `/api/inventory`, `/api/sales`, `/api/expenses`, `/api/income`
-
-Validaciones comunes:
-
-- body maximo de 1 MB en POST y PUT
-- `Content-Type: application/json`
-- `X-API-Key` inyectado server-side
-
 ## Seguridad transversal
 
-- `middleware.ts` protege `/api/admin/*`
 - para mutaciones se valida `origin` contra `host`
 - `/api/user/*` exige autenticacion y resuelve `wp_user_id`
 
 ## Exactitud del contrato
 
 - las rutas auth locales tienen contrato propio del repo
-- las rutas user/admin que proxyean Flask heredan el contrato de Flask
+- las rutas user que proxyean Flask heredan el contrato de Flask
 - las rutas de WooCommerce y WordPress deben tratarse como proxies a proveedor externo
-
-## Desajuste importante
-
-`POST /api/admin/inventory` ya no proxyea a un destino inexistente. Ahora responde `405` y obliga a usar `POST /api/admin/inventory/shipments`.
-
-Consecuencia:
-
-- la ruta BFF existe, pero su destino real no existe en backend
-- el flujo funcional de alta de stock sigue siendo `POST /api/admin/inventory/shipments`
 

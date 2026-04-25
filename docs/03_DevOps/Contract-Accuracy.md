@@ -1,84 +1,32 @@
-﻿# Contract Accuracy Notes
+# Exactitud de contratos
 
-## Scope
+## Criterio
 
-Estas notas distinguen entre contratos exactos del codigo propio y contratos representativos o dependientes de servicios externos.
+La documentacion debe reflejar solo rutas y modulos presentes en el codigo actual.
 
-## Exactos del codigo propio
+## Rutas con contrato propio
 
-Se consideran exactos mientras no cambie el codigo del repo:
-
-- respuestas de Flask que salen de `to_dict()` en modelos propios
-- respuestas de rutas Next auth (`/api/auth/*`)
-- estructuras paginadas propias de economy, games y readings
-- respuestas de CRUD admin que pasan directo a Flask
-
-## Representativos o dependientes de proveedor
-
-Se consideran representativos, no cerrados:
-
-- `/api/products*`
+- `/api/auth/*`
+- `/api/products`
 - `/api/categories`
-- `/api/orders*`
-- `/api/posts*`
-- `/api/woocommerce/*`
-- `pages_server.ts`
+- `/api/orders`
+- `/api/posts`
+- `/api/user/[...path]`
 
-Motivo:
+## Rutas Flask activas
 
-- esos contratos dependen de WooCommerce o WordPress
-- el repo tipa muchos campos, pero las APIs externas pueden devolver mas propiedades
+- `/api/economy`
+- `/api/games`
+- `/api/readings`
+- `/api/credits`
+- `/api/redemptions`
 
-## Desajustes detectados
+## Regla de mantenimiento
 
-### 1. `POST /api/admin/inventory`
+Cuando se agregue o retire una ruta, actualizar en el mismo cambio:
 
-Estado:
-
-- existe en frontend y en BFF Next
-- no existe en el blueprint Flask actual
-
-Impacto:
-
-- `createInventoryItem()` en frontend no tiene backend Flask real hoy
-- el flujo correcto de alta de stock esta en `POST /api/inventory/shipments`
-
-### 2. Seguridad admin repartida entre capas
-
-Estado:
-
-- la proteccion fuerte de rol admin ocurre en `dhart_next/middleware.ts`
-- los blueprints Flask admin validan `X-API-Key`, pero no distinguen por rol directamente en sus rutas
-
-Impacto:
-
-- el contrato funcional de admin depende del BFF Next como frontera de seguridad
-
-### 3. `ReadingType.system_prompt`
-
-Estado:
-
-- existe en modelo backend
-- no sale en `to_dict()` ni en la documentacion de respuesta publica
-
-Impacto:
-
-- correcto desde seguridad y encapsulacion
-- importante para no asumir que el modelo expuesto es igual al persistido
-
-### 4. Contratos WooCommerce y WordPress parciales
-
-Estado:
-
-- los tipos TS del repo son amplios pero no necesariamente exhaustivos
-- la documentacion usa subconjuntos utiles de esos payloads
-
-Impacto:
-
-- para integraciones estrictas conviene tratar esos objetos como extensibles
-
-## Regla de lectura recomendada
-
-- si la ruta termina en Flask y serializa un modelo propio: tratar la nota como contrato exacto
-- si la ruta pasa por WooCommerce o WordPress: tratar la nota como contrato principal esperado, no como lista exhaustiva de campos
-
+- `docs/01_Frontend/Routes.md`
+- `docs/01_Frontend/BFF.md`
+- `docs/02_Backend/README Backend.md`
+- `docs/04_Analisis-App.md`
+- `docs/05_Funcionalidades.md`
