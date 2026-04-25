@@ -6,13 +6,13 @@ import { type PointTransaction } from '../types/economy';
 const TRANSACTION_LABELS: Record<string, string> = {
   game_reward: 'Recompensa de juego',
   redemption: 'Canje',
-  admin_adjustment: 'Ajuste administrativo',
+  system_adjustment: 'Ajuste del sistema',
 };
 
 const TRANSACTION_ICONS: Record<string, string> = {
   game_reward: '+',
   redemption: '-',
-  admin_adjustment: '~',
+  system_adjustment: '~',
 };
 
 function formatDate(dateStr: string) {

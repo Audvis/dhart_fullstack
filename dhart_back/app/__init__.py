@@ -33,7 +33,6 @@ def create_app(config_class=Config):
     register_blueprints(app)
 
     # Import all models so SQLAlchemy knows about them
-    from .modules.admin.models import Store, Expense, Income  # noqa: F401
     from .modules.economy.models import UserWallet, PointTransaction, CreditTransaction, CreditPurchase, PointRedemption  # noqa: F401
     from .modules.games.models import Game, GameSession  # noqa: F401
     from .modules.readings.models import ReadingType, ReadingSession  # noqa: F401

@@ -15,7 +15,7 @@ export interface PointTransaction {
   wp_user_id: number;
   amount: number;
   balance_after: number;
-  transaction_type: 'game_reward' | 'redemption' | 'admin_adjustment';
+  transaction_type: 'game_reward' | 'redemption' | 'system_adjustment';
   reference_type: string | null;
   reference_id: number | null;
   description: string;
@@ -27,7 +27,7 @@ export interface CreditTransaction {
   wp_user_id: number;
   amount: number;
   balance_after: number;
-  transaction_type: 'game_reward' | 'purchase' | 'reading_consumption' | 'admin_adjustment';
+  transaction_type: 'game_reward' | 'purchase' | 'reading_consumption' | 'system_adjustment';
   reference_type: string | null;
   reference_id: number | null;
   description: string;

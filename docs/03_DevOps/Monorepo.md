@@ -27,20 +27,12 @@ dhart_fullstack/
 3. El refresh token queda en cookie `httpOnly`.
 4. Las llamadas autenticadas usan:
    - `/api/user/[...path]` para economia, juegos, lecturas, recompensas
-   - `/api/admin/*` para administracion
 
 ### Backend Flask
 
 Los blueprints se registran con estos prefijos:
 
 ```text
-/api/stores
-/api/inventory
-/api/sales
-/api/expenses
-/api/income
-/api/dashboard
-/api/woocommerce
 /api/economy
 /api/games
 /api/readings
@@ -50,7 +42,7 @@ Los blueprints se registran con estos prefijos:
 
 ## Seguridad relevante
 
-- `dhart_next/middleware.ts` protege `/api/admin/*` y valida origen en metodos mutantes.
+- `dhart_next/middleware.ts` valida origen en metodos mutantes.
 - `dhart_next/app/api/user/[...path]/route.ts` inyecta `X-API-Key` y `X-WP-User-Id` hacia Flask.
 - `dhart_back` valida `X-API-Key` y `X-WP-User-Id` con decoradores.
 - `dhart_next/app/api/auth/*` encapsula login JWT, refresh y perfil.
@@ -64,4 +56,3 @@ Los blueprints se registran con estos prefijos:
 - Rewards
 - Games
 - Readings
-- Admin

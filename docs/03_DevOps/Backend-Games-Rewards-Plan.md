@@ -166,7 +166,7 @@ CREATE TABLE point_balances (
 
 CREATE TYPE point_event_type AS ENUM (
   'registration', 'purchase', 'game_win', 'game_participation',
-  'daily_login', 'referral', 'redemption', 'admin_adjustment', 'expiration'
+  'daily_login', 'referral', 'redemption', 'system_adjustment', 'expiration'
 );
 
 CREATE TABLE point_transactions (
@@ -344,7 +344,7 @@ JWT_PRIVATE_KEY=...
 JWT_PUBLIC_KEY=...
 JWT_ACCESS_EXPIRY=15m
 JWT_REFRESH_EXPIRY=7d
-WOOCOMMERCE_URL=https://admin.dhart1111.com
+WOOCOMMERCE_URL=https://wordpress.example.com
 WOOCOMMERCE_CONSUMER_KEY=ck_...
 WOOCOMMERCE_CONSUMER_SECRET=cs_...
 WOOCOMMERCE_WEBHOOK_SECRET=...

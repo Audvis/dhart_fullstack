@@ -1,3 +1,7 @@
+const wordpressHost = new URL(
+  process.env.NEXT_PUBLIC_WORDPRESS_URL || 'https://wordpress.example.com',
+).hostname;
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'standalone',
@@ -18,7 +22,7 @@ const nextConfig = {
       },
       {
         protocol: 'https',
-        hostname: 'admin.dhart1111.com',
+        hostname: wordpressHost,
         port: '',
         pathname: '/**',
       },
@@ -73,8 +77,8 @@ const nextConfig = {
               "worker-src 'self' blob:",
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "font-src 'self' https://fonts.gstatic.com data:",
-              "img-src 'self' https://lh3.googleusercontent.com https://admin.dhart1111.com https://secure.gravatar.com https://www.google-analytics.com https://www.googletagmanager.com data: blob:",
-              "connect-src 'self' https://admin.dhart1111.com https://huggingface.co https://www.google-analytics.com https://analytics.google.com https://www.googletagmanager.com https://www.clarity.ms blob:",
+              `img-src 'self' https://lh3.googleusercontent.com https://${wordpressHost} https://secure.gravatar.com https://www.google-analytics.com https://www.googletagmanager.com data: blob:`,
+              `connect-src 'self' https://${wordpressHost} https://huggingface.co https://www.google-analytics.com https://analytics.google.com https://www.googletagmanager.com https://www.clarity.ms blob:`,
               "frame-src 'self' https://www.youtube.com https://player.vimeo.com",
               "frame-ancestors 'self'",
               "base-uri 'self'",
