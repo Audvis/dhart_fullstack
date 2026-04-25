@@ -22,7 +22,6 @@ export function useCreateIncome() {
     mutationFn: (data: Partial<Income>) => incomeService.createIncome(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-income'] });
-      queryClient.invalidateQueries({ queryKey: ['admin-dashboard'] });
     },
   });
 }
@@ -34,7 +33,6 @@ export function useUpdateIncome() {
       incomeService.updateIncome(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-income'] });
-      queryClient.invalidateQueries({ queryKey: ['admin-dashboard'] });
     },
   });
 }
@@ -45,7 +43,6 @@ export function useDeleteIncome() {
     mutationFn: (id: number) => incomeService.deleteIncome(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-income'] });
-      queryClient.invalidateQueries({ queryKey: ['admin-dashboard'] });
     },
   });
 }
