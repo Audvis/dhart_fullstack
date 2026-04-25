@@ -22,7 +22,6 @@ export function useCreateExpense() {
     mutationFn: (data: Partial<Expense>) => expensesService.createExpense(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-expenses'] });
-      queryClient.invalidateQueries({ queryKey: ['admin-dashboard'] });
     },
   });
 }
@@ -34,7 +33,6 @@ export function useUpdateExpense() {
       expensesService.updateExpense(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-expenses'] });
-      queryClient.invalidateQueries({ queryKey: ['admin-dashboard'] });
     },
   });
 }
@@ -45,7 +43,6 @@ export function useDeleteExpense() {
     mutationFn: (id: number) => expensesService.deleteExpense(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-expenses'] });
-      queryClient.invalidateQueries({ queryKey: ['admin-dashboard'] });
     },
   });
 }
