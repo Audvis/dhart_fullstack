@@ -8,6 +8,8 @@ Puntos de entrada principales:
 - [[README Frontend]]
 - [[README Backend]]
 - [[README Devops]]
+- [[04_Analisis-App|Analisis actualizado de la app]]
+- [[05_Funcionalidades|Funcionalidades de la app]]
 
 ---
 
@@ -36,7 +38,6 @@ Puntos de entrada principales:
 > <span style="color:#60a5fa;">■</span> [[Content]]
 > <span style="color:#60a5fa;">■</span> [[Economy-Rewards]]
 > <span style="color:#60a5fa;">■</span> [[Games-Readings]]
-> <span style="color:#60a5fa;">■</span> [[01_Frontend/Modulos/Admin]]
 > 
 > **🎨 UI & Estados**
 > <span style="color:#93c5fd;">■</span> [[Routes|Navegación]]
@@ -55,7 +56,6 @@ Puntos de entrada principales:
 > <span style="color:#34d399;">■</span> [[Economy]]
 > <span style="color:#34d399;">■</span> [[Games]]
 > <span style="color:#34d399;">■</span> [[Readings]]
-> <span style="color:#34d399;">■</span> [[02_Backend/Modulos/Admin]]
 > 
 > **🛠️ Funciones transversales**
 > <span style="color:#6ee7b7;">■</span> [[Shared|Shared (Auth, Errors, Paginación)]]

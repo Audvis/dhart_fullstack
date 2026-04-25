@@ -97,7 +97,7 @@ def create_reading(wp_user_id):
         # Reembolsar creditos si fallo
         if credits_consumed > 0:
             EconomyService.add_credits(
-                wp_user_id, credits_consumed, 'admin_adjustment',
+                wp_user_id, credits_consumed, 'system_adjustment',
                 f'Reembolso por lectura fallida: {reading_type.name}',
                 reference_type='reading_session', reference_id=session.id,
             )

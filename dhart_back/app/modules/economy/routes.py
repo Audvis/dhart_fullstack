@@ -9,7 +9,7 @@ from ..shared.decorators import require_api_key, require_user
 from ...extensions import db
 from .models import PointTransaction, CreditTransaction, CreditPurchase, PointRedemption
 from .services import EconomyService, InsufficientBalanceError
-from ..admin.services import WooCommerceService
+from ..shared.woocommerce_service import WooCommerceService
 
 economy_bp = Blueprint('economy', __name__)
 credit_purchases_bp = Blueprint('credit_purchases', __name__)
@@ -289,7 +289,7 @@ def redeem_points(wp_user_id):
         redemption.woo_product_id = data.get('woo_product_id')
         redemption.product_name = data.get('product_name', '')
         redemption.status = 'pending'
-        redemption.notes = 'Pendiente de envio por admin'
+        redemption.notes = 'Pendiente de envio'
 
     elif redemption_type == 'discount_code':
         # Generar codigo de descuento
