@@ -52,7 +52,10 @@ class GameService:
 
         # Si hay nivel en game_data, usar puntos del nivel (validado server-side)
         if game_data and game_data.get('level'):
-            level = int(game_data['level'])
+            try:
+                level = int(game_data['level'])
+            except (ValueError, TypeError):
+                level = None
             if level in GameService.LEVEL_POINTS:
                 points = GameService.LEVEL_POINTS[level]
 

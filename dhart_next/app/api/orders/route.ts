@@ -36,17 +36,58 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid billing email format' }, { status: 400 });
     }
 
-    // Validate line_items have positive quantities
-    const invalidItems = body.line_items.some(
-      (item: { quantity?: number }) =>
-        !item.quantity || item.quantity <= 0 || !Number.isInteger(item.quantity),
+    // Solo product_id + quantity: impide que el cliente fije precios (total/subtotal)
+    const lineItems = body.line_items.map((item: { product_id?: number; quantity?: number }) => ({
+      product_id: item.product_id,
+      quantity: item.quantity,
+    }));
+    const invalidItems = lineItems.some(
+      (item) =>
+        !item.quantity ||
+        item.quantity <= 0 ||
+        !Number.isInteger(item.quantity) ||
+        !item.product_id ||
+        item.product_id <= 0 ||
+        !Number.isInteger(item.product_id),
     );
     if (invalidItems) {
       return NextResponse.json(
-        { error: 'All line items must have a positive integer quantity' },
+        { error: 'All line items must have a valid product_id and a positive integer quantity' },
         { status: 400 },
       );
     }
+
+    // Validar shipping_lines: total debe ser un decimal no negativo
+    const shippingLines = (body.shipping_lines || []).map(
+      (line: { method_id?: string; method_title?: string; total?: string }) => ({
+        method_id: line.method_id,
+        method_title: line.method_title,
+        total: line.total,
+      }),
+    );
+    const invalidShipping = shippingLines.some(
+      (line) => typeof line.total !== 'string' || !/^\d+(\.\d{1,2})?$/.test(line.total),
+    );
+    if (invalidShipping) {
+      return NextResponse.json(
+        { error: 'Shipping lines must have a non-negative decimal total' },
+        { status: 400 },
+      );
+    }
+
+    // Reconstruir el payload server-side: nunca reenviar el body completo.
+    // set_paid se fuerza a false (el pago se confirma por webhook/gateway).
+    const payload = {
+      payment_method: body.payment_method,
+      payment_method_title: body.payment_method_title,
+      set_paid: false,
+      customer_id: body.customer_id || 0,
+      billing: body.billing,
+      shipping: body.shipping,
+      line_items: lineItems,
+      shipping_lines: shippingLines,
+      customer_note: body.customer_note,
+    };
 
     // Build the WooCommerce URL for POST
     const url = buildWooCommerceUrl('orders');
@@ -54,7 +95,8 @@ export async function POST(request: NextRequest) {
     const response = await fetch(url, {
       method: 'POST',
       headers: getWooCommerceAuthHeaders(),
-      body: JSON.stringify(body),
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(15_000),
     });
 
     if (!response.ok) {

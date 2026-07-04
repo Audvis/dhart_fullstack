@@ -6,7 +6,7 @@ class InsufficientBalanceError(Exception):
     pass
 
 
-class FreeTiralLimitError(Exception):
+class FreeTrialLimitError(Exception):
     pass
 
 
@@ -14,7 +14,13 @@ class EconomyService:
 
     @staticmethod
     def get_or_create_wallet(wp_user_id):
-        wallet = UserWallet.query.filter_by(wp_user_id=wp_user_id).first()
+        # with_for_update bloquea la fila durante la transaccion para evitar
+        # doble gasto en requests concurrentes (no-op en SQLite)
+        wallet = (
+            UserWallet.query.filter_by(wp_user_id=wp_user_id)
+            .with_for_update()
+            .first()
+        )
         if not wallet:
             wallet = UserWallet(wp_user_id=wp_user_id)
             db.session.add(wallet)
@@ -113,7 +119,7 @@ class EconomyService:
     def use_free_trial(wp_user_id):
         wallet = EconomyService.get_or_create_wallet(wp_user_id)
         if wallet.free_readings_used >= wallet.free_readings_limit:
-            raise FreeTiralLimitError(
+            raise FreeTrialLimitError(
                 f'Limite de lecturas gratis alcanzado ({wallet.free_readings_limit})'
             )
         wallet.free_readings_used += 1

@@ -2,7 +2,7 @@ from flask import Blueprint, jsonify, request, current_app
 from ..shared.decorators import require_api_key, require_user
 from ...extensions import db
 from .models import ReadingType, ReadingSession
-from ..economy.services import EconomyService, InsufficientBalanceError, FreeTiralLimitError
+from ..economy.services import EconomyService, InsufficientBalanceError, FreeTrialLimitError
 from .services import AIReadingService
 
 readings_bp = Blueprint('readings', __name__)
@@ -26,9 +26,11 @@ def get_reading_type(type_id):
 @require_api_key
 @require_user
 def create_reading(wp_user_id):
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
     reading_type_id = data.get('reading_type_id')
     user_input = data.get('user_input', {})
+    if not isinstance(user_input, dict):
+        return jsonify({'error': 'user_input debe ser un objeto'}), 400
 
     if not reading_type_id:
         return jsonify({'error': 'reading_type_id es requerido'}), 400
@@ -48,10 +50,11 @@ def create_reading(wp_user_id):
         try:
             EconomyService.use_free_trial(wp_user_id)
             was_free_trial = True
-        except FreeTiralLimitError:
+        except FreeTrialLimitError:
             pass
 
-    if not was_free_trial:
+    # Solo deducir si el tipo tiene costo; un costo 0 es una lectura gratuita
+    if not was_free_trial and reading_type.credits_cost > 0:
         try:
             EconomyService.deduct_credits(
                 wp_user_id, reading_type.credits_cost, 'reading_consumption',
@@ -68,8 +71,9 @@ def create_reading(wp_user_id):
                 'credits_needed': reading_type.credits_cost,
             }), 402
 
-    # Verificacion explicita: debe haberse usado trial gratis o deducido creditos
-    if not was_free_trial and credits_consumed <= 0:
+    # Verificacion explicita: si el tipo tiene costo, debe haberse usado trial
+    # gratis o deducido creditos antes de generar la lectura
+    if not was_free_trial and reading_type.credits_cost > 0 and credits_consumed <= 0:
         return jsonify({'error': 'No se pudo procesar el pago para la lectura'}), 402
 
     # Crear sesion

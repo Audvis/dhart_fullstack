@@ -1,6 +1,17 @@
 import { SignJWT, jwtVerify, type JWTPayload } from 'jose';
 
-const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET || '');
+/**
+ * Obtiene el secret JWT validado. Lazy para no romper el build cuando
+ * la variable aun no existe, pero falla en runtime si no esta configurada:
+ * firmar tokens con un secret vacio los haria falsificables.
+ */
+function getJwtSecret(): Uint8Array {
+  const secret = process.env.JWT_SECRET;
+  if (!secret || secret.length < 32) {
+    throw new Error('JWT_SECRET debe estar configurado con al menos 32 caracteres');
+  }
+  return new TextEncoder().encode(secret);
+}
 
 export interface AccessTokenPayload extends JWTPayload {
   sub: string; // wp_user_id as string
@@ -43,7 +54,7 @@ export async function signAccessToken(payload: {
     .setAudience('access')
     .setIssuedAt()
     .setExpirationTime(`${ttl}s`)
-    .sign(JWT_SECRET);
+    .sign(getJwtSecret());
 }
 
 export async function signRefreshToken(payload: {
@@ -67,18 +78,18 @@ export async function signRefreshToken(payload: {
     .setAudience('refresh')
     .setIssuedAt()
     .setExpirationTime(`${ttl}s`)
-    .sign(JWT_SECRET);
+    .sign(getJwtSecret());
 }
 
 export async function verifyAccessToken(token: string): Promise<AccessTokenPayload> {
-  const { payload } = await jwtVerify(token, JWT_SECRET, {
+  const { payload } = await jwtVerify(token, getJwtSecret(), {
     audience: 'access',
   });
   return payload as AccessTokenPayload;
 }
 
 export async function verifyRefreshToken(token: string): Promise<RefreshTokenPayload> {
-  const { payload } = await jwtVerify(token, JWT_SECRET, {
+  const { payload } = await jwtVerify(token, getJwtSecret(), {
     audience: 'refresh',
   });
   return payload as RefreshTokenPayload;

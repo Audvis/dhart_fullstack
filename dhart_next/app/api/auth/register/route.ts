@@ -19,7 +19,8 @@ export async function POST(request: NextRequest) {
 
     const { username, email, password, first_name, last_name } = body;
 
-    if (!username || !email || !password) {
+    const isValidField = (v: unknown) => typeof v === 'string' && v.length > 0 && v.length <= 255;
+    if (!isValidField(username) || !isValidField(email) || !isValidField(password)) {
       return NextResponse.json(
         { error: 'Username, email, and password are required' },
         { status: 400 },
@@ -38,6 +39,7 @@ export async function POST(request: NextRequest) {
         first_name: first_name || '',
         last_name: last_name || '',
       }),
+      signal: AbortSignal.timeout(15_000),
     });
 
     if (!response.ok) {

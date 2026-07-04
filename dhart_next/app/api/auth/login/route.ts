@@ -20,7 +20,14 @@ export async function POST(request: NextRequest) {
   try {
     const { username, password } = await request.json();
 
-    if (!username || !password) {
+    if (
+      !username ||
+      !password ||
+      typeof username !== 'string' ||
+      typeof password !== 'string' ||
+      username.length > 255 ||
+      password.length > 255
+    ) {
       return NextResponse.json({ error: 'Username and password are required' }, { status: 400 });
     }
 
@@ -29,6 +36,7 @@ export async function POST(request: NextRequest) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, password }),
+      signal: AbortSignal.timeout(10_000),
     });
 
     if (!wpResponse.ok) {

@@ -4,18 +4,18 @@ import { verifyAccessToken } from '@/src/lib/jwt';
 
 const FLASK_API_URL = process.env.FLASK_API_URL || 'http://localhost:5000';
 const FLASK_API_KEY = process.env.FLASK_API_KEY || '';
-const WORDPRESS_URL = process.env.NEXT_PUBLIC_WORDPRESS_URL || '';
 
 function validatePath(segments: string[]): boolean {
   return segments.every((s) => /^[a-zA-Z0-9_-]+$/.test(s));
 }
 
 const MAX_BODY_SIZE = 1 * 1024 * 1024; // 1MB
+const FLASK_TIMEOUT_MS = 15_000;
 
 /**
- * Extrae wp_user_id del Bearer token. Soporta dual-mode:
- * - JWT (tokens que empiezan con "eyJ") -> verifica localmente, extrae sub como userId
- * - Base64 legacy (username:password) -> valida contra WordPress
+ * Extrae wp_user_id del token de acceso JWT verificado.
+ * El soporte legacy Base64 (username:password contra WordPress) fue
+ * eliminado segun lo planeado en SECURITY_AUDIT.md.
  */
 async function getUserIdFromToken(
   request: NextRequest,
@@ -25,51 +25,15 @@ async function getUserIdFromToken(
     return { error: 'Authentication required', status: 401 };
   }
 
-  // Dual-mode: detectar JWT vs Base64 legacy
-  if (token.startsWith('eyJ')) {
-    try {
-      const payload = await verifyAccessToken(token);
-      const userId = parseInt(payload.sub, 10);
-      if (isNaN(userId)) {
-        return { error: 'Invalid token payload', status: 401 };
-      }
-      return { userId };
-    } catch {
-      return { error: 'Invalid or expired token', status: 401 };
-    }
-  }
-
-  // Legacy Base64 path: validar contra WordPress
-  let username: string;
-  let password: string;
-
   try {
-    const decoded = atob(token);
-    const separatorIndex = decoded.indexOf(':');
-    if (separatorIndex === -1) {
-      return { error: 'Invalid token format', status: 401 };
+    const payload = await verifyAccessToken(token);
+    const userId = parseInt(payload.sub, 10);
+    if (isNaN(userId)) {
+      return { error: 'Invalid token payload', status: 401 };
     }
-    username = decoded.substring(0, separatorIndex);
-    password = decoded.substring(separatorIndex + 1);
+    return { userId };
   } catch {
-    return { error: 'Invalid token', status: 401 };
-  }
-
-  try {
-    const wpResponse = await fetch(`${WORDPRESS_URL}/wp-json/custom/v1/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password }),
-    });
-
-    if (!wpResponse.ok) {
-      return { error: 'Invalid credentials', status: 401 };
-    }
-
-    const user = await wpResponse.json();
-    return { userId: user.id || user.ID };
-  } catch {
-    return { error: 'Authentication service unavailable', status: 503 };
+    return { error: 'Invalid or expired token', status: 401 };
   }
 }
 
@@ -108,6 +72,7 @@ async function proxyToFlask(request: NextRequest, params: { path: string[] }, me
     method,
     headers,
     cache: 'no-store',
+    signal: AbortSignal.timeout(FLASK_TIMEOUT_MS),
   };
 
   if (['POST', 'PUT', 'PATCH'].includes(method)) {
