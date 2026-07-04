@@ -97,7 +97,7 @@ def list_packages():
 @require_api_key
 @require_user
 def create_purchase(wp_user_id):
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
     package_id = data.get('package_id')
 
     package = next((p for p in CREDIT_PACKAGES if p['id'] == package_id), None)
@@ -261,11 +261,15 @@ def get_catalog():
 @require_api_key
 @require_user
 def redeem_points(wp_user_id):
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
     redemption_type = data.get('redemption_type', 'discount_code')
     points_cost = data.get('points_cost')
 
-    if not points_cost or points_cost <= 0:
+    if redemption_type not in ('discount_code', 'product'):
+        return jsonify({'error': 'redemption_type invalido'}), 400
+
+    # Validar tipo ademas del valor: un string aqui causaria un 500
+    if not isinstance(points_cost, int) or isinstance(points_cost, bool) or points_cost <= 0:
         return jsonify({'error': 'points_cost invalido'}), 400
 
     # Descontar puntos
@@ -292,8 +296,10 @@ def redeem_points(wp_user_id):
         redemption.notes = 'Pendiente de envio'
 
     elif redemption_type == 'discount_code':
-        # Generar codigo de descuento
-        discount_amount = data.get('discount_amount', points_cost / 100.0)
+        # Generar codigo de descuento. El monto se deriva SIEMPRE de los puntos
+        # gastados (100 puntos = 1 USD); aceptar un monto enviado por el cliente
+        # permitiria crear cupones arbitrarios pagando 1 punto.
+        discount_amount = points_cost / 100.0
         code = 'DHART-' + ''.join(secrets.choice(string.ascii_uppercase + string.digits) for _ in range(8))
 
         try:

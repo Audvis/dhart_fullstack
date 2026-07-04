@@ -1,6 +1,6 @@
 # Seguridad - DHART 11:11
 
-**Ultima actualizacion:** 2026-03-28
+**Ultima actualizacion:** 2026-07-04
 
 ---
 
@@ -283,12 +283,27 @@ Los detalles se loguean solo server-side con `console.error()`.
 | ID | Vulnerabilidad | Estado |
 |----|---------------|--------|
 | B1 | Cookie SameSite | RESUELTO (refresh cookie usa Strict) |
-| B2 | Profile email validation | PENDIENTE |
+| B2 | Profile email validation | RESUELTO (regex + whitelist de campos en profile route) |
 | B3 | .env.example expone estructura | ACEPTADO (riesgo bajo) |
 | B4 | Error handling inconsistente | RESUELTO (estandarizado) |
-| B5 | Typo FreeTiralLimitError | PENDIENTE |
-| B6 | Sin timeout en llamadas externas | PENDIENTE |
+| B5 | Typo FreeTiralLimitError | RESUELTO (renombrado a FreeTrialLimitError) |
+| B6 | Sin timeout en llamadas externas | RESUELTO (AbortSignal.timeout en rutas Next; requests con timeout=15 en Flask) |
 | B7 | Sin audit logging | PENDIENTE |
+
+---
+
+## Auditoria: hallazgos y remediaciones (2026-07-04)
+
+| ID | Vulnerabilidad | Severidad | Estado | Remediacion |
+|----|---------------|-----------|--------|-------------|
+| C9 | IDOR en `PUT /api/auth/profile`: `customerId` venia del body sin autenticacion, cualquiera podia editar el perfil/email de otro usuario | CRITICA | RESUELTO | El customer ID se deriva del JWT verificado; requiere access token; whitelist de campos |
+| C10 | `discount_amount` controlado por el cliente en `POST /api/redemptions/`: permitia crear cupones de monto arbitrario pagando pocos puntos | CRITICA | RESUELTO | El monto se deriva siempre server-side de `points_cost / 100` |
+| C11 | `POST /api/orders` reenviaba el body completo a WooCommerce: el cliente podia fijar `set_paid: true` o precios en `line_items.total` | CRITICA | RESUELTO | Payload reconstruido server-side: `set_paid=false` forzado, line_items limitados a product_id/quantity, shipping total validado |
+| A15 | `JWT_SECRET` con fallback a cadena vacia: tokens falsificables si falta la env var | ALTA | RESUELTO | `getJwtSecret()` lanza error si el secret falta o tiene <32 chars |
+| A16 | Sin lock de fila en wallet: doble gasto de creditos/puntos con requests concurrentes | ALTA | RESUELTO | `with_for_update()` en `get_or_create_wallet` |
+| M14 | Comparacion de API key vulnerable a timing attacks; no fallaba si la key no estaba configurada | MEDIA | RESUELTO | `hmac.compare_digest` + 500 si falta configuracion |
+| M15 | Inputs sin validar tipo en games/redemptions/readings: strings o JSON invalido causaban 500 | MEDIA | RESUELTO | Validacion de tipos (score, result, points_cost, game_data, user_input) y `get_json(silent=True)` |
+| M16 | Fallback Base64 legacy vigente despues del plazo planeado | MEDIA | RESUELTO | Eliminado de `user/[...path]/route.ts`; solo JWT |
 
 ---
 
@@ -334,21 +349,21 @@ Los detalles se loguean solo server-side con `console.error()`.
 ## Pendientes y mejoras futuras
 
 ### Prioridad alta
-1. **Eliminar fallback Base64** - Despues de 2 semanas del deploy JWT, remover soporte dual en `middleware.ts` y `user/[...path]/route.ts`
+1. ~~**Eliminar fallback Base64**~~ - HECHO 2026-07-04: removido de `user/[...path]/route.ts`
 2. **Rate limiting en endpoints publicos** - `/api/products`, `/api/posts`, `/api/categories`
 3. **Rate limiting en Flask** - Instalar `flask-limiter`
-4. **Open redirect fix** - Validar `redirectTo` contra whitelist en `useAuth.ts`
+4. **Open redirect fix** - Validar `redirectTo` contra whitelist en `useAuth.ts` (riesgo bajo: hoy solo recibe literales del codigo, no input del usuario)
 
 ### Prioridad media
 5. **Secrets manager** - Migrar de .env a un sistema de secretos
 6. **Audit logging** - Loguear operaciones sensibles (login, pagos, cambios admin)
 7. **Password validation** - Integrar zxcvbn o haveibeenpwned
 8. **Schema validation** - zod en frontend, marshmallow en backend para bodies JSON
-9. **Timeout en llamadas externas** - AbortController con timeout para WooCommerce y Groq
+9. ~~**Timeout en llamadas externas**~~ - HECHO 2026-07-04: `AbortSignal.timeout` en rutas Next
 10. **CSRF tokens reales** - Complementar validacion de Origin con tokens por sesion
 
 ### Prioridad baja
 11. **Cross-Origin-Opener-Policy** y **Cross-Origin-Embedder-Policy** headers
-12. **Fijar version de groq** en requirements.txt
+12. ~~**Fijar version de groq**~~ - HECHO 2026-07-04: acotado a `>=0.9.0,<1.0.0`
 13. **Ocultar discount codes** de to_dict() por defecto
-14. **Corregir typo** FreeTiralLimitError -> FreeTrialLimitError
+14. ~~**Corregir typo**~~ - HECHO 2026-07-04: FreeTrialLimitError

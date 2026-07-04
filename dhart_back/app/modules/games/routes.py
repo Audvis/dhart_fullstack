@@ -27,7 +27,7 @@ def get_game(game_id):
 @require_api_key
 @require_user
 def start_session(wp_user_id):
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
     game_id = data.get('game_id')
     if not game_id:
         return jsonify({'error': 'game_id es requerido'}), 400
@@ -68,20 +68,27 @@ def complete_session(wp_user_id, session_id):
     if session.status != 'in_progress':
         return jsonify({'error': 'Sesion ya fue completada'}), 400
 
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
     game = session.game
+
+    # Validar tipos antes del anti-cheat: valores no numericos causarian un 500
+    result = data.get('result', 'lose')
+    if result not in ('win', 'lose'):
+        return jsonify({'error': 'result invalido'}), 400
+
+    score = data.get('score', 0)
+    if not isinstance(score, (int, float)) or isinstance(score, bool) or score < 0:
+        return jsonify({'error': 'score invalido'}), 400
+
+    game_data = data.get('game_data', {})
+    if not isinstance(game_data, dict):
+        return jsonify({'error': 'game_data invalido'}), 400
 
     # Validacion anti-cheat
     try:
         GameService.validate_game_result(game, session, data)
     except GameValidationError as e:
         return jsonify({'error': str(e)}), 400
-
-    result = data.get('result', 'lose')
-    score = data.get('score', 0)
-
-    # Calcular recompensas
-    game_data = data.get('game_data', {})
     points, credits = GameService.calculate_rewards(game, result, score, game_data)
 
     # Actualizar sesion
